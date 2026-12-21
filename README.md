@@ -26,7 +26,7 @@ Then visit http://localhost:8000.
 
 ## Important data note
 
-Scores, teams, headlines and fixture details currently shown are placeholders for layout demonstration. They are not live sports data. The homepage now attempts to load today's event schedule from TheSportsDB's free v1 `eventsday.php` endpoint. If the request fails or returns no events, the clearly labelled preview fixtures remain visible. The provider documents dedicated live-score endpoints as premium v2 functionality; the current free integration is not a real-time live-score feed.
+Scores, teams, headlines and fixture details currently shown are placeholders for layout demonstration. They are not live sports data. The fixture centre loads events for a selected date from TheSportsDB's free v1 `eventsday.php` endpoint. Visitors can move to the previous or next day or jump back to today. The page displays a clear empty or error state when no events are returned or the request fails. The provider documents dedicated live-score endpoints as premium v2 functionality; the current free integration is not a real-time live-score feed.
 
 ## Next development milestones
 
