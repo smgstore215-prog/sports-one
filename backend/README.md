@@ -100,3 +100,8 @@ The repository includes `.github/workflows/deploy-worker.yml`. It deploys this W
 5. After deployment, test `/api/health`. It should report `providerConfigured: true` once the provider secret exists. It will report `enquiriesConfigured: false` until D1 is created and bound.
 
 The workflow deploys the Worker only. It does not create a Cloudflare account, API token, D1 database, Access policy, rate-limit rule, Turnstile configuration, or dashboard API URL. Complete those account-side steps before accepting real enquiries or exposing admin data. Keep production origins exact in `ALLOWED_ORIGINS` and remove localhost origins from production configuration.
+
+
+## Automated backend schema validation
+
+The repository quality workflow runs `python3 scripts/validate_backend.py` against the D1 migration using an in-memory SQLite database. It checks that the migration applies cleanly, required enquiry columns and indexes exist, inserts a representative record, and confirms the status CHECK constraint rejects unsupported values. This is a local schema regression check; it does not connect to or modify your Cloudflare D1 database.
