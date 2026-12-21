@@ -8,7 +8,7 @@ A responsive first-step homepage for **SPORTS ONE — Global Sports Super App**.
 - Navigation to scores, news, fixtures, a searchable 40+ sport directory and platform services
 - Match-centre cards with clearly labelled illustrative/sample results
 - Fixture list with sport filters and date navigation
-- Football hub with selectable Premier League, La Liga, Bundesliga, Serie A and Ligue 1 schedules/results
+- Football hub with featured Premier League, La Liga, Bundesliga, Serie A and Ligue 1 schedules/results plus a country-filtered football competition catalogue loaded from TheSportsDB
 - League standings and clickable team profiles where TheSportsDB coverage is available
 - Dedicated cricket, basketball and tennis hubs with date navigation and sport-filtered event schedules
 - Individual match centre pages with event details, available score/result data, and on-demand timeline/statistics sections
@@ -95,7 +95,7 @@ The homepage now includes a fan toolkit with quick links to the fixture calendar
 
 SPORTS ONE is designed for a worldwide audience, not only Melbourne or Victoria. The sports taxonomy and sport hubs are intended to support international competitions and audiences. Current data integrations are limited: TheSportsDB date-based events for selected sports and an undeployed Cloudflare API-FOOTBALL gateway for football. A sports category being listed does not mean every country or competition has a live feed. The clubs directory currently contains 68 Victoria-area starter listings only; it is not a global directory. International club and academy listings will be added country by country using verified local association, governing-body, council and club sources.
 
-Planned global platform foundations: country/region and city discovery; timezone-aware fixtures; country-specific competition and league pages; multilingual UI; international club/academy directories; provider coverage and attribution tracking; and privacy, consent and data-retention practices appropriate to launch markets. Prioritise one region at a time and verify local data and legal requirements before publishing listings or accepting personal enquiries.
+Planned global platform foundations: city-level discovery; timezone-aware fixtures; multilingual UI; international club/academy directories; provider coverage and attribution tracking; and privacy, consent and data-retention practices appropriate to launch markets. The football hub now retrieves the provider's available soccer league catalogue and lets visitors filter those listed competitions by the country value supplied by TheSportsDB. This is limited to the provider's current catalogue and does not guarantee fixtures, standings or complete national coverage for every listed competition. Prioritise one region at a time and verify local data and legal requirements before publishing listings or accepting personal enquiries.
 
 
 ## Country discovery selector
