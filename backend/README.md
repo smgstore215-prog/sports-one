@@ -98,7 +98,7 @@ The dashboard is a static shell and can be visible on GitHub Pages, but enquiry 
 
 ### Admin API request hardening
 
-The admin status-update endpoint accepts only a small JSON object (`status` must be `new`, `contacted` or `closed`). It requires an `Origin` header from the exact configured allowlist (disallowed origins are rejected by the shared CORS guard; a missing Origin is rejected by the write handler), rejects non-JSON content types, streams and enforces the 2 KB body limit before buffering the full payload, and rejects malformed UTF-8 before attempting a database update. This Origin check is an additional browser-request safeguard, not a substitute for Cloudflare Access JWT authentication. The CI quality workflow also syntax-checks inline JavaScript embedded in HTML pages, in addition to standalone `.js` files.
+The admin status-update endpoint accepts only a small JSON object (`status` must be `new`, `contacted` or `closed`). It requires an `Origin` header from the exact configured allowlist (disallowed origins are rejected by the shared CORS guard; a missing Origin on PATCH is rejected before Cloudflare Access JWT verification and its remote certificate lookup), rejects non-JSON content types, streams and enforces the 2 KB body limit before buffering the full payload, and rejects malformed UTF-8 before attempting a database update. This Origin check is an additional browser-request safeguard, not a substitute for Cloudflare Access JWT authentication. The CI quality workflow also syntax-checks inline JavaScript embedded in HTML pages, in addition to standalone `.js` files.
 
 ### GitHub Actions deployment (recommended)
 
