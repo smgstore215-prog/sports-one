@@ -49,7 +49,7 @@ if helper_start < 0 or helper_end < 0:
     print("ERROR: unable to isolate Worker request body reader for runtime tests")
     sys.exit(1)
 body_reader = worker_source[helper_start:helper_end]
-cors_start = worker_source.find("function corsHeaders(request, env)")
+cors_start = worker_source.find("function hasRequestOrigin(request)")
 cors_end = worker_source.find("async function providerRequest", cors_start)
 if cors_start < 0 or cors_end < 0:
     print("ERROR: unable to isolate Worker CORS and date helpers for runtime tests")
