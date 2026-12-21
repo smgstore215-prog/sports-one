@@ -88,3 +88,15 @@ The dashboard is a static shell and can be visible on GitHub Pages, but enquiry 
 ### Admin API request hardening
 
 The admin status-update endpoint accepts only a small JSON object (`status` must be `new`, `contacted` or `closed`). It rejects non-JSON content types and request bodies larger than 2 KB before attempting a database update. The CI quality workflow also syntax-checks inline JavaScript embedded in HTML pages, in addition to standalone `.js` files.
+
+### GitHub Actions deployment (recommended)
+
+The repository includes `.github/workflows/deploy-worker.yml`. It deploys this Worker when files under `backend/` change on `main`, or when manually dispatched. Before it can deploy:
+
+1. In Cloudflare, create an API token scoped to the target account with permission to edit Workers (and the required D1 permissions only if you later automate database changes). Copy the account ID from the Cloudflare dashboard.
+2. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret** and add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Never commit either value.
+3. Add the provider key in Cloudflare as a Worker secret from a trusted local terminal: `cd backend && npx wrangler secret put API_FOOTBALL_KEY`. Do not store the provider key in GitHub workflow YAML or frontend files.
+4. Run **Actions → Deploy Cloudflare Worker → Run workflow**, or push a backend change. If the two GitHub secrets are missing, the deploy job is skipped and a setup notice is shown.
+5. After deployment, test `/api/health`. It should report `providerConfigured: true` once the provider secret exists. It will report `enquiriesConfigured: false` until D1 is created and bound.
+
+The workflow deploys the Worker only. It does not create a Cloudflare account, API token, D1 database, Access policy, rate-limit rule, Turnstile configuration, or dashboard API URL. Complete those account-side steps before accepting real enquiries or exposing admin data. Keep production origins exact in `ALLOWED_ORIGINS` and remove localhost origins from production configuration.
