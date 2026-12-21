@@ -35,12 +35,19 @@
     try {
       const payload = await fetchJson(endpoint + "?id=" + encodeURIComponent(eventId));
       const values = Array.isArray(payload[key]) ? payload[key] : [];
-      rows(target, values.map((item,index) => {
+      const limitedValues = values.slice(0, 50);
+      rows(target, limitedValues.map((item,index) => {
         if (typeof item !== "object" || item === null) return ["Item " + (index+1), item];
         const label = item.strEvent || item.strPlayer || item.strTeam || item.strStat || item.strTimeline || "Detail " + (index+1);
         const value = Object.entries(item).filter(([k,v]) => k.startsWith("str") || k.startsWith("int")).map(([k,v]) => k.replace(/^(str|int)/,"").replace(/([A-Z])/g," $1").trim() + ": " + v).join(" · ");
         return [label,value];
       }));
+      if (values.length > limitedValues.length) {
+        const note = document.createElement("div");
+        note.className = "hint";
+        note.textContent = "Showing the first 50 of " + values.length + " provider records.";
+        target.append(note);
+      }
     } catch (error) {
       target.replaceChildren();
       const message = document.createElement("div"); message.className = "error";
@@ -63,7 +70,8 @@
     $("away").textContent = safe(event.strAwayTeam);
     const hasScore = event.intHomeScore != null || event.intAwayScore != null;
     $("score").textContent = hasScore ? safe(event.intHomeScore) + " – " + safe(event.intAwayScore) : "vs";
-    $("meta").textContent = [event.dateEvent,event.strTime,event.strVenue,event.strCity,event.strCountry].filter(Boolean).join(" · ") || "Event details supplied by TheSportsDB";
+    const eventMeta = [event.dateEvent, event.strTime ? event.strTime + " (provider time)" : "", event.strVenue, event.strCity, event.strCountry].filter(Boolean);
+    $("meta").textContent = eventMeta.join(" · ") || "Event details supplied by TheSportsDB";
     $("event-status").textContent = event.strStatus || event.strPostponed || "Event record loaded · scores may not be live";
     $("description").textContent = [event.strSeason,event.strRound,event.strDescriptionEN].filter(Boolean).join(" · ") || "No further description is available for this event.";
     document.title = ($("home").textContent + " vs " + $("away").textContent + " — SPORTS ONE").slice(0,100);
