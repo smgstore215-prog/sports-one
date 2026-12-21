@@ -24,6 +24,7 @@ required_auth_checks = [
     "async function readLimitedBody(request, maxBytes)",
     "total += value.byteLength",
     "if (total > maxBytes)",
+    "try { await reader.cancel(); } catch {}",
     'new TextDecoder("utf-8", { fatal: true })',
     "readLimitedBody(request, 12000)",
     "readLimitedBody(request, 2048)",
