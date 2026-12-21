@@ -2,6 +2,35 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Private SPORTS ONE club enquiry administration."><meta name="sports-one-api" content=""><title>Enquiry Admin — SPORTS ONE</title>
 <style>
 :root{color-scheme:light;--ink:#142018;--muted:#667269;--line:#dfe5dc;--green:#b8f36b;--dark:#101812}*{box-sizing:border-box}body{margin:0;background:#f3f5f0;color:var(--ink);font-family:system-ui,-apple-system,sans-serif}.wrap{width:min(1100px,calc(100% - 30px));margin:auto}header{background:var(--dark);color:white;padding:22px 0}.brand{font-weight:950;font-size:22px;letter-spacing:-1px}.brand span{color:var(--green)}main{padding:28px 0 60px}h1{font-size:clamp(26px,5vw,38px);letter-spacing:-1.5px;margin:0 0 8px}.muted{color:var(--muted);font-size:13px;line-height:1.6}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.toolbar select,.toolbar button,.status-select{border:1px solid var(--line);border-radius:7px;background:white;padding:10px 12px;font:inherit}.toolbar button{background:var(--dark);color:white;font-weight:800;cursor:pointer}.notice{padding:14px;border:1px solid var(--line);border-radius:8px;background:white;margin:14px 0;font-size:13px;line-height:1.6}.list{display:grid;gap:12px}.item{background:white;border:1px solid var(--line);border-radius:9px;padding:17px}.item-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.item h2{font-size:17px;margin:0 0 5px}.meta{font-size:12px;color:var(--muted);line-height:1.7}.message{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6;margin:12px 0}.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.actions a{font-size:12px;font-weight:800}.status-select{font-size:12px}.empty{padding:28px;text-align:center;color:var(--muted);background:white;border:1px dashed var(--line);border-radius:8px}#feedback{font-size:13px;font-weight:700}.private{font-size:11px;color:var(--muted);margin-top:25px}@media(max-width:560px){.item{padding:14px}}
+
+/* SPORTS ONE national-team palette: red, yellow, blue, white and black */
+:root{--red:#e32636;--yellow:#ffd43b;--blue:#1769e0;--black:#080b12;--white:#fff;--bg:#fff;--ink:#080b12;--muted:#596273;--line:#d9dfeb;--green:var(--yellow);--dark:var(--black)}
+body{background:var(--white);color:var(--black)}
+header,footer,.hero,.matchhead{background:var(--black);color:var(--white)}
+.brand span{color:var(--red)}
+.eyebrow{color:var(--blue)}
+.hero .eyebrow,.matchhead .league,.matchhead .status{color:var(--yellow)}
+.hero h1 em,.tag{color:var(--yellow)}
+.btn.primary,.enquire-btn{background:var(--red);color:var(--white);border-color:var(--red)}
+.btn.ghost{border-color:#ffffff55}
+.ticker{background:var(--yellow);color:var(--black)}
+.ticker strong{background:var(--red);color:var(--white)}
+.viewall{border-color:var(--red)}
+.filter.active,.filter:hover{background:var(--blue);border-color:var(--blue);color:var(--white)}
+.tile:hover,.sport:hover,.card:hover{border-color:var(--red)}
+.dot{background:var(--red);box-shadow:0 0 0 4px #e3263625}
+.status{color:var(--red)}
+.thumb{background:#fff0f0}.thumb.blue{background:#eaf1ff}.thumb.orange{background:#fff7d9}
+.chip{background:#fff2bd;color:var(--black)}
+.state,.status.ready{color:var(--blue)}
+.state.planned{color:#a66a00}
+.control:hover,.action:hover{border-color:var(--blue)}
+.save-btn[aria-pressed="true"]{background:#fff2bd;border-color:var(--yellow)}
+.notice,.profile-field{background:#f7f8fb}
+.enquiry-submit,.toolbar button{background:var(--red);color:var(--white);border-color:var(--red)}
+.card-title-btn:hover{ text-decoration-color:var(--red) }
+::selection{background:var(--yellow);color:var(--black)}
+
 </style></head><body><header><div class="wrap"><div class="brand">SPORTS <span>ONE</span> / ADMIN</div></div></header>
 <main class="wrap"><h1>Club enquiries</h1><p class="muted">Private administration area. Sign in through the configured Cloudflare Access policy to view and update enquiries.</p>
 <div class="notice" id="setupNotice">Admin API is not configured yet. Deployment and Cloudflare Access setup are required before this dashboard can display personal information.</div>
