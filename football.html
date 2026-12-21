@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101812">
+<meta name="theme-color" content="#080b12">
 <meta name="description" content="Sports One football hub — fixtures, results and competitions.">
 <title>Football Hub — SPORTS ONE</title>
 <style>
@@ -16,6 +16,35 @@ main{padding:36px 0 60px}.head{display:flex;justify-content:space-between;align-
 .panel{background:white;border:1px solid var(--line);border-radius:8px;overflow:hidden}.match{display:grid;grid-template-columns:110px 1fr 95px;gap:12px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}.match:last-child{border:0}.when{font-size:10px;color:var(--muted);font-weight:800}.teams{font-size:13px;font-weight:850}.score{font-size:13px;text-align:right;font-weight:900}.empty{padding:24px;color:var(--muted);font-size:13px}.status{font-size:12px;color:var(--muted);margin:12px 0}.split{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:34px}.standings{margin-top:34px}.table-wrap{overflow-x:auto}.standings-table{width:100%;border-collapse:collapse;min-width:570px;font-size:12px}.standings-table th,.standings-table td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.standings-table th{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}.standings-table th:nth-child(2),.standings-table td:nth-child(2){text-align:left}.team-link{border:0;background:none;padding:0;color:var(--ink);font:inherit;font-weight:850;cursor:pointer;text-align:left}.team-link:hover{text-decoration:underline;color:#557d20}.profile-content{display:grid;grid-template-columns:90px 1fr;gap:18px;align-items:start;padding:20px}.team-badge{width:80px;height:80px;object-fit:contain}.profile-content h3{margin:0 0 6px;font-size:18px}.profile-meta{font-size:12px;color:var(--muted);line-height:1.7}.profile-description{font-size:12px;line-height:1.7;color:#4d584f;margin-top:12px}.profile-link{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;color:#557d20}
 footer{background:var(--dark);color:#aeb9b0;padding:24px 0;font-size:11px}
 @media(max-width:760px){.competitions{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}.head{align-items:flex-start;flex-direction:column}.match{grid-template-columns:76px 1fr}.score{grid-column:2;text-align:left}.hero{padding:38px 0}}
+
+/* SPORTS ONE national-team palette: red, yellow, blue, white and black */
+:root{--red:#e32636;--yellow:#ffd43b;--blue:#1769e0;--black:#080b12;--white:#fff;--bg:#fff;--ink:#080b12;--muted:#596273;--line:#d9dfeb;--green:var(--yellow);--dark:var(--black)}
+body{background:var(--white);color:var(--black)}
+header,footer,.hero,.matchhead{background:var(--black);color:var(--white)}
+.brand span{color:var(--red)}
+.eyebrow{color:var(--blue)}
+.hero .eyebrow,.matchhead .league,.matchhead .status{color:var(--yellow)}
+.hero h1 em,.tag{color:var(--yellow)}
+.btn.primary,.enquire-btn{background:var(--red);color:var(--white);border-color:var(--red)}
+.btn.ghost{border-color:#ffffff55}
+.ticker{background:var(--yellow);color:var(--black)}
+.ticker strong{background:var(--red);color:var(--white)}
+.viewall{border-color:var(--red)}
+.filter.active,.filter:hover{background:var(--blue);border-color:var(--blue);color:var(--white)}
+.tile:hover,.sport:hover,.card:hover{border-color:var(--red)}
+.dot{background:var(--red);box-shadow:0 0 0 4px #e3263625}
+.status{color:var(--red)}
+.thumb{background:#fff0f0}.thumb.blue{background:#eaf1ff}.thumb.orange{background:#fff7d9}
+.chip{background:#fff2bd;color:var(--black)}
+.state,.status.ready{color:var(--blue)}
+.state.planned{color:#a66a00}
+.control:hover,.action:hover{border-color:var(--blue)}
+.save-btn[aria-pressed="true"]{background:#fff2bd;border-color:var(--yellow)}
+.notice,.profile-field{background:#f7f8fb}
+.enquiry-submit,.toolbar button{background:var(--red);color:var(--white);border-color:var(--red)}
+.card-title-btn:hover{ text-decoration-color:var(--red) }
+::selection{background:var(--yellow);color:var(--black)}
+
 </style>
 </head>
 <body>
