@@ -126,3 +126,5 @@ Selected Adelaide Metro club records have also been enriched with contact detail
 Selected Perth Metro club records have also been enriched with contact details from official club websites, association directories and City of Canning-area sporting sources. These are partial regional listings; users should confirm contact details with each organisation before use.
 
 Selected Burnie-area Tasmania listings have also been enriched with verified contact details from Burnie City Council, Tasmania Rugby, Tasmania Little Athletics and relevant club websites. Regional coverage remains selective, and users should confirm details directly with each organisation.
+
+Further selected club records in the ACT, Northern Territory and Sorell / East Coast Tasmania have been enriched using official state sporting-body contact pages, Football Northern Territory's club directory, Sorell Council's community directory and Bowls Tasmania South. These remain selected regional listings rather than complete registers; users should verify details with each organisation.
