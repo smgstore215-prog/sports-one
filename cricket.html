@@ -35,6 +35,19 @@ header,footer,.hero,.matchhead{background:var(--black);color:var(--white)}
 .card-title-btn:hover{ text-decoration-color:var(--red) }
 ::selection{background:var(--yellow);color:var(--black)}
 
+
+/* SPORTS ONE design system: consistent national palette, clearer hierarchy and accessible controls */
+:root{--so-red:#e32636;--so-yellow:#ffd43b;--so-blue:#1769e0;--so-ink:#080b12;--so-muted:#5d6675;--so-line:#dfe4ee;--so-surface:#fff;--so-soft:#f4f7fb;--so-shadow:0 10px 28px rgba(8,11,18,.07)}
+html{scroll-behavior:smooth}body{background:#f5f7fb;color:var(--so-ink);line-height:1.55}a{transition:color .18s ease,border-color .18s ease}button,select,input{accent-color:var(--so-blue)}:focus-visible{outline:3px solid var(--so-yellow);outline-offset:3px}
+header{box-shadow:0 3px 16px rgba(0,0,0,.12)}.brand{letter-spacing:-1.2px}.brand span{color:var(--so-red)}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#080b12 0%,#111d32 72%,#173b72 100%);border-bottom:4px solid var(--so-red)}.hero:after{content:"";position:absolute;z-index:-1;width:340px;height:340px;border:1px solid #ffffff20;border-radius:50%;right:-100px;top:-170px;box-shadow:0 0 0 36px #ffffff08,0 0 0 72px #ffffff05}.hero .eyebrow{color:var(--so-yellow)}
+main{min-height:55vh}.section,.group,.service,.panel,.section-card,.note,.scorecard,.tile,.sport,.card,.competition,.fan-tool{border-radius:12px}.scorecard,.tile,.sport,.card,.competition,.service,.fan-tool,.panel,.section,.note{box-shadow:var(--so-shadow)}
+button,.btn,.filter,.control,.action,.calendar-btn{transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease}.btn.primary,.enquire-btn,.enquiry-submit,.toolbar button,.calendar-btn{background:var(--so-red);border-color:var(--so-red);color:#fff}.btn.primary:hover,.enquire-btn:hover,.enquiry-submit:hover,.toolbar button:hover,.calendar-btn:hover{background:#c91e2d;box-shadow:0 5px 14px #e3263630}.filter.active,.filter:hover,.control:hover,.action:hover{background:var(--so-blue);border-color:var(--so-blue);color:#fff}.viewall,.fan-tool a{color:var(--so-blue);border-color:var(--so-red)}
+input,select,textarea{border:1px solid var(--so-line);border-radius:8px}input:focus,select:focus,textarea:focus{border-color:var(--so-blue);outline:2px solid #1769e022}.panel,.fixturelist{border-color:var(--so-line);overflow:hidden}.match,.event,.fixture{min-height:64px}.match:hover,.event:hover,.fixture:hover{background:#f7f9fd}.sport:hover,.tile:hover,.card:hover,.competition:hover{transform:translateY(-2px);border-color:var(--so-blue);box-shadow:0 12px 28px rgba(23,105,224,.12)}
+.status,.tag,.chip{border-radius:30px}.global-banner{border-left-color:var(--so-blue);background:#edf3ff}.country-bar{background:#080b12;border-bottom:3px solid var(--so-yellow)}
+@media(max-width:760px){.hero{padding-top:38px;padding-bottom:40px}.head,.intro,.sectionhead{align-items:flex-start;flex-direction:column}.match,.event,.fixture{grid-template-columns:78px minmax(0,1fr);gap:8px;padding:14px 12px}.league,.sportlabel{display:none}.competitions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+body{--sport-accent:#1769e0} .hero{background:linear-gradient(115deg,#080b12,#102449 75%,#1769e0)}
 </style></head>
 <body data-sport="Cricket"><header><div class="wrap nav"><a class="brand" href="index.html">SPORTS<span>ONE</span></a><a class="back" href="index.html">← Back to home</a></div></header>
 <section class="hero"><div class="wrap"><div class="eyebrow">SPORTS ONE · CRICKET HUB</div><h1>🏏 Cricket, covered.</h1><p>Follow cricket events, from international fixtures to domestic competitions. Browse the schedule by date and check the available event details.</p></div></section>
