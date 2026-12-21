@@ -4,6 +4,13 @@
 
 A responsive first-step homepage for **SPORTS ONE — Global Sports Super App**.
 
+## GitHub Pages demo deployment
+
+The integrated preview is in [demo/index.html](demo/index.html), with the searchable [feature explorer](demo/features.html). The deployment workflow is [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml).
+
+**One-time repository setup:** open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. Then open **Actions → Deploy SPORTS ONE GitHub Pages demo → Run workflow**, select `feature/sports-one-master-scope-ui-v1`, and run it. Subsequent pushes to that feature branch trigger the workflow automatically. The expected project-site URL is `https://smgstore215-prog.github.io/sports-one/demo/`; use the deployment's reported page URL as the source of truth. This preview is not a production release, and PR #4 is intentionally not merged by this workflow.
+
+
 ## What's included
 
 - Responsive landing page for desktop and mobile
