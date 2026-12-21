@@ -64,10 +64,38 @@ const oversized = new Request("https://example.test", {
   duplex: "half"
 });
 assert.equal(await readLimitedBody(oversized, 10), null);
+const cancelFailure = new Request("https://example.test", {
+  method: "POST",
+  body: new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(8));
+      controller.enqueue(new Uint8Array(8));
+    },
+    cancel() { throw new Error("cancel failed"); }
+  }),
+  duplex: "half"
+});
+assert.equal(await readLimitedBody(cancelFailure, 10), null);
+const exactLimit = new Request("https://example.test", {
+  method: "POST", body: new Uint8Array(10), duplex: "half"
+});
+assert.equal((await readLimitedBody(exactLimit, 10)).length, 10);
 const malformed = new Request("https://example.test", {
   method: "POST", body: new Uint8Array([0xff]), duplex: "half"
 });
 await assert.rejects(() => readLimitedBody(malformed, 10), TypeError);
+const brokenStream = new Request("https://example.test", {
+  method: "POST",
+  body: new ReadableStream({
+    start(controller) { controller.error(new Error("stream failed")); },
+    cancel() { throw new Error("cancel failed"); }
+  }),
+  duplex: "half"
+});
+await assert.rejects(
+  () => readLimitedBody(brokenStream, 10),
+  /Unable to read request body/
+);
 """
 try:
     result = subprocess.run(
