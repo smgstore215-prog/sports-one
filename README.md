@@ -14,7 +14,7 @@ A responsive first-step homepage for **SPORTS ONE — Global Sports Super App**.
 - Individual match centre pages with event details, available score/result data, and on-demand timeline/statistics sections
 - Featured story and editorial story cards
 - Mobile navigation menu
-- Multi-sport directory with category filters and search across team, racquet, combat, motorsport, outdoor and digital sports\n- Australia sports clubs directory with 127 seeded records across Victoria, selected Sydney Metro areas in New South Wales, and selected Brisbane, Moreton Bay and Gold Coast areas in Queensland, with search, region/suburb/sport/type filters and public contact details
+- Multi-sport directory with category filters and search across team, racquet, combat, motorsport, outdoor and digital sports\n- Australia sports clubs directory with 234 seeded records across Victoria, selected Sydney Metro areas in New South Wales, selected Brisbane, Moreton Bay, Gold Coast and Sunshine Coast areas in Queensland, and selected Adelaide Metro areas in South Australia, with search, region/suburb/sport/type filters, public contact details where listed, and source links
 - Platform services catalogue covering live scores, fixtures, match centre, standings, profiles, news, favourites, alerts, media, tournaments and statistics
 - Clear labels distinguishing available features, provider-dependent coverage and planned services
 - No framework or build tools required
