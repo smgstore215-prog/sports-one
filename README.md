@@ -113,3 +113,8 @@ The homepage includes a device-local team watchlist. Visitors can follow up to 3
 - Personalisation should be opt-in, locally stored until account sync is intentionally built, and easy to clear.
 - Do not promise push alerts, video highlights, AI analysis, fantasy scoring or betting integrations until data rights, providers, moderation and operational services are in place.
 - Prioritise reliable event coverage, time-zone clarity, favourite teams, accessible controls, fast mobile layouts and transparent data freshness before adding high-cost features.
+
+
+## Security and privacy centre
+
+Open [security.html](security.html) for public-facing security and privacy information, local browser preference disclosures, safer-browsing guidance, current backend deployment limitations, and responsible vulnerability reporting instructions. The page distinguishes repository code from protections active in production. Review it whenever data handling, hosting, backend deployment or reporting arrangements change.
