@@ -1,0 +1,145 @@
+# SPORTS ONE — Complete Feature & Service Coverage Register
+
+**Purpose:** This is the delivery-control register for the full SPORTS ONE product. It exists to prevent approved services from disappearing between the product scope, design, implementation and launch. The authoritative product requirements remain in [MASTER-PRODUCT-SCOPE-v1.1.md](MASTER-PRODUCT-SCOPE-v1.1.md); this register maps every requirement to its delivery state and dependencies.
+
+**Status definitions**
+- **Existing / partial:** repository contains a starter page, catalogue, provider adapter or limited implementation. It is not automatically production-complete.
+- **Foundation added:** schema, API slice or prototype exists on the feature branch; infrastructure may not be configured.
+- **Planned:** approved scope, not yet implemented or verified.
+- **External dependency:** requires provider rights, contract, partner, regulatory review, credentials or deployment.
+
+Do not mark a feature complete until user journey, backend/API, persistence, authorization, tests, monitoring, documentation, accessibility and support operations have been verified.
+
+## A. Current repository baseline — preserve and extend
+
+| Existing area | Current evidence / boundary | Delivery state |
+|---|---|---|
+| Public homepage and responsive landing | Existing static homepage and navigation | Existing; regression-protect |
+| Sports directory | 51-category starter directory, search and filters | Existing starter; taxonomy completeness and localization to verify |
+| Football hub | League/competition catalogue and date-based events through TheSportsDB | Existing partial; provider coverage varies |
+| Cricket hub | Date-based schedule discovery through TheSportsDB | Existing partial; not guaranteed live |
+| Basketball hub | Date-based schedule discovery through TheSportsDB | Existing partial |
+| Tennis hub | Date-based schedule discovery through TheSportsDB | Existing partial |
+| Match centre | Event detail and optional timeline/statistics lookups | Existing partial; event coverage varies |
+| News/editorial cards | Starter content and story cards | Existing starter; editorial CMS/licensing/moderation not complete |
+| Australia clubs directory | 368 public-source starter listings across selected regions | Existing starter; not a complete national verified directory |
+| Platform service catalogue | Cards for scores, fixtures, match centre, standings, profiles, news, favourites, alerts, media, tournaments and statistics | Existing catalogue; some entries are discovery-only or planned |
+| Cloudflare football API gateway | Health, live fixtures, date fixtures and fixture detail routes | Code exists; API key, plan, deployment and coverage require verification |
+| SPORTS ONE master scope and roadmap | Product requirements, 3 restored live features and 20 additional modules | Added on feature branch |
+| SPORTS ONE ID account API | Access JWT validation, profile/preferences/roles read API and D1 migration | Foundation added; Access/D1 deployment and end-to-end session tests outstanding |
+| Personalized dashboard prototype | Field, multi-sport, level, goals and language controls; optional API wiring | Prototype; requires configured API URL and real login |
+
+## B. Core platform services — full coverage register
+
+| ID | Service / capability | Minimum acceptance scope | Current delivery state |
+|---|---|---|---|
+| CORE-01 | SPORTS ONE ID and account | Registration, login, verification, profile, recovery, sessions, deletion/export | Foundation added; full consumer identity flow planned |
+| CORE-02 | Multi-role user accounts | Multiple approved roles, role request/review, permission checks | Role schema/read API foundation; workflows planned |
+| CORE-03 | Personalization | Primary field, multiple sports, skill, goals, language, editable recommendations | Dashboard prototype and preference API foundation |
+| CORE-04 | Sports directory and knowledge | Categories, rules, formats, skills, equipment, glossary and discovery | Directory starter exists; content completeness planned |
+| CORE-05 | AI sports assistant | Safe Q&A, grounded retrieval, citations, escalation and usage controls | Planned |
+| CORE-06 | Training plans | Goal-based plans, schedules, progress, adaptations and coach review | Planned |
+| CORE-07 | Learning hub | Courses, lessons, assessments, certificates, progress and instructor tools | Planned |
+| CORE-08 | Fitness and wellness | Activity, fitness education, progress and safe professional referrals | Planned |
+| CORE-09 | News and articles | Editorial CMS, sport/league feeds, moderation, localization and rights | Starter cards exist; full CMS/feed planned |
+| CORE-10 | Media and video | Upload, playback, rights, reporting, storage controls and moderation | Planned |
+| CORE-11 | Events and tournaments | Event discovery, registration, fixtures, results and organizer workflows | Starter discovery exists; end-to-end workflows planned |
+| CORE-12 | Teams and clubs | Club profiles, team rosters, memberships, communications and verification | Clubs directory starter; team workflows planned |
+| CORE-13 | Community and messaging | Profiles, follows, posts, comments, chat, blocks, reports and moderation | Planned |
+| CORE-14 | Career, jobs and opportunities | Listings, applications, saved opportunities and employer tools | Planned |
+| CORE-15 | Scholarships and education | Search, eligibility, deadlines, applications and verified sources | Planned |
+| CORE-16 | Nearby services | Location-aware discovery, filters, maps, verified provider profiles | Clubs directory starter; broader services planned |
+| CORE-17 | Bookings | Availability, reservation, cancellation, refunds and provider calendar | Planned; payment/provider integrations |
+| CORE-18 | Marketplace | Catalogues, seller onboarding, cart, orders, returns, disputes and reviews | Planned |
+| CORE-19 | Payments and subscriptions | Payment provider adapters, plans, renewals, receipts, refunds, tax handling | Planned; country-specific providers/legal review |
+| CORE-20 | Notifications | In-app, email, push, preferences, delivery status and quiet hours | Planned |
+| CORE-21 | Saved items and achievements | Favorites, bookmarks, badges, milestones and privacy controls | Starter favourites catalogue; persistence planned |
+| CORE-22 | Parent/guardian dashboard | Verified family links, age-aware controls, activity and permissions | Schema foundation only; verification/workflows planned |
+| CORE-23 | Admin portal | CMS, users, roles, reports, verification, provider settings and audit | Planned |
+| CORE-24 | Localization and accessibility | Translation workflow, RTL, locale formatting, WCAG 2.2 AA testing | Planned |
+| CORE-25 | Search and discovery | Unified search, filters, ranking, indexing and safe suggestions | Existing sport/club search; unified search planned |
+
+## C. Restored live sports services — mandatory scope
+
+| ID | Service | Minimum acceptance scope | Dependency / state |
+|---|---|---|---|
+| LIVE-01 | Live Sports Scores | Scoreboards by sport/competition, event state, freshness and coverage labels | Licensed provider per sport/competition; existing football gateway is not evidence of all-sport coverage |
+| LIVE-02 | Live Match Commentary | Event-by-event commentary, timestamps, language and source attribution | Commentary rights and provider coverage |
+| LIVE-03 | Live Match Updates | Score/state/key-event notifications, user preferences, deduplication and delivery receipts | Provider event feed plus notification infrastructure |
+
+**Live data policy:** never label fixtures or sample values as live. Show live, delayed, sample, unavailable and last-updated states explicitly. Provider selection must cover each target sport, competition, territory, permitted display method and redistribution right.
+
+## D. Twenty approved additional sports modules — none may be dropped
+
+| # | Module | Minimum acceptance scope | Delivery state |
+|---:|---|---|---|
+| 01 | Athlete Digital Passport | Verified identity/profile, achievements, certificates, history, shareable privacy controls | Planned |
+| 02 | Talent Scouting & Recruitment | Searchable talent profiles, tryouts, invitations, consent and club workflows | Planned |
+| 03 | Advanced Sports Analytics | Metrics, trends, comparisons, explainability and data provenance | Planned |
+| 04 | Smart Wearables Integration | Opt-in device connections, sync, revoke, data minimization and source attribution | Planned; device APIs/consent |
+| 05 | AI Video Performance Analysis | Secure upload, consent, analysis feedback, deletion and human-review limits | Planned; AI/video infrastructure |
+| 06 | Team Management System | Rosters, attendance, schedules, assignments, communication and access roles | Planned |
+| 07 | Sports Facility Booking | Facility listings, live availability, booking, cancellation and refund flows | Planned; provider onboarding |
+| 08 | Referee & Officials Management | Credentials, availability, assignment, conflict checks and payment status | Planned |
+| 09 | Tournament Management Pro | Entries, eligibility, draws, brackets, fixtures, officials, venues and results | Planned |
+| 10 | Sports Ticketing & Venue Experience | Ticket inventory, checkout, digital tickets, seating and entry validation | Planned; ticketing partner |
+| 11 | Injury Rehabilitation & Recovery | Recovery education, progress tracking, clinician referrals and safety boundaries | Planned; health privacy and clinical review |
+| 12 | Sports Nutrition & Diet Planning | Education, plans, allergy/preferences, dietitian referrals and safety boundaries | Planned; qualified content review |
+| 13 | Sports Psychology & Mental Wellness | Mental-skills education, professional directory and crisis/escalation policy | Planned; qualified review |
+| 14 | Athlete Safety & Safeguarding | Report/response workflows, child safety, moderation, verified adults and audit | Planned; safeguarding operations |
+| 15 | Adaptive & Inclusive Sports | Para-sport discovery, adaptive equipment, accessible facilities and filters | Planned |
+| 16 | Sports Scholarships & Education Pathways | Verified scholarships, eligibility, deadlines and application tracking | Planned |
+| 17 | Sponsorship & Brand Partnerships | Athlete/team media kits, brand discovery, proposals, contracts and disclosures | Planned |
+| 18 | Fan Loyalty & Membership | Club memberships, points, rewards, benefits and fraud controls | Planned |
+| 19 | Sports Volunteering | Verified opportunities, registration, scheduling and participation records | Planned |
+| 20 | Anti-Doping & Sports Ethics Education | Official-source learning, fair-play content, updates and reporting links | Planned; authority-source maintenance |
+
+## E. User roles and journeys — coverage requirement
+
+The platform must support a single account with multiple explicitly granted roles, including:
+- Visitor / guest
+- Athlete / player
+- Parent / guardian
+- Sports fan / supporter
+- Coach / trainer
+- Academy / school
+- Club / team manager
+- Event / tournament organizer
+- Referee / match official
+- Sports professional / specialist
+- Facility / service provider
+- Marketplace seller / business owner
+- Advertiser / sponsor / brand partner
+- Volunteer
+- Moderator / support agent
+- Platform administrator / super administrator
+
+Each role requires a defined journey, profile, permission matrix, verification rules where applicable, and role-specific dashboard. A selected sport or primary field must never grant privileges. Organization membership, ownership and explicit permissions are checked server-side.
+
+## F. Platform-wide non-functional and operational services
+
+- Security: verified identity, least privilege, server-side authorization, rate limits, secure secrets, audit logs, vulnerability management and incident response.
+- Privacy: consent, purpose limitation, minimization, retention/deletion, export, data residency review and privacy notices.
+- Child safeguarding: age-aware experiences, guardian verification, safe messaging, reporting and escalation.
+- Accessibility: WCAG 2.2 AA target, keyboard/screen-reader support, captions, contrast and accessible booking/forms.
+- Localization: language coverage, translation review, right-to-left layout, local dates/times/currency and locale-specific content.
+- Reliability: backups, restore tests, monitoring, alerting, queues, retries, idempotency and disaster recovery.
+- Performance: CDN/cache strategy, image/video optimization, load tests, API budgets and mobile-network resilience.
+- Trust and moderation: user reports, appeals, spam/fraud controls, verified-provider badges and moderation audit.
+- Legal/commercial: content, image, video, league/club mark, live data and ticketing rights; marketplace, consumer, tax and payment review per launch market.
+- Operations: support tooling, knowledge base, admin roles, incident playbooks, service status and provider support contacts.
+- Analytics: privacy-respecting product analytics, feature adoption, funnel metrics and data quality.
+- Advertising: consent/targeting controls, ad labeling, brand safety, reporting and billing if monetization is enabled.
+
+## G. Release gate and no-omission rule
+
+For every row in sections B–F, maintain a linked issue/epic, owner, priority, acceptance criteria, dependency, target release and evidence. A row cannot be marked shipped based on a navigation card, static mock, placeholder, schema-only migration or unconfigured API. Every feature must pass:
+1. User journey and responsive/accessibility review.
+2. Backend/API and persistent data verification.
+3. Authentication, authorization and tenant/ownership checks.
+4. Automated tests, integration tests and security review.
+5. Monitoring, operational runbook and failure-state handling.
+6. Privacy, safety, licensing and legal review where applicable.
+7. Documentation and support readiness.
+
+**No feature is intentionally removed by this register.** Any proposed scope change must be recorded explicitly with the reason, impact and approval; otherwise all listed capabilities remain in the product backlog.
