@@ -5,3 +5,9 @@ compatibility_date = "2026-12-21"
 [vars]
 # Comma-separated exact website origins. Add the deployed GitHub Pages origin.
 ALLOWED_ORIGINS = "http://localhost:8000,http://127.0.0.1:8000,https://smgstore215-prog.github.io"
+
+# Create a D1 database, then uncomment and replace these values:
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "sports-one"
+# database_id = "REPLACE_WITH_D1_DATABASE_ID"
