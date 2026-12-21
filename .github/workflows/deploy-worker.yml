@@ -36,3 +36,12 @@ jobs:
         if: ${{ env.CF_API_TOKEN == '' || env.CF_ACCOUNT_ID == '' }}
         run: |
           echo "::notice::Deployment skipped. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in GitHub repository Actions secrets, then run this workflow again."
+          {
+            echo "## Cloudflare Worker deployment skipped"
+            echo ""
+            echo "The workflow completed, but **no Worker deployment was performed** because one or both required repository Actions secrets are missing."
+            echo ""
+            echo "Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` under **Settings → Secrets and variables → Actions**, then rerun this workflow."
+            echo ""
+            echo "Before relying on enquiry or admin routes, also configure the D1 binding/migration, Worker secrets and variables, and Cloudflare Access as documented in [backend/README.md](../../backend/README.md)."
+          } >> "$GITHUB_STEP_SUMMARY"
