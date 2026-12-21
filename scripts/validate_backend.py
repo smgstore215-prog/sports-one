@@ -2,6 +2,7 @@
 """Validate the D1 migration and key Cloudflare Access JWT guards."""
 from pathlib import Path
 import sqlite3
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +38,46 @@ required_auth_checks = [
 missing_auth_checks = [check for check in required_auth_checks if check not in worker_source]
 if missing_auth_checks:
     print("ERROR: Worker Access JWT validation guard missing:", "; ".join(missing_auth_checks))
+    sys.exit(1)
+
+# Exercise the streaming body reader with real Web API request streams in Node.
+helper_start = worker_source.find("async function readLimitedBody(request, maxBytes)")
+helper_end = worker_source.find("async function handleClubEnquiry", helper_start)
+if helper_start < 0 or helper_end < 0:
+    print("ERROR: unable to isolate Worker request body reader for runtime tests")
+    sys.exit(1)
+body_reader = worker_source[helper_start:helper_end]
+runtime_test = body_reader + r"""
+import assert from "node:assert/strict";
+const valid = new Request("https://example.test", {
+  method: "POST", body: '{"ok":true}', duplex: "half"
+});
+assert.equal(await readLimitedBody(valid, 32), '{"ok":true}');
+const oversized = new Request("https://example.test", {
+  method: "POST",
+  body: new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(8));
+      controller.enqueue(new Uint8Array(8));
+    }
+  }),
+  duplex: "half"
+});
+assert.equal(await readLimitedBody(oversized, 10), null);
+const malformed = new Request("https://example.test", {
+  method: "POST", body: new Uint8Array([0xff]), duplex: "half"
+});
+await assert.rejects(() => readLimitedBody(malformed, 10), TypeError);
+"""
+try:
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e", runtime_test],
+        text=True, capture_output=True, check=False
+    )
+    if result.returncode:
+        raise AssertionError((result.stderr or result.stdout).strip())
+except (FileNotFoundError, AssertionError) as exc:
+    print("ERROR: Worker request body runtime tests failed:", exc)
     sys.exit(1)
 
 migration = ROOT / "backend/migrations/0001_create_club_enquiries.sql"
