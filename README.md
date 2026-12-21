@@ -36,10 +36,19 @@ Scores, teams, headlines and fixture details currently shown are placeholders fo
 
 Fixture cards link to `match.html?id=EVENT_ID`. The page requests the event record from TheSportsDB v1 `lookupevent.php`. Match results, timeline and statistics are requested only when their respective sections are opened, to avoid unnecessary API calls. These optional endpoints may return no data for some sports or events. The integration is best-effort and is not a real-time live-score service.
 
-## Next development milestones
 
-1. Add a backend/API layer and select a licensed live-score provider.
-2. Add deployment, accessibility checks and automated tests.
+## Backend API gateway (new)
+
+A Cloudflare Worker gateway is included in `backend/` for API-FOOTBALL v3 football data. It keeps the provider API key in an encrypted Worker secret and exposes:
+
+- `GET /api/health` — service/configuration check
+- `GET /api/football/live` — live football fixtures (15-second cache)
+- `GET /api/football/fixtures?date=YYYY-MM-DD` — date fixtures (120-second cache; optional timezone)
+- `GET /api/football/fixture?id=FIXTURE_ID` — a fixture and provider-available match details (30-second cache)
+
+The Worker validates parameters, restricts browser origins using `ALLOWED_ORIGINS`, supports GET/OPTIONS only, and caches successful upstream responses. See [backend deployment instructions](backend/README.md).
+
+**Deployment is not automatic:** the Worker must be deployed separately to Cloudflare, and an API-FOOTBALL key and suitable subscription/coverage are required. The key must be configured with `npx wrangler secret put API_FOOTBALL_KEY`; never commit it or place it in frontend JavaScript. The gateway currently covers football only. Existing public TheSportsDB schedule integrations for cricket, basketball and tennis are unchanged.
 
 ## Project structure
 
@@ -53,5 +62,11 @@ sports-one/
 ├── basketball.html
 ├── tennis.html
 ├── sports-hub.js
+├── match.html
+├── match.js
+├── backend/
+│   ├── worker.js
+│   ├── wrangler.toml
+│   └── README.md
 └── README.md
 ```
