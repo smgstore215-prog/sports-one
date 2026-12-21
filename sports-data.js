@@ -22,7 +22,7 @@
   const makeFixture = event => {
     const row = document.createElement("div");
     row.className = "fixture";
-    row.dataset.sport = safe(event.strSport || "Other");
+    const rawSport = safe(event.strSport || "Other");\n    const normalizedSport = rawSport.toLowerCase() === "soccer" ? "Football" : rawSport;\n    row.dataset.sport = normalizedSport;
     const time = document.createElement("div");
     time.className = "fixturetime";
     time.textContent = timeLabel(event);
@@ -36,7 +36,7 @@
     teams.textContent = away ? `${home} vs ${away}${score}` : home;
     const sport = document.createElement("div");
     sport.className = "sportlabel";
-    sport.textContent = safe(event.strSport || "Sport");
+    sport.textContent = normalizedSport;
     row.append(time, teams, sport);
     return row;
   };
