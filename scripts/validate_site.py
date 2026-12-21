@@ -19,8 +19,28 @@ class Checker(HTMLParser):
         self.html_seen = self.head_seen = self.body_seen = self.title_seen = False
         self.inline_scripts = []
         self.script_parts = None
+        self.ids = set()
 
     def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        element_id = attributes.get("id")
+        if element_id:
+            if element_id in self.ids:
+                errors.append(f"{self.path}: duplicate id {element_id!r}")
+            self.ids.add(element_id)
+        if tag == "button" and attributes.get("type", "").lower() not in {"button", "submit", "reset"}:
+            errors.append(f"{self.path}: button missing a valid explicit type")
+        if tag == "a" and not attributes.get("href"):
+            errors.append(f"{self.path}: anchor missing href")
+        if tag == "img" and "alt" not in attributes:
+            errors.append(f"{self.path}: image missing alt text")
+        if attributes.get("target", "").lower() == "_blank":
+            rel = set(attributes.get("rel", "").lower().split())
+            if not {"noopener", "noreferrer"}.issubset(rel):
+                errors.append(f"{self.path}: target=_blank link missing rel=noopener noreferrer")
+        for name in attributes:
+            if name.lower().startswith("on"):
+                errors.append(f"{self.path}: inline event handler {name!r} is not allowed")
         if tag == "html": self.html_seen = True
         if tag == "head": self.head_seen = True
         if tag == "body": self.body_seen = True
