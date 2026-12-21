@@ -47,6 +47,14 @@
     sport.className = "sportlabel";
     sport.textContent = normalizedSport;
     row.append(time, teams, sport);
+    if (event.idEvent) {
+      const link = document.createElement("a");
+      link.className = "match-link";
+      link.href = "match.html?id=" + encodeURIComponent(event.idEvent);
+      link.textContent = "Match centre ↗";
+      link.setAttribute("aria-label", "View match details for " + (away ? home + " vs " + away : home));
+      row.append(link);
+    }
     return row;
   };
 
