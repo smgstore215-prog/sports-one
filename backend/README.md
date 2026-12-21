@@ -118,3 +118,30 @@ The workflow deploys the Worker only. It does not create a Cloudflare account, A
 The repository quality workflow runs `python3 scripts/validate_backend.py`. It checks the D1 migration against an in-memory SQLite database (required columns and indexes, representative insert, and status CHECK constraint), guards key Worker Access JWT validation checks (issuer, audience, expiry, not-before and signature verification), and runs Node Web API runtime tests against the Worker helpers. Runtime coverage includes bounded request streaming (valid, oversized, exact-limit, malformed UTF-8, stream-read failure and cancellation failure), exact-origin CORS allow/deny behavior, PATCH-specific Origin policy, strict JSON media-type handling (including charset parameters and rejection of JSONP), exact admin enquiry route matching, UUID-v4 reference validation, and strict calendar-date validation including leap years. A source-order guard verifies that the admin PATCH Origin check runs before Cloudflare Access JWT verification and its remote certificate lookup. These are local regression checks; they do not connect to or modify your Cloudflare D1 database, verify a live Access identity, or replace an end-to-end authenticated deployment test.
 
 The CI source-order regression guard also verifies both write handlers (`handleClubEnquiry` and `handleAdminEnquiries`) reject a non-JSON media type before calling the bounded request-body reader. This prevents unsupported payloads from being consumed before the content-type policy is enforced.
+
+## SPORTS ONE account and personalization API
+
+The Worker now includes an initial authenticated account slice backed by the second D1 migration:
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/v1/me` | Provision on first verified sign-in and return the user's basic profile |
+| GET | `/api/v1/me/preferences` | Read field, multi-sport, skill, goals and nearby-discovery preferences |
+| PUT | `/api/v1/me/preferences` | Validate and save the signed-in user's preferences |
+| GET | `/api/v1/me/roles` | Read explicitly assigned roles and active organization memberships |
+
+### Configure identity and database
+
+1. Create or select the D1 database used by the Worker and bind it as `DB` in `wrangler.toml`.
+2. Apply both migrations from `backend/`: `npx wrangler d1 migrations apply sports-one --remote`. Migration `0002_platform_foundation.sql` adds identity-linked user profiles, preferences, role assignments, organizations, memberships, guardian links, versioned consent records and audit events. It does not modify the existing club enquiry table.
+3. In Cloudflare Zero Trust, create an Access self-hosted application for the Worker API and protect `/api/v1/*`. Require authenticated users under the intended account policy; do not expose this path through a bypass policy.
+4. Set Worker variables `AUTH_ACCESS_TEAM_DOMAIN` (issuer origin, e.g. `https://your-team.cloudflareaccess.com`) and `AUTH_ACCESS_AUD` (the Access application's exact AUD tag). The Worker verifies the Access JWT signature using the team's published keys and checks issuer, audience, subject, email, expiry and not-before claims.
+5. Ensure the browser reaches the protected API through the Access application so Cloudflare supplies `Cf-Access-Jwt-Assertion`. A same-site custom domain for the website and API is recommended; cross-site Access cookie restrictions can otherwise interrupt browser sessions.
+6. Check `GET /api/health`; `accountServiceConfigured` reports whether the D1 binding and identity variables are present. This is a configuration check, not proof that an Access login or database query has succeeded.
+
+The first verified sign-in creates a user record using the identity provider's issuer and subject. The browser cannot choose the user ID. Profile and preference requests are scoped to that verified identity. Role and organization permissions are separate records and are never inferred from a sport or primary-field preference. The current API does not provide role-grant, organization administration, guardian verification or consent-management write endpoints.
+
+### Current scope and production gates
+
+This is an initial account foundation, not a complete production identity platform. It uses Cloudflare Access as the identity assertion source; a dedicated consumer OIDC sign-in experience, account recovery, user-facing role requests, organization invitations, guardian verification, consent screens, account deletion/export and end-to-end browser session handling still need implementation and testing. Do not enable health, wearable or child-data features until their explicit consent, access and retention workflows are implemented. Apply edge rate limits to authenticated routes and test with a real Access application before launch.
+
