@@ -1,6 +1,6 @@
 # SPORTS ONE — Platform Foundation Architecture
 
-**Status:** Proposed implementation design. Authentication, account storage and role enforcement are not yet deployed.
+**Status:** Initial account API and D1 migration are implemented on the feature branch. Cloudflare Access, D1 and production deployment are not configured or verified.
 
 ## Repository reality
 
@@ -45,6 +45,12 @@ All routes are versioned under /api/v1. Authenticated routes require a verified 
 | POST | /api/v1/organizations/:id/invitations | Invite members with management permission |
 
 Use strict writable-field allowlists, bounded payloads, schema validation, rate limits, request IDs and consistent errors. Role assignments and organization membership changes must not be writable through profile/preferences endpoints.
+
+## Implemented account API slice
+
+The feature branch now includes an Access-JWT-verified Worker account slice: `GET /api/v1/me`, `GET /api/v1/me/preferences`, `PUT /api/v1/me/preferences`, and `GET /api/v1/me/roles`. First verified sign-in provisions the server-side user using the identity issuer and subject. Preferences are validated, saved to D1, and accompanied by a security audit event. Migration `backend/migrations/0002_platform_foundation.sql` creates the supporting tables. These routes remain unavailable until the D1 migration is applied and a Cloudflare Access application protects `/api/v1/*` with matching `AUTH_ACCESS_TEAM_DOMAIN` and `AUTH_ACCESS_AUD` Worker variables.
+
+The current slice does not implement consumer sign-up UX, account recovery, role granting, organization invitations, guardian verification, consent-management screens, account deletion/export, or end-to-end browser session testing.
 
 ## Data model
 
