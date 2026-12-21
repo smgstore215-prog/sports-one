@@ -23,7 +23,7 @@ jobs:
     steps:
       - name: Check out repository
         if: ${{ env.CF_API_TOKEN != '' && env.CF_ACCOUNT_ID != '' }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Deploy Worker
         if: ${{ env.CF_API_TOKEN != '' && env.CF_ACCOUNT_ID != '' }}
         uses: cloudflare/wrangler-action@v3
