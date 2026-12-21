@@ -38,6 +38,13 @@
     const hasScore = event.intHomeScore != null && event.intAwayScore != null;
     score.textContent = hasScore ? event.intHomeScore + " – " + event.intAwayScore : "Scheduled";
     row.append(when, teams, score);
+    if (event.idEvent) {
+      const link = document.createElement("a");
+      link.className = "match-link";
+      link.href = "match.html?id=" + encodeURIComponent(event.idEvent);
+      link.textContent = "Match centre ↗";
+      row.append(link);
+    }
     return row;
   }
 
