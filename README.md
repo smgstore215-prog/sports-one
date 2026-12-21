@@ -7,7 +7,8 @@ A responsive first-step homepage for **SPORTS ONE — Global Sports Super App**.
 - Responsive landing page for desktop and mobile
 - Navigation to scores, news, fixtures and sports categories
 - Match-centre cards with clearly labelled illustrative/sample results
-- Fixture list with sport filters and date navigation\n- Football hub with selectable Premier League, La Liga, Bundesliga, Serie A and Ligue 1 schedules/results
+- Fixture list with sport filters and date navigation
+- Football hub with selectable Premier League, La Liga, Bundesliga, Serie A and Ligue 1 schedules/results
 - Featured story and editorial story cards
 - Mobile navigation menu
 - No framework or build tools required
@@ -30,16 +31,18 @@ Scores, teams, headlines and fixture details currently shown are placeholders fo
 
 ## Next development milestones
 
-1. Confirm the sports and competitions to support first.
-2. Choose a sports-data API and implement a small backend/API layer.
-3. Upgrade to a suitable licensed live-score API and add real-time scores, fixtures and standings with loading and error states.
-4. Add individual sport, competition, team and match pages.
-5. Add deployment, analytics, accessibility checks and automated tests.
+1. Add league tables and team profiles where provider coverage allows.
+2. Add cricket, basketball and tennis sport hubs.
+3. Add a backend/API layer and select a licensed live-score provider.
+4. Add match detail pages, deployment, accessibility checks and automated tests.
 
 ## Project structure
 
 ```
 sports-one/
 ├── index.html
+├── sports-data.js
+├── football.html
+├── football.js
 └── README.md
 ```
