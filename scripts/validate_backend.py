@@ -19,6 +19,8 @@ required_auth_checks = [
     "claims.exp <= Math.floor(Date.now() / 1000)",
     "claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > Math.floor(Date.now() / 1000))",
     "crypto.subtle.verify",
+    "Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 100",
+    'const reference = url.pathname.split("/").pop() || "";',
 ]
 missing_auth_checks = [check for check in required_auth_checks if check not in worker_source]
 if missing_auth_checks:
