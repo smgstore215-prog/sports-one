@@ -60,7 +60,7 @@ The Worker supports POST /api/clubs/enquiries. It validates a club enquiry and s
 5. Check GET /api/health; it should report enquiriesConfigured: true.
 6. In clubs.html, set the sports-one-api meta tag content to the deployed Worker base URL (for example, https://your-worker.your-subdomain.workers.dev). Do not include a trailing slash.
 
-The endpoint validates field lengths, email and enquiry type, rejects oversized/non-JSON requests, uses parameterized D1 inserts, requires an Origin header from the exact ALLOWED_ORIGINS allowlist, and returns a reference on successful storage. It uses a honeypot as a basic spam signal; this is not bot protection by itself. CORS is not authentication and a forged/non-browser request can bypass browser CORS rules, so keep the server-side Origin check and add edge rate limiting before launch. Enquiries contain personal information; publish a privacy notice and retention period, restrict D1 access, and establish a deletion process.
+The endpoint validates field lengths, email and enquiry type, rejects oversized/non-JSON requests (12 KB measured in UTF-8 bytes), uses parameterized D1 inserts, requires an Origin header from the exact ALLOWED_ORIGINS allowlist, rejects wildcard CORS origins, and returns a reference on successful storage. It uses a honeypot as a basic spam signal; this is not bot protection by itself. CORS is not authentication and a forged/non-browser request can bypass browser CORS rules, so keep the server-side Origin check and add edge rate limiting before launch. Enquiries contain personal information; publish a privacy notice and retention period, restrict D1 access, and establish a deletion process.
 
 ### Required public-launch protections
 
