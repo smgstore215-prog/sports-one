@@ -146,3 +146,8 @@ Additional verified club-level contacts: Nightcliff Tigers Netball, Hockey, Base
 
 
 - Expanded the selected Sorell & East Coast club directory with Dodges Ferry Horse Riding Club and South East Suns Netball Association, using Sorell Council's community directory for their public contacts. These remain selected regional listings, not a complete local register.
+
+
+## Search engine discovery
+
+The public site publishes a `robots.txt` file that points crawlers to the XML sitemap. The sitemap lists the public homepage, sport directory, current sport hubs, clubs directory and security information page. The private administration shell is excluded from crawler discovery. Match-centre URLs are not listed because each page requires a provider event ID query parameter. Search engine indexing and ranking are controlled by the search providers and are not guaranteed by publishing these files.
