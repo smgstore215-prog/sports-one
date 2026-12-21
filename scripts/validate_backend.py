@@ -35,6 +35,8 @@ required_auth_checks = [
     'url.pathname !== "/api/admin/club-enquiries/" + reference',
     "function missingAdminWriteOrigin(request)",
     "function isJsonContentType(request)",
+    "function isValidEnquiryReference(reference)",
+    "function isExactAdminEnquiryRoute(pathname, reference)",
     "!isJsonContentType(request)",
     "!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)",
 ]
@@ -63,7 +65,13 @@ if cors_start < 0 or cors_end < 0:
     print("ERROR: unable to isolate Worker CORS and date helpers for runtime tests")
     sys.exit(1)
 cors_and_date_helpers = worker_source[cors_start:cors_end]
-runtime_test = body_reader + cors_and_date_helpers + r"""
+admin_route_start = worker_source.find("function isValidEnquiryReference(reference)")
+admin_route_end = worker_source.find("async function verifyAdmin", admin_route_start)
+if admin_route_start < 0 or admin_route_end < 0:
+    print("ERROR: unable to isolate admin route validation helpers for runtime tests")
+    sys.exit(1)
+admin_route_helpers = worker_source[admin_route_start:admin_route_end]
+runtime_test = body_reader + cors_and_date_helpers + admin_route_helpers + r"""
 import assert from "node:assert/strict";
 const productionOrigin = "https://smgstore215-prog.github.io";
 const allowedRequest = new Request("https://api.example", {
@@ -96,6 +104,19 @@ assert.equal(isJsonContentType(new Request("https://api.example", {
   headers: { "Content-Type": "text/json" }
 })), false);
 assert.equal(isJsonContentType(new Request("https://api.example")), false);
+const validReference = "123e4567-e89b-42d3-a456-426614174000";
+assert.equal(isValidEnquiryReference(validReference), true);
+assert.equal(isValidEnquiryReference("not-a-uuid"), false);
+assert.equal(isValidEnquiryReference("123e4567-e89b-12d3-a456-426614174000"), false);
+assert.equal(isExactAdminEnquiryRoute(
+  "/api/admin/club-enquiries/" + validReference, validReference
+), true);
+assert.equal(isExactAdminEnquiryRoute(
+  "/api/admin/club-enquiries/" + validReference + "/extra", validReference
+), false);
+assert.equal(isExactAdminEnquiryRoute(
+  "/api/admin/club-enquiries/other", validReference
+), false);
 assert.equal(corsHeaders(deniedRequest, {
   ALLOWED_ORIGINS: productionOrigin
 }), null);
