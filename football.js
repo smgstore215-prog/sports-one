@@ -155,7 +155,23 @@
       if (!available.length) throw new Error("No country competition records returned");
       const countries = [...new Set(available.map(item => String(item.strCountry).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
       countries.forEach(country => { const option=document.createElement("option");option.value=country;option.textContent=country;picker.append(option); });
+      let countryInitialized = false;
       function renderCountry() {
+        if (countryInitialized) {
+          requestId++;
+          teamProfileRequestId++;
+          document.querySelectorAll(".competition").forEach(item => item.classList.remove("active"));
+          document.getElementById("league-title").textContent = "Choose a competition";
+          document.getElementById("league-country").textContent = "Select a country or featured league";
+          upcoming.replaceChildren(Object.assign(document.createElement("div"), { className: "empty", textContent: "Choose a football competition to view upcoming fixtures." }));
+          results.replaceChildren(Object.assign(document.createElement("div"), { className: "empty", textContent: "Choose a football competition to view recent results." }));
+          standings.replaceChildren(Object.assign(document.createElement("div"), { className: "empty", textContent: "Choose a football competition to view standings." }));
+          upcomingStatus.textContent = "Choose a competition.";
+          resultsStatus.textContent = "Choose a competition.";
+          tableStatus.textContent = "Choose a competition.";
+          teamProfileTitle.textContent = "Team profile";
+          teamProfile.replaceChildren(Object.assign(document.createElement("div"), { className: "empty", textContent: "Choose a team from the standings to view its profile." }));
+        }
         const country = picker.value;
         const list = country ? available.filter(item => String(item.strCountry).trim() === country) : available;
         grid.replaceChildren();
@@ -171,6 +187,7 @@
           ? (list.length ? "Showing " + Math.min(list.length,80) + " provider-listed competition(s) for " + country + (list.length>80?" · first 80 shown":"") + "." : "No competitions listed for this country by the current provider.")
           : "Showing up to 30 provider-listed football competitions from " + countries.length + " countries. Choose a country to narrow the list.";
         if (!list.length) grid.append(Object.assign(document.createElement("div"),{className:"empty",textContent:"No competitions returned for this country."}));
+        countryInitialized = true;
       }
       picker.addEventListener("change",renderCountry);
       renderCountry();
