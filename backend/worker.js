@@ -20,8 +20,9 @@ function corsHeaders(request, env) {
   if (!allowed.includes("*") && !allowed.includes(origin)) return null;
   return {
     "Access-Control-Allow-Origin": allowed.includes("*") ? "*" : origin,
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Credentials": "true",
     "Vary": "Origin"
   };
 }
