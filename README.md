@@ -156,3 +156,8 @@ The public site publishes a `robots.txt` file that points crawlers to the XML si
 ## SPORTS ONE account API foundation
 
 The feature branch adds an initial Cloudflare Access-authenticated account API and D1 migration for SPORTS ONE ID. See [platform foundation architecture](docs/PLATFORM-FOUNDATION-ARCHITECTURE.md), [master product scope](docs/MASTER-PRODUCT-SCOPE-v1.1.md), and [backend setup](backend/README.md). The new endpoints support a signed-in user's basic profile and personalized field / multi-sport preferences. They require a configured Cloudflare Access application, D1 database binding and applied migrations; committing the code does not deploy or configure these services. The current implementation is an initial foundation, not a complete public account sign-up and recovery system.
+
+
+## Complete feature coverage
+
+The complete no-omission checklist is [docs/FEATURE-COVERAGE-REGISTER.md](docs/FEATURE-COVERAGE-REGISTER.md). It inventories existing repository services, every core platform capability, all three restored live-sports requirements, all 20 approved sports modules, user roles and platform-wide security/privacy/accessibility/operations requirements. Use it with the [master scope](docs/MASTER-PRODUCT-SCOPE-v1.1.md) and [development roadmap](docs/DEVELOPMENT-ROADMAP.md) to track delivery. A catalogue card, mock-up, schema or unconfigured endpoint is not considered a completed service.
