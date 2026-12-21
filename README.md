@@ -11,6 +11,7 @@ A responsive first-step homepage for **SPORTS ONE — Global Sports Super App**.
 - Football hub with selectable Premier League, La Liga, Bundesliga, Serie A and Ligue 1 schedules/results
 - League standings and clickable team profiles where TheSportsDB coverage is available
 - Dedicated cricket, basketball and tennis hubs with date navigation and sport-filtered event schedules
+- Individual match centre pages with event details, available score/result data, and on-demand timeline/statistics sections
 - Featured story and editorial story cards
 - Mobile navigation menu
 - No framework or build tools required
@@ -31,11 +32,14 @@ Then visit http://localhost:8000.
 
 Scores, teams, headlines and fixture details currently shown are placeholders for layout demonstration. They are not live sports data. The fixture centre loads events for a selected date from TheSportsDB's free v1 `eventsday.php` endpoint. Visitors can move to the previous or next day or jump back to today. The page displays a clear empty or error state when no events are returned or the request fails. The provider documents dedicated live-score functionality as premium v2 functionality; the current free integration is not a real-time live-score feed. Cricket, basketball and tennis pages use the documented `eventsday.php` sport filter and may show empty results when provider coverage is unavailable.
 
+## Match centre
+
+Fixture cards link to `match.html?id=EVENT_ID`. The page requests the event record from TheSportsDB v1 `lookupevent.php`. Match results, timeline and statistics are requested only when their respective sections are opened, to avoid unnecessary API calls. These optional endpoints may return no data for some sports or events. The integration is best-effort and is not a real-time live-score service.
+
 ## Next development milestones
 
-1. Add cricket, basketball and tennis sport hubs.
-2. Add a backend/API layer and select a licensed live-score provider.
-3. Add match detail pages, deployment, accessibility checks and automated tests.
+1. Add a backend/API layer and select a licensed live-score provider.
+2. Add deployment, accessibility checks and automated tests.
 
 ## Project structure
 
