@@ -105,6 +105,67 @@ async function handleClubEnquiry(request, env, cors) {
   return json({ accepted: true, reference }, 201, cors);
 }
 
+
+const ADMIN_STATUSES = new Set(["new", "contacted", "closed"]);
+function decodeBase64Url(value) {
+  const padded = value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4);
+  return Uint8Array.from(atob(padded), char => char.charCodeAt(0));
+}
+async function verifyAdmin(request, env) {
+  const assertion = request.headers.get("Cf-Access-Jwt-Assertion") || "";
+  const parts = assertion.split(".");
+  if (parts.length !== 3 || !env.CF_ACCESS_TEAM_DOMAIN || !env.CF_ACCESS_AUD || !env.ADMIN_EMAILS) return null;
+  try {
+    const header = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0])));
+    const claims = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1])));
+    const issuer = env.CF_ACCESS_TEAM_DOMAIN.replace(/\/$/, "") + "/";
+    if (header.alg !== "RS256" || !header.kid || claims.iss !== issuer) return null;
+    if (!Array.isArray(claims.aud) || !claims.aud.includes(env.CF_ACCESS_AUD)) return null;
+    if (!Number.isFinite(claims.exp) || claims.exp <= Math.floor(Date.now() / 1000)) return null;
+    if (claims.nbf && claims.nbf > Math.floor(Date.now() / 1000)) return null;
+    const allowedEmails = env.ADMIN_EMAILS.split(",").map(v => v.trim().toLowerCase()).filter(Boolean);
+    if (!claims.email || !allowedEmails.includes(String(claims.email).toLowerCase())) return null;
+    const certResponse = await fetch(issuer + "cdn-cgi/access/certs", { cf: { cacheTtl: 300, cacheEverything: true } });
+    if (!certResponse.ok) return null;
+    const certs = await certResponse.json();
+    const jwk = (certs.keys || []).find(key => key.kid === header.kid);
+    if (!jwk) return null;
+    const publicKey = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", publicKey, decodeBase64Url(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
+    return valid ? claims.email : null;
+  } catch { return null; }
+}
+async function handleAdminEnquiries(request, env, cors, url) {
+  if (!env.DB) return json({ error: "Enquiry database is not configured." }, 503, cors);
+  const adminEmail = await verifyAdmin(request, env);
+  if (!adminEmail) return json({ error: "Administrator authentication required." }, 401, cors);
+  if (request.method === "GET") {
+    const status = url.searchParams.get("status") || "all";
+    const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 50), 1), 100);
+    if (status !== "all" && !ADMIN_STATUSES.has(status)) return json({ error: "Invalid status filter." }, 400, cors);
+    try {
+      const query = status === "all"
+        ? env.DB.prepare("SELECT reference, club_name, participant_name, email, enquiry_type, age_group, message, status, created_at FROM club_enquiries ORDER BY created_at DESC LIMIT ?").bind(limit)
+        : env.DB.prepare("SELECT reference, club_name, participant_name, email, enquiry_type, age_group, message, status, created_at FROM club_enquiries WHERE status = ? ORDER BY created_at DESC LIMIT ?").bind(status, limit);
+      const result = await query.all();
+      return json({ enquiries: result.results || [], count: (result.results || []).length }, 200, cors);
+    } catch { return json({ error: "Unable to load enquiries." }, 503, cors); }
+  }
+  if (request.method === "PATCH") {
+    const reference = decodeURIComponent(url.pathname.split("/").pop() || "");
+    if (!/^[0-9a-f-]{36}$/i.test(reference)) return json({ error: "Invalid enquiry reference." }, 400, cors);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
+    if (!body || !ADMIN_STATUSES.has(body.status)) return json({ error: "Status must be new, contacted or closed." }, 400, cors);
+    try {
+      const result = await env.DB.prepare("UPDATE club_enquiries SET status = ? WHERE reference = ?").bind(body.status, reference).run();
+      if (!result.meta || result.meta.changes === 0) return json({ error: "Enquiry not found." }, 404, cors);
+      return json({ updated: true, reference, status: body.status }, 200, cors);
+    } catch { return json({ error: "Unable to update enquiry." }, 503, cors); }
+  }
+  return json({ error: "Method not allowed." }, 405, cors);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const cors = corsHeaders(request, env);
@@ -116,6 +177,10 @@ export default {
     }
     const url = new URL(request.url);
     if (request.method === "POST" && url.pathname === "/api/clubs/enquiries") return handleClubEnquiry(request, env, cors || {});
+    if (url.pathname === "/api/admin/club-enquiries" || url.pathname.startsWith("/api/admin/club-enquiries/")) {
+      if (request.method !== "GET" && request.method !== "PATCH") return json({ error: "Method not allowed." }, 405, cors || {});
+      return handleAdminEnquiries(request, env, cors || {}, url);
+    }
     if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, cors || {});
     if (url.pathname === "/api/health") {
       return json({ service: "sports-one-api", status: "ok", providerConfigured: Boolean(env.API_FOOTBALL_KEY), enquiriesConfigured: Boolean(env.DB) }, 200, cors || {});
