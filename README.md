@@ -130,3 +130,5 @@ Selected Burnie-area Tasmania listings have also been enriched with verified con
 Further selected club records in the ACT, Northern Territory and Sorell / East Coast Tasmania have been enriched using official state sporting-body contact pages, Football Northern Territory's club directory, Sorell Council's community directory and Bowls Tasmania South. These remain selected regional listings rather than complete registers; users should verify details with each organisation.
 
 Launceston / West Tamar and Hobart-area Tasmania records have also received selected contact updates from West Tamar Council, Elphin Sports Centre, Tasmania Little Athletics and the clubs' own websites. Some listings remain incomplete where no verified public contact was available.
+
+Additional ACT contact details were verified against the official websites of Capital Football, Bowls ACT, Rowing ACT, Softball ACT, Volleyball ACT and ACT & Southern NSW Rugby Union. Only publicly published organisation-level contact channels have been added.
