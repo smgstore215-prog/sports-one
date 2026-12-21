@@ -143,3 +143,6 @@ Additional verified club-level contacts: Nightcliff Tigers Netball, Hockey, Base
 
 
 - Verified and completed the Pittwater Golf Club contact record in the Sorell & East Coast section using the club's official contact page (address and telephone).
+
+
+- Expanded the selected Sorell & East Coast club directory with Dodges Ferry Horse Riding Club and South East Suns Netball Association, using Sorell Council's community directory for their public contacts. These remain selected regional listings, not a complete local register.
