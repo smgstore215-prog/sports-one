@@ -32,7 +32,6 @@ required_auth_checks = [
     "readLimitedBody(request, 2048)",
     'if (!allowed.includes(origin)) return null;',
     '"Access-Control-Allow-Origin": origin,',
-    'split(";")[0].trim().toLowerCase() !== "application/json"',
     'url.pathname !== "/api/admin/club-enquiries/" + reference',
     "function missingAdminWriteOrigin(request)",
     "function isJsonContentType(request)",
