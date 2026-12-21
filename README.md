@@ -14,7 +14,7 @@ A responsive first-step homepage for **SPORTS ONE — Global Sports Super App**.
 - Individual match centre pages with event details, available score/result data, and on-demand timeline/statistics sections
 - Featured story and editorial story cards
 - Mobile navigation menu
-- Multi-sport directory with category filters and search across team, racquet, combat, motorsport, outdoor and digital sports\n- Melbourne-area directory of sports clubs, academies, coaching providers and training facilities, with search, sport/type filters and public contact details
+- Multi-sport directory with category filters and search across team, racquet, combat, motorsport, outdoor and digital sports\n- Victoria, Australia pilot directory of sports clubs, academies, coaching providers and training facilities, with search, sport/type filters and public contact details
 - Platform services catalogue covering live scores, fixtures, match centre, standings, profiles, news, favourites, alerts, media, tournaments and statistics
 - Clear labels distinguishing available features, provider-dependent coverage and planned services
 - No framework or build tools required
@@ -89,3 +89,10 @@ A private dashboard shell is available at [admin.html](admin.html). It displays 
 ## Fan toolkit update
 
 The homepage now includes a fan toolkit with quick links to the fixture calendar, favourite sports, Victoria club finder and full sports directory. Visitors can save or remove Football, Cricket, Basketball and Tennis as favourites; this preference is stored locally in that browser only and is not synced between devices. The homepage sports search filters those hub tiles. The fixture date view can export currently visible provider-returned fixtures as an `.ics` calendar file. The export uses the selected date and provider-returned event names/times; where a provider does not supply a time, the event is exported as an all-day entry. Calendar export is a convenience, not a guaranteed reminder or live update service.
+
+
+## Worldwide expansion direction
+
+SPORTS ONE is designed for a worldwide audience, not only Melbourne or Victoria. The sports taxonomy and sport hubs are intended to support international competitions and audiences. Current data integrations are limited: TheSportsDB date-based events for selected sports and an undeployed Cloudflare API-FOOTBALL gateway for football. A sports category being listed does not mean every country or competition has a live feed. The clubs directory currently contains 68 Victoria-area starter listings only; it is not a global directory. International club and academy listings will be added country by country using verified local association, governing-body, council and club sources.
+
+Planned global platform foundations: country/region and city discovery; timezone-aware fixtures; country-specific competition and league pages; multilingual UI; international club/academy directories; provider coverage and attribution tracking; and privacy, consent and data-retention practices appropriate to launch markets. Prioritise one region at a time and verify local data and legal requirements before publishing listings or accepting personal enquiries.
