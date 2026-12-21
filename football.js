@@ -12,6 +12,10 @@
   const results = document.getElementById("results");
   const upcomingStatus = document.getElementById("fixture-status");
   const resultsStatus = document.getElementById("results-status");
+  const standings = document.getElementById("standings");
+  const tableStatus = document.getElementById("table-status");
+  const teamProfile = document.getElementById("team-profile");
+  const teamProfileTitle = document.getElementById("team-profile-title");
   let requestId = 0;
 
   function matchRow(event) {
@@ -44,6 +48,10 @@
     document.getElementById("league-country").textContent = league.country + " · Upcoming matches";
     upcomingStatus.textContent = "Loading upcoming " + league.name + " fixtures…";
     resultsStatus.textContent = "Loading recent " + league.name + " results…";
+    tableStatus.textContent = "Loading " + league.name + " standings…";
+    standings.replaceChildren(Object.assign(document.createElement("div"), { className: "empty", textContent: "Loading standings…" }));
+    teamProfileTitle.textContent = "Team profile";
+    teamProfile.replaceChildren(Object.assign(document.createElement("div"), { className: "empty", textContent: "Choose a team from the standings to view its profile." }));
     upcoming.replaceChildren(Object.assign(document.createElement("div"), { className: "empty", textContent: "Loading…" }));
     results.replaceChildren(Object.assign(document.createElement("div"), { className: "empty", textContent: "Loading…" }));
 
@@ -55,9 +63,13 @@
       fetch(API + "/eventspastleague.php?id=" + encodeURIComponent(id)).then(r => {
         if (!r.ok) throw new Error("Recent results request failed");
         return r.json();
+      }),
+      fetch(API + "/lookuptable.php?l=" + encodeURIComponent(id)).then(r => {
+        if (!r.ok) throw new Error("League table request failed");
+        return r.json();
       })
     ];
-    const [nextResult, pastResult] = await Promise.allSettled(requests);
+    const [nextResult, pastResult, tableResult] = await Promise.allSettled(requests);
     if (request !== requestId) return;
 
     if (nextResult.status === "fulfilled") {
@@ -71,6 +83,27 @@
       upcomingStatus.textContent = "Upcoming fixtures are temporarily unavailable.";
     }
 
+    if (tableResult.status === "fulfilled") {
+      const rows = Array.isArray(tableResult.value.table) ? tableResult.value.table : [];
+      standings.replaceChildren();
+      if (rows.length) {
+        const table = document.createElement("table"); table.className = "standings-table";
+        const thead = document.createElement("thead"), header = document.createElement("tr");
+        ["Pos","Club","P","W","D","L","GD","Pts"].forEach(label=>{const th=document.createElement("th");th.textContent=label;header.append(th);});
+        thead.append(header); const tbody=document.createElement("tbody");
+        rows.forEach((entry,index)=>{
+          const tr=document.createElement("tr");
+          [entry.intRank||String(index+1),null,entry.intPlayed??"—",entry.intWin??"—",entry.intDraw??"—",entry.intLoss??"—",entry.intGoalDifference??"—",entry.intPoints??"—"].forEach((value,cellIndex)=>{
+            const td=document.createElement("td");
+            if(cellIndex===1){const button=document.createElement("button");button.className="team-link";button.type="button";button.textContent=entry.strTeam||"Unknown team";button.dataset.teamId=entry.idTeam||"";button.dataset.teamName=entry.strTeam||"Team profile";button.disabled=!entry.idTeam;td.append(button);}
+            else td.textContent=String(value);
+            tr.append(td);
+          });tbody.append(tr);
+        });
+        table.append(thead,tbody);standings.append(table);tableStatus.textContent="Showing "+rows.length+" team(s) · TheSportsDB";
+      } else {standings.append(Object.assign(document.createElement("div"),{className:"empty",textContent:"No league table is currently available for this competition."}));tableStatus.textContent="No standings returned for this competition.";}
+    } else {standings.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Standings could not be loaded. Please try again later."}));tableStatus.textContent="League standings are temporarily unavailable.";}
+
     if (pastResult.status === "fulfilled") {
       const events = Array.isArray(pastResult.value.events) ? pastResult.value.events : [];
       results.replaceChildren();
@@ -82,6 +115,24 @@
       resultsStatus.textContent = "Recent results are temporarily unavailable.";
     }
   }
+
+  standings.addEventListener("click", async event => {
+    const button=event.target.closest("button[data-team-id]");if(!button||!button.dataset.teamId)return;
+    const teamId=button.dataset.teamId;teamProfileTitle.textContent=button.dataset.teamName;
+    teamProfile.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Loading team profile…"}));
+    try{
+      const response=await fetch(API+"/lookupteam.php?id="+encodeURIComponent(teamId));if(!response.ok)throw new Error("Team profile request failed");
+      const payload=await response.json(),team=Array.isArray(payload.teams)?payload.teams[0]:null;
+      if(!team){teamProfile.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"No profile details are available for this team."}));return;}
+      const content=document.createElement("div");content.className="profile-content";
+      if(team.strBadge){const badge=document.createElement("img");badge.className="team-badge";badge.src=team.strBadge;badge.alt=String(team.strTeam||"Team")+" badge";badge.loading="lazy";content.append(badge);}else content.append(document.createElement("div"));
+      const details=document.createElement("div"),heading=document.createElement("h3");heading.textContent=team.strTeam||button.dataset.teamName;
+      const meta=document.createElement("div");meta.className="profile-meta";meta.textContent=[team.strLeague,team.strCountry,team.strStadium?"Home ground: "+team.strStadium:"",team.strStadiumLocation].filter(Boolean).join(" · ");details.append(heading,meta);
+      if(team.strDescriptionEN){const desc=document.createElement("p");desc.className="profile-description";const raw=String(team.strDescriptionEN);desc.textContent=raw.length>650?raw.slice(0,647)+"…":raw;details.append(desc);}
+      if(team.strWebsite){const link=document.createElement("a");link.className="profile-link";link.href=/^https?:\/\//i.test(team.strWebsite)?team.strWebsite:"https://"+team.strWebsite;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Official website ↗";details.append(link);}
+      content.append(details);teamProfile.replaceChildren(content);
+    }catch(error){teamProfile.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Team profile could not be loaded. Please try again later."}));}
+  });
 
   document.getElementById("competitions").addEventListener("click", event => {
     const button = event.target.closest("button[data-league]");
