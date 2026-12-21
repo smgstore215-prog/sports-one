@@ -56,17 +56,22 @@ cors_and_date_helpers = worker_source[cors_start:cors_end]
 runtime_test = body_reader + cors_and_date_helpers + r"""
 import assert from "node:assert/strict";
 const productionOrigin = "https://smgstore215-prog.github.io";
-assert.deepEqual(corsHeaders(new Request(productionOrigin), {
+const allowedRequest = new Request("https://api.example", {
+  headers: { Origin: productionOrigin }
+});
+const deniedRequest = new Request("https://api.example", {
+  headers: { Origin: "https://evil.example" }
+});
+assert.equal(corsHeaders(allowedRequest, {
   ALLOWED_ORIGINS: productionOrigin
-}), {});
-assert.equal(corsHeaders(new Request("https://evil.example"), {
+})["Access-Control-Allow-Origin"], productionOrigin);
+assert.equal(corsHeaders(deniedRequest, {
   ALLOWED_ORIGINS: productionOrigin
 }), null);
-assert.equal(corsHeaders(new Request(productionOrigin), {
+assert.equal(corsHeaders(allowedRequest, {
   ALLOWED_ORIGINS: productionOrigin + ", https://other.example"
 })["Access-Control-Allow-Origin"], productionOrigin);
-assert.deepEqual(corsHeaders(new Request("https://example.test"), {}), {});
-assert.deepEqual(corsHeaders(new Request("https://example.test"), {}), {});
+assert.deepEqual(corsHeaders(new Request("https://api.example"), {}), {});
 assert.equal(validDate("2024-02-29"), true);
 assert.equal(validDate("2025-02-29"), false);
 assert.equal(validDate("2026-13-01"), false);
