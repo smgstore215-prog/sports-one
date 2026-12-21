@@ -16,7 +16,18 @@
     const when = document.createElement("div"); when.className = "when";
     const date = event.dateEvent ? new Date(event.dateEvent + "T00:00:00") : selected;
     const dateText = Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short"}).format(date);
-    when.textContent = (dateText ? dateText + " · " : "") + (event.strTime ? event.strTime.slice(0,5) : "TIME TBC");
+    const timestamp = String(event.strTimestamp || "");
+    const hasZone = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(timestamp);
+    const instant = hasZone ? new Date(timestamp) : null;
+    let timeText = "TIME TBC";
+    if (instant && !Number.isNaN(instant.getTime())) {
+      timeText = new Intl.DateTimeFormat(undefined, {
+        hour: "2-digit", minute: "2-digit", timeZoneName: "short"
+      }).format(instant) + " · your local time";
+    } else if (event.strTime) {
+      timeText = event.strTime.slice(0, 5) + " (provider time)";
+    }
+    when.textContent = (dateText ? dateText + " · " : "") + timeText;
     const teams = document.createElement("div"); teams.className = "teams";
     const home = String(event.strHomeTeam || event.strEvent || "Event");
     const away = String(event.strAwayTeam || "");
