@@ -80,6 +80,9 @@
       const countries = [...new Set(entries.map(item=>String(item.strCountry||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
       countries.forEach(country=>{const option=document.createElement("option");option.value=country;option.textContent=country;picker.append(option);});
       function render() {
+        competitionRequestId++;
+        fixtures.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Choose a cricket competition to view its fixtures and recent events."}));
+        fixturesStatus.textContent="Choose a competition from the list above.";
         const country=picker.value;
         const matches=country?entries.filter(item=>String(item.strCountry||"").trim()===country):entries;
         grid.replaceChildren();
@@ -144,6 +147,9 @@
       const countries = [...new Set(entries.map(item=>String(item.strCountry||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
       countries.forEach(country=>{const option=document.createElement("option");option.value=country;option.textContent=country;picker.append(option);});
       function render() {
+        competitionRequestId++;
+        fixtures.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Choose a basketball competition to view its fixtures and recent events."}));
+        fixturesStatus.textContent="Choose a competition from the list above.";
         const country=picker.value;
         const matches=country?entries.filter(item=>String(item.strCountry||"").trim()===country):entries;
         grid.replaceChildren();
@@ -207,6 +213,9 @@
       const countries = [...new Set(entries.map(item=>String(item.strCountry||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
       countries.forEach(country=>{const option=document.createElement("option");option.value=country;option.textContent=country;picker.append(option);});
       function render() {
+        competitionRequestId++;
+        fixtures.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Choose a tennis competition to view its fixtures and recent events."}));
+        fixturesStatus.textContent="Choose a competition from the list above.";
         const country=picker.value;
         const matches=country?entries.filter(item=>String(item.strCountry||"").trim()===country):entries;
         grid.replaceChildren();
