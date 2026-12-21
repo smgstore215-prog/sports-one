@@ -106,9 +106,54 @@ if admin_route_start < 0 or admin_route_end < 0:
     print("ERROR: unable to isolate admin route validation helpers for runtime tests")
     sys.exit(1)
 admin_route_helpers = worker_source[admin_route_start:admin_route_end]
-runtime_test = body_reader + cors_and_date_helpers + admin_route_helpers + r"""
+platform_identity_start = worker_source.find("function decodeJwtPart(value)")
+platform_identity_end = worker_source.find("async function resolvePlatformUser(identity, env)", platform_identity_start)
+if platform_identity_start < 0 or platform_identity_end < 0:
+    print("ERROR: unable to isolate platform Access identity verifier")
+    sys.exit(1)
+platform_identity_helpers = worker_source[platform_identity_start:platform_identity_end]
+runtime_test = body_reader + cors_and_date_helpers + admin_route_helpers + platform_identity_helpers + r"""
 import assert from "node:assert/strict";
+function cleanText(value, max) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
 const productionOrigin = "https://smgstore215-prog.github.io";
+const generated = await crypto.subtle.generateKey(
+  { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
+  true, ["sign", "verify"]
+);
+const signingJwk = await crypto.subtle.exportKey("jwk", generated.publicKey);
+signingJwk.kid = "platform-test-key";
+const encodePart = value => Buffer.from(JSON.stringify(value)).toString("base64url");
+async function makeAccessToken(claims) {
+  const header = encodePart({ alg: "RS256", typ: "JWT", kid: "platform-test-key" });
+  const payload = encodePart(claims);
+  const input = header + "." + payload;
+  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", generated.privateKey, new TextEncoder().encode(input));
+  return input + "." + Buffer.from(signature).toString("base64url");
+}
+globalThis.fetch = async () => new Response(JSON.stringify({ keys: [signingJwk] }), {
+  status: 200, headers: { "Content-Type": "application/json" }
+});
+const nowSeconds = Math.floor(Date.now() / 1000);
+const baseClaims = { iss: "https://team.example", aud: ["sports-one-aud"], sub: "identity-subject-1", email: "athlete@example.com", name: "Test Athlete", exp: nowSeconds + 300, nbf: nowSeconds - 10 };
+const authEnv = { AUTH_ACCESS_TEAM_DOMAIN: "https://team.example/", AUTH_ACCESS_AUD: "sports-one-aud" };
+const makeAuthRequest = async claims => new Request("https://api.example/api/v1/me", {
+  headers: { "Cf-Access-Jwt-Assertion": await makeAccessToken(claims) }
+});
+const validIdentity = await verifyPlatformIdentity(await makeAuthRequest(baseClaims), authEnv);
+assert.equal(validIdentity.subject, "identity-subject-1");
+assert.equal(validIdentity.email, "athlete@example.com");
+assert.equal(await verifyPlatformIdentity(await makeAuthRequest({ ...baseClaims, exp: nowSeconds - 1 }), authEnv), null);
+assert.equal(await verifyPlatformIdentity(await makeAuthRequest({ ...baseClaims, nbf: nowSeconds + 60 }), authEnv), null);
+assert.equal(await verifyPlatformIdentity(await makeAuthRequest({ ...baseClaims, aud: ["wrong-audience"] }), authEnv), null);
+assert.equal(await verifyPlatformIdentity(await makeAuthRequest({ ...baseClaims, iss: "https://attacker.example" }), authEnv), null);
+assert.equal(await verifyPlatformIdentity(new Request("https://api.example"), authEnv), null);
+const tamperedToken = await makeAccessToken(baseClaims);
+const tamperedParts = tamperedToken.split(".");
+tamperedParts[1] = encodePart({ ...baseClaims, email: "attacker@example.com" });
+assert.equal(await verifyPlatformIdentity(new Request("https://api.example", {
+  headers: { "Cf-Access-Jwt-Assertion": tamperedParts.join(".") }
+}), authEnv), null);
+
 const allowedRequest = new Request("https://api.example", {
   headers: { Origin: productionOrigin }
 });
