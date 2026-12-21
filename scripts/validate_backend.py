@@ -65,7 +65,7 @@ assert.equal(corsHeaders(new Request("https://evil.example"), {
 assert.equal(corsHeaders(new Request(productionOrigin), {
   ALLOWED_ORIGINS: productionOrigin + ", https://other.example"
 })["Access-Control-Allow-Origin"], productionOrigin);
-assert.equal(corsHeaders(new Request("https://example.test"), {})["Access-Control-Allow-Origin"], null);
+assert.deepEqual(corsHeaders(new Request("https://example.test"), {}), {});
 assert.deepEqual(corsHeaders(new Request("https://example.test"), {}), {});
 assert.equal(validDate("2024-02-29"), true);
 assert.equal(validDate("2025-02-29"), false);
