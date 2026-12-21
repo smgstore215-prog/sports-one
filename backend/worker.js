@@ -162,6 +162,131 @@ async function handleClubEnquiry(request, env, cors) {
 }
 
 
+const PLATFORM_SKILL_LEVELS = new Set(["beginner", "intermediate", "advanced", "professional", "recreational"]);
+function decodeJwtPart(value) {
+  const padded = value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4);
+  return Uint8Array.from(atob(padded), char => char.charCodeAt(0));
+}
+async function verifyPlatformIdentity(request, env) {
+  const assertion = request.headers.get("Cf-Access-Jwt-Assertion") || "";
+  const parts = assertion.split(".");
+  if (parts.length !== 3 || !env.AUTH_ACCESS_TEAM_DOMAIN || !env.AUTH_ACCESS_AUD) return null;
+  try {
+    const header = JSON.parse(new TextDecoder().decode(decodeJwtPart(parts[0])));
+    const claims = JSON.parse(new TextDecoder().decode(decodeJwtPart(parts[1])));
+    const issuer = env.AUTH_ACCESS_TEAM_DOMAIN.replace(/\\/+$/, "");
+    const now = Math.floor(Date.now() / 1000);
+    const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+    if (header.alg !== "RS256" || !header.kid || claims.iss !== issuer) return null;
+    if (!audiences.includes(env.AUTH_ACCESS_AUD) || !claims.sub || !claims.email) return null;
+    if (!Number.isFinite(claims.exp) || claims.exp <= now) return null;
+    if (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now)) return null;
+    const certResponse = await fetch(issuer + "/cdn-cgi/access/certs", { cf: { cacheTtl: 300, cacheEverything: true } });
+    if (!certResponse.ok) return null;
+    const certs = await certResponse.json();
+    const jwk = (certs.keys || []).find(key => key.kid === header.kid);
+    if (!jwk) return null;
+    const publicKey = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", publicKey, decodeJwtPart(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
+    if (!valid) return null;
+    const email = cleanText(String(claims.email), 150).toLowerCase();
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return null;
+    return { issuer, subject: String(claims.sub).slice(0, 255), email, displayName: cleanText(String(claims.name || email.split("@")[0]), 100) || email };
+  } catch { return null; }
+}
+async function resolvePlatformUser(identity, env) {
+  const existing = await env.DB.prepare("SELECT id, display_name, preferred_language, account_status FROM platform_users WHERE identity_issuer = ? AND identity_subject = ?")
+    .bind(identity.issuer, identity.subject).first();
+  if (existing) {
+    if (existing.account_status !== "active") return null;
+    await env.DB.prepare("UPDATE platform_users SET email_normalized = ?, updated_at = ? WHERE id = ?")
+      .bind(identity.email, new Date().toISOString(), existing.id).run();
+    return existing;
+  }
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  try {
+    await env.DB.prepare("INSERT INTO platform_users (id, identity_issuer, identity_subject, email_normalized, display_name, preferred_language, account_status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'en', 'active', ?, ?)")
+      .bind(id, identity.issuer, identity.subject, identity.email, identity.displayName, now, now).run();
+  } catch {
+    // A concurrent first login may have created this identity already.
+  }
+  const created = await env.DB.prepare("SELECT id, display_name, preferred_language, account_status FROM platform_users WHERE identity_issuer = ? AND identity_subject = ?")
+    .bind(identity.issuer, identity.subject).first();
+  return created && created.account_status === "active" ? created : null;
+}
+async function handlePlatformApi(request, env, cors, url) {
+  if (!env.DB) return json({ error: "Account service is not configured. Apply the platform D1 migration first." }, 503, cors);
+  const identity = await verifyPlatformIdentity(request, env);
+  if (!identity) return json({ error: "A valid signed-in SPORTS ONE account is required." }, 401, cors);
+  let user;
+  try { user = await resolvePlatformUser(identity, env); }
+  catch { return json({ error: "Unable to load the account profile." }, 503, cors); }
+  if (!user) return json({ error: "This account is unavailable. Contact support." }, 403, cors);
+  if (request.method === "GET" && url.pathname === "/api/v1/me") {
+    const roles = await env.DB.prepare("SELECT role.role_key, role.display_name FROM user_role_assignments assignment JOIN platform_roles role ON role.id = assignment.role_id WHERE assignment.user_id = ?")
+      .bind(user.id).all();
+    return json({ user: { id: user.id, displayName: user.display_name, preferredLanguage: user.preferred_language }, roles: roles.results || [] }, 200, cors);
+  }
+  if (url.pathname === "/api/v1/me/preferences" && request.method === "GET") {
+    const row = await env.DB.prepare("SELECT primary_field, sports_json, skill_level, goals_json, discover_nearby, updated_at FROM user_preferences WHERE user_id = ?")
+      .bind(user.id).first();
+    return json({ preferences: row ? {
+      primaryField: row.primary_field,
+      sports: JSON.parse(row.sports_json),
+      skillLevel: row.skill_level,
+      goals: JSON.parse(row.goals_json),
+      discoverNearby: Boolean(row.discover_nearby),
+      updatedAt: row.updated_at
+    } : { primaryField: null, sports: [], skillLevel: null, goals: [], discoverNearby: false, updatedAt: null } }, 200, cors);
+  }
+  if (url.pathname === "/api/v1/me/preferences" && request.method === "PUT") {
+    if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
+    const declaredLength = request.headers.get("Content-Length");
+    if (declaredLength && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > 8192)) return json({ error: "Request is too large." }, 413, cors);
+    let raw;
+    try { raw = await readLimitedBody(request, 8192); } catch { return json({ error: "A valid UTF-8 request body is required." }, 400, cors); }
+    if (raw === null) return json({ error: "Request is too large." }, 413, cors);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "A JSON object is required." }, 400, cors);
+    const primaryField = body.primaryField === null || body.primaryField === undefined ? null : cleanText(body.primaryField, 80);
+    const sports = body.sports === undefined ? [] : body.sports;
+    const skillLevel = body.skillLevel === null || body.skillLevel === undefined || body.skillLevel === "" ? null : body.skillLevel;
+    const goals = body.goals === undefined ? [] : body.goals;
+    const language = body.preferredLanguage === undefined ? user.preferred_language : body.preferredLanguage;
+    const discoverNearby = body.discoverNearby === undefined ? false : body.discoverNearby;
+    if ((body.primaryField != null && (!primaryField || primaryField.length < 2)) ||
+        !Array.isArray(sports) || sports.length > 40 || sports.some(value => typeof value !== "string" || !value.trim() || value.length > 50) ||
+        new Set(sports.map(value => value.trim().toLowerCase())).size !== sports.length ||
+        (skillLevel !== null && !PLATFORM_SKILL_LEVELS.has(skillLevel)) ||
+        !Array.isArray(goals) || goals.length > 12 || goals.some(value => typeof value !== "string" || !value.trim() || value.length > 80) ||
+        typeof language !== "string" || !/^[a-z]{2,3}(?:-[A-Z]{2})?$/.test(language) ||
+        typeof discoverNearby !== "boolean") {
+      return json({ error: "One or more preference fields are invalid." }, 400, cors);
+    }
+    const now = new Date().toISOString();
+    try {
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO user_preferences (user_id, primary_field, sports_json, skill_level, goals_json, discover_nearby, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET primary_field=excluded.primary_field, sports_json=excluded.sports_json, skill_level=excluded.skill_level, goals_json=excluded.goals_json, discover_nearby=excluded.discover_nearby, updated_at=excluded.updated_at")
+          .bind(user.id, primaryField, JSON.stringify(sports.map(value => value.trim())), skillLevel, JSON.stringify(goals.map(value => value.trim())), discoverNearby ? 1 : 0, now),
+        env.DB.prepare("UPDATE platform_users SET preferred_language = ?, updated_at = ? WHERE id = ?").bind(language, now, user.id),
+        env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) VALUES (?, ?, 'preferences.updated', 'user', ?, 'success', ?, '{}')")
+          .bind(crypto.randomUUID(), user.id, user.id, now)
+      ]);
+      return json({ saved: true, preferences: { primaryField, sports: sports.map(value => value.trim()), skillLevel, goals: goals.map(value => value.trim()), discoverNearby, preferredLanguage: language, updatedAt: now } }, 200, cors);
+    } catch { return json({ error: "Preferences could not be saved. Confirm the platform migration has been applied." }, 503, cors); }
+  }
+  if (url.pathname === "/api/v1/me/roles" && request.method === "GET") {
+    const [roles, memberships] = await Promise.all([
+      env.DB.prepare("SELECT role.role_key, role.display_name FROM user_role_assignments assignment JOIN platform_roles role ON role.id = assignment.role_id WHERE assignment.user_id = ?").bind(user.id).all(),
+      env.DB.prepare("SELECT organization.id, organization.name, membership.membership_role FROM organization_memberships membership JOIN organizations organization ON organization.id = membership.organization_id WHERE membership.user_id = ? AND membership.membership_status = 'active'").bind(user.id).all()
+    ]);
+    return json({ roles: roles.results || [], organizations: memberships.results || [] }, 200, cors);
+  }
+  return json({ error: "Route not found." }, 404, cors);
+}
+
 const ADMIN_STATUSES = new Set(["new", "contacted", "closed"]);
 function isValidEnquiryReference(reference) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference || "");
@@ -262,6 +387,10 @@ export default {
       }});
     }
     const url = new URL(request.url);
+    if (url.pathname === "/api/v1/me" || url.pathname.startsWith("/api/v1/me/")) {
+      if (request.method !== "GET" && !(request.method === "PUT" && url.pathname === "/api/v1/me/preferences")) return json({ error: "Method not allowed." }, 405, cors || {});
+      return handlePlatformApi(request, env, cors || {}, url);
+    }
     if (request.method === "POST" && url.pathname === "/api/clubs/enquiries") return handleClubEnquiry(request, env, cors || {});
     if (url.pathname === "/api/admin/club-enquiries" || url.pathname.startsWith("/api/admin/club-enquiries/")) {
       if (request.method !== "GET" && request.method !== "PATCH") return json({ error: "Method not allowed." }, 405, cors || {});
