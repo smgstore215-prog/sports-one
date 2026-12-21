@@ -10,7 +10,7 @@ A responsive first-step homepage for **SPORTS ONE — Global Sports Super App**.
 - Fixture list with sport filters and date navigation
 - Football hub with featured Premier League, La Liga, Bundesliga, Serie A and Ligue 1 schedules/results plus a country-filtered football competition catalogue loaded from TheSportsDB; fixture timestamps carrying an explicit timezone are converted to the visitor's device timezone, while timezone-unspecified provider times remain labelled as provider time
 - League standings and clickable team profiles where TheSportsDB coverage is available
-- Dedicated cricket, basketball and tennis hubs with date navigation and sport-filtered event schedules
+- Dedicated cricket, basketball and tennis hubs with date navigation and sport-filtered event schedules; the cricket hub also offers a country-filtered competition catalogue and provider-listed competition fixtures/results where available
 - Individual match centre pages with event details, available score/result data, and on-demand timeline/statistics sections
 - Featured story and editorial story cards
 - Mobile navigation menu
