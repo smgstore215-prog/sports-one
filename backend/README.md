@@ -84,3 +84,7 @@ A private dashboard shell is available at `/admin.html`. It is not a public enqu
 The API provides `GET /api/admin/club-enquiries?status=all|new|contacted|closed&limit=50` and `PATCH /api/admin/club-enquiries/{reference}` with JSON `{"status":"new|contacted|closed"}`. Results are capped at 100 records per request. There is no delete endpoint. The Worker validates the Access JWT signature against the team's published signing keys and checks issuer, audience, expiry and the configured email allowlist. CORS is not authentication; the JWT check is mandatory. Protect the admin API path with Access as well, keep the allowlist narrow, and do not share admin sessions.
 
 The dashboard is a static shell and can be visible on GitHub Pages, but enquiry data and status changes remain inaccessible without the Access-protected API. Cross-site Access cookie behavior depends on browser privacy settings; for production, a custom domain with the dashboard and API on the same site is recommended. The feature is not live until the Worker, D1 binding, Access application, variables and dashboard API URL are configured.
+
+### Admin API request hardening
+
+The admin status-update endpoint accepts only a small JSON object (`status` must be `new`, `contacted` or `closed`). It rejects non-JSON content types and request bodies larger than 2 KB before attempting a database update. The CI quality workflow also syntax-checks inline JavaScript embedded in HTML pages, in addition to standalone `.js` files.
