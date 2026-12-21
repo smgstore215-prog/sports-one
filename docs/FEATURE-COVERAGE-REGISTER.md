@@ -96,6 +96,8 @@ Do not mark a feature complete until user journey, backend/API, persistence, aut
 
 ## E. User roles and journeys — coverage requirement
 
+Detailed authorization design, role lifecycle, permission families and sensitive-resource rules are specified in [ROLE-PERMISSION-MATRIX.md](ROLE-PERMISSION-MATRIX.md).
+
 The platform must support a single account with multiple explicitly granted roles, including:
 - Visitor / guest
 - Athlete / player
