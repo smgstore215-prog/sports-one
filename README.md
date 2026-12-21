@@ -124,3 +124,5 @@ The clubs directory has also been enriched with cross-checked contact details fo
 Selected Adelaide Metro club records have also been enriched with contact details from official club websites and contact pages. These are partial regional listings, and any contact information should be confirmed with the organisation before use.
 
 Selected Perth Metro club records have also been enriched with contact details from official club websites, association directories and City of Canning-area sporting sources. These are partial regional listings; users should confirm contact details with each organisation before use.
+
+Selected Burnie-area Tasmania listings have also been enriched with verified contact details from Burnie City Council, Tasmania Rugby, Tasmania Little Athletics and relevant club websites. Regional coverage remains selective, and users should confirm details directly with each organisation.
