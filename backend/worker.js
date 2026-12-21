@@ -237,8 +237,9 @@ async function handlePlatformApi(request, env, cors, url) {
       skillLevel: row.skill_level,
       goals: JSON.parse(row.goals_json),
       discoverNearby: Boolean(row.discover_nearby),
+      preferredLanguage: user.preferred_language,
       updatedAt: row.updated_at
-    } : { primaryField: null, sports: [], skillLevel: null, goals: [], discoverNearby: false, updatedAt: null } }, 200, cors);
+    } : { primaryField: null, sports: [], skillLevel: null, goals: [], discoverNearby: false, preferredLanguage: user.preferred_language, updatedAt: null } }, 200, cors);
   }
   if (url.pathname === "/api/v1/me/preferences" && request.method === "PUT") {
     if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
