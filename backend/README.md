@@ -1,0 +1,38 @@
+# SPORTS ONE API gateway
+
+This folder contains a Cloudflare Worker API gateway for API-FOOTBALL v3. It keeps the provider key on the server and exposes a small, stable set of read-only endpoints.
+
+## Routes
+
+| Route | Purpose | Cache |
+|---|---|---:|
+| `GET /api/health` | Service and provider-key configuration check | none |
+| `GET /api/football/live` | All currently live football fixtures | 15 seconds |
+| `GET /api/football/fixtures?date=YYYY-MM-DD&timezone=Australia/Melbourne` | Fixtures for a date | 120 seconds |
+| `GET /api/football/fixture?id=FIXTURE_ID` | One fixture; provider response includes available embedded match details | 30 seconds |
+
+The gateway validates input, allows GET/OPTIONS only, applies an origin allowlist, returns consistent JSON errors, and caches successful provider responses using the Workers Cache API. It does not expose arbitrary upstream URLs or accept a provider key from the browser.
+
+## Deploy
+
+1. Create a Cloudflare account and install Wrangler locally: `npm install --save-dev wrangler`.
+2. From this directory, authenticate with `npx wrangler login`.
+3. Create an API-FOOTBALL account and choose a plan that covers the leagues and usage you need. A key is required; do not put it in the repository or frontend.
+4. Set the encrypted secret: `npx wrangler secret put API_FOOTBALL_KEY`.
+5. Edit `wrangler.toml` and set `ALLOWED_ORIGINS` to the exact deployed website origin(s). Keep localhost only for development.
+6. Deploy: `npx wrangler deploy`.
+7. Open `https://YOUR-WORKER-DOMAIN/api/health`. Confirm `providerConfigured: true`, then test the live and date routes.
+
+For local development, run `npx wrangler dev` from this directory. The default allowlist includes localhost port 8000.
+
+## Provider and quota notes
+
+SPORTS ONE is currently a static GitHub Pages site. This Worker is a separately deployed backend; committing it does not deploy it. API-FOOTBALL is a commercial provider with account-specific quotas and competition coverage. Its documentation describes fixture/live data refreshes and notes that some competitions may not have live coverage. Tune polling and cache durations to the selected plan; do not poll every visitor independently. The Worker currently supports football only. Cricket, basketball and tennis remain on their existing TheSportsDB schedule integration until a suitable licensed provider and coverage are selected.
+
+## Security / production checklist
+
+- Keep `API_FOOTBALL_KEY` as a Cloudflare secret only.
+- Restrict `ALLOWED_ORIGINS` to the real site origin(s).
+- Add a Cloudflare rate-limiting rule before promoting the endpoint publicly; origin checks alone are not user authentication.
+- Monitor provider quota and upstream 429 responses.
+- Review provider terms, competition rights, display attribution and commercial-use terms before launch.
