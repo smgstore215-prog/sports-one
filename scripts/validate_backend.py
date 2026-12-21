@@ -35,6 +35,8 @@ required_auth_checks = [
     'split(";")[0].trim().toLowerCase() !== "application/json"',
     'url.pathname !== "/api/admin/club-enquiries/" + reference',
     "function missingAdminWriteOrigin(request)",
+    "function isJsonContentType(request)",
+    "!isJsonContentType(request)",
     "!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)",
 ]
 admin_handler_start = worker_source.find("async function handleAdminEnquiries(request, env, cors, url)")
@@ -79,6 +81,22 @@ assert.equal(hasRequestOrigin(new Request("https://api.example")), false);
 assert.equal(missingAdminWriteOrigin(new Request("https://api.example", { method: "PATCH" })), true);
 assert.equal(missingAdminWriteOrigin(new Request("https://api.example", { method: "PATCH", headers: { Origin: productionOrigin } })), false);
 assert.equal(missingAdminWriteOrigin(new Request("https://api.example")), false);
+assert.equal(isJsonContentType(new Request("https://api.example", {
+  headers: { "Content-Type": "application/json" }
+})), true);
+assert.equal(isJsonContentType(new Request("https://api.example", {
+  headers: { "Content-Type": "Application/JSON; charset=utf-8" }
+})), true);
+assert.equal(isJsonContentType(new Request("https://api.example", {
+  headers: { "Content-Type": " application/json ; charset=UTF-8 " }
+})), true);
+assert.equal(isJsonContentType(new Request("https://api.example", {
+  headers: { "Content-Type": "application/jsonp" }
+})), false);
+assert.equal(isJsonContentType(new Request("https://api.example", {
+  headers: { "Content-Type": "text/json" }
+})), false);
+assert.equal(isJsonContentType(new Request("https://api.example")), false);
 assert.equal(corsHeaders(deniedRequest, {
   ALLOWED_ORIGINS: productionOrigin
 }), null);
