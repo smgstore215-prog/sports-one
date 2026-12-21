@@ -25,6 +25,17 @@ The gateway validates input, allows GET/OPTIONS only, applies an origin allowlis
 
 For local development, run `npx wrangler dev --var 'ALLOWED_ORIGINS:http://localhost:8000,http://127.0.0.1:8000'` from this directory. This overrides the production-only origin allowlist for the local dev session.
 
+## GitHub Actions deployment
+
+The repository workflow `.github/workflows/deploy-worker.yml` can deploy this Worker after backend changes or when started manually from the Actions tab. It requires these repository secrets:
+
+- `CLOUDFLARE_API_TOKEN`: a Cloudflare API token with the permissions required by Wrangler to deploy Workers (and D1 if you are applying D1 changes separately).
+- `CLOUDFLARE_ACCOUNT_ID`: the target Cloudflare account ID.
+
+Add them in GitHub repository **Settings → Secrets and variables → Actions**. Do not paste tokens into issues, commits, chat, or workflow files. If either secret is missing, the workflow deliberately skips deployment and writes a warning to the run summary; a green workflow result in that case does **not** mean the Worker is deployed.
+
+The workflow deploys the Worker code only. It does not create the D1 database, apply migrations, configure Cloudflare Access, or populate Worker secrets/variables. Complete those setup steps below and in the Admin section before using enquiry storage or the private dashboard.
+
 ## Provider and quota notes
 
 SPORTS ONE is currently a static GitHub Pages site. This Worker is a separately deployed backend; committing it does not deploy it. API-FOOTBALL is a commercial provider with account-specific quotas and competition coverage. Its documentation describes fixture/live data refreshes and notes that some competitions may not have live coverage. Tune polling and cache durations to the selected plan; do not poll every visitor independently. The Worker currently supports football only. Cricket, basketball and tennis remain on their existing TheSportsDB schedule integration until a suitable licensed provider and coverage are selected.
