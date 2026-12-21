@@ -134,3 +134,5 @@ Launceston / West Tamar and Hobart-area Tasmania records have also received sele
 Additional ACT contact details were verified against the official websites of Capital Football, Bowls ACT, Rowing ACT, Softball ACT, Volleyball ACT and ACT & Southern NSW Rugby Union. Only publicly published organisation-level contact channels have been added.
 
 Further club-level contact verification: Mindil Aces Football Club (Northern Territory) contact details were checked against its public club contact page, and Hutchins Old Boys Football Club (Hobart) enquiry details were checked against The Hutchins School's Old Boys sport clubs directory. No parent-club contact details were copied onto unrelated affiliated teams.
+
+Further contact-source updates: Nightcliff Cricket Club's secretary contact details were taken from its cricket-specific club page (not the parent sports club's general reception), and Dodges Ferry Cricket Club's official website link was confirmed through Sorell Council's community directory.
