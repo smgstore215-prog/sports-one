@@ -161,3 +161,8 @@ The feature branch adds an initial Cloudflare Access-authenticated account API a
 ## Complete feature coverage
 
 The complete no-omission checklist is [docs/FEATURE-COVERAGE-REGISTER.md](docs/FEATURE-COVERAGE-REGISTER.md). It inventories existing repository services, every core platform capability, all three restored live-sports requirements, all 20 approved sports modules, user roles and platform-wide security/privacy/accessibility/operations requirements. Use it with the [master scope](docs/MASTER-PRODUCT-SCOPE-v1.1.md) and [development roadmap](docs/DEVELOPMENT-ROADMAP.md) to track delivery. A catalogue card, mock-up, schema or unconfigured endpoint is not considered a completed service.
+
+
+## Authorization and role controls
+
+See [docs/ROLE-PERMISSION-MATRIX.md](docs/ROLE-PERMISSION-MATRIX.md) for the role catalogue, permission families, role lifecycle, organization scoping and sensitive-data access rules. Roles are explicitly granted and enforced server-side; onboarding preferences never grant permissions.
