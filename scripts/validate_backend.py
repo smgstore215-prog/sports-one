@@ -21,7 +21,7 @@ required_auth_checks = [
     "crypto.subtle.verify",
     "Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 100",
     'const reference = url.pathname.split("/").pop() || "";',
-    "!/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i.test(reference)",
+    "!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)",
 ]
 missing_auth_checks = [check for check in required_auth_checks if check not in worker_source]
 if missing_auth_checks:
