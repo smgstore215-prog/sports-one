@@ -61,10 +61,64 @@
       status.textContent = "Could not load " + sport.toLowerCase() + " events.";
     }
   }
+  async function loadCricketCompetitions() {
+    if (sport !== "Cricket") return;
+    const picker = document.getElementById("cricket-country");
+    const grid = document.getElementById("cricket-competitions");
+    const message = document.getElementById("cricket-competition-status");
+    const fixtures = document.getElementById("cricket-league-events");
+    const fixturesStatus = document.getElementById("cricket-league-events-status");
+    if (!picker || !grid || !message || !fixtures || !fixturesStatus) return;
+    message.textContent = "Loading cricket competitions…";
+    try {
+      const response = await fetch(API + "/all_leagues.php?s=Cricket", {headers:{Accept:"application/json"}});
+      if (!response.ok) throw new Error("Cricket competition catalogue request failed");
+      const payload = await response.json();
+      const entries = Array.isArray(payload.leagues) ? payload.leagues.filter(item=>item && item.idLeague && item.strLeague) : [];
+      if (!entries.length) throw new Error("No cricket competitions returned");
+      const countries = [...new Set(entries.map(item=>String(item.strCountry||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+      countries.forEach(country=>{const option=document.createElement("option");option.value=country;option.textContent=country;picker.append(option);});
+      function render() {
+        const country=picker.value;
+        const matches=country?entries.filter(item=>String(item.strCountry||"").trim()===country):entries;
+        grid.replaceChildren();
+        matches.slice(0,country?80:36).forEach(item=>{
+          const button=document.createElement("button");button.type="button";button.className="competition";button.dataset.leagueId=String(item.idLeague);
+          const title=document.createElement("strong");title.textContent=String(item.strLeague);
+          const meta=document.createElement("small");meta.textContent=String(item.strCountry||"Country not listed");
+          button.append(title,meta);grid.append(button);
+        });
+        message.textContent=country?"Showing "+Math.min(matches.length,80)+" provider-listed competition(s) for "+country+(matches.length>80?" · first 80 shown":"."):"Showing up to 36 cricket competitions across "+countries.length+" listed countries. Choose a country to narrow the list.";
+        if(!matches.length)grid.append(Object.assign(document.createElement("div"),{className:"empty",textContent:"No provider-listed cricket competitions for this country."}));
+      }
+      picker.addEventListener("change",render);
+      grid.addEventListener("click",async event=>{
+        const button=event.target.closest("button[data-league-id]");if(!button)return;
+        grid.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));
+        fixtures.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Loading "+button.querySelector("strong").textContent+" fixtures…"}));
+        fixturesStatus.textContent="Loading competition schedule from TheSportsDB…";
+        const id=encodeURIComponent(button.dataset.leagueId);
+        const [next,past]=await Promise.allSettled([
+          fetch(API+"/eventsnextleague.php?id="+id).then(r=>{if(!r.ok)throw new Error("Upcoming request failed");return r.json();}),
+          fetch(API+"/eventspastleague.php?id="+id).then(r=>{if(!r.ok)throw new Error("Results request failed");return r.json();})
+        ]);
+        const events=[...(next.status==="fulfilled"&&Array.isArray(next.value.events)?next.value.events:[]),...(past.status==="fulfilled"&&Array.isArray(past.value.events)?past.value.events:[])];
+        fixtures.replaceChildren();
+        if(events.length){fixtures.append(...events.slice(0,16).map(eventCard));fixturesStatus.textContent="Showing up to 16 upcoming and recent event(s). Availability depends on provider coverage.";}
+        else {fixtures.append(Object.assign(document.createElement("div"),{className:"empty",textContent:"No upcoming or recent events are currently listed for this competition."}));fixturesStatus.textContent="No competition events returned. The provider may not publish fixtures for this league.";}
+      });
+      render();
+    } catch(error) {
+      message.textContent="The cricket competition catalogue is temporarily unavailable.";
+      grid.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Could not load country and competition options. The date-based schedule above remains available."}));
+    }
+  }
+
   function shift(days) { selected.setDate(selected.getDate()+days); load(); }
   document.getElementById("previous-day").addEventListener("click",()=>shift(-1));
   document.getElementById("next-day").addEventListener("click",()=>shift(1));
   document.getElementById("today").addEventListener("click",()=>{selected=new Date();selected.setHours(0,0,0,0);load();});
   document.getElementById("year").textContent = new Date().getFullYear();
   load();
+  loadCricketCompetitions();
 })();
