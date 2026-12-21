@@ -141,7 +141,7 @@ async function verifyAdmin(request, env) {
     if (claims.nbf && claims.nbf > Math.floor(Date.now() / 1000)) return null;
     const allowedEmails = env.ADMIN_EMAILS.split(",").map(v => v.trim().toLowerCase()).filter(Boolean);
     if (!claims.email || !allowedEmails.includes(String(claims.email).toLowerCase())) return null;
-    const certResponse = await fetch(issuer + "cdn-cgi/access/certs", { cf: { cacheTtl: 300, cacheEverything: true } });
+    const certResponse = await fetch(issuer + "/cdn-cgi/access/certs", { cf: { cacheTtl: 300, cacheEverything: true } });
     if (!certResponse.ok) return null;
     const certs = await certResponse.json();
     const jwk = (certs.keys || []).find(key => key.kid === header.kid);
