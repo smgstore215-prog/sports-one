@@ -243,7 +243,7 @@ async function handlePlatformApi(request, env, cors, url) {
   if (url.pathname === "/api/v1/me/preferences" && request.method === "PUT") {
     if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
     const declaredLength = request.headers.get("Content-Length");
-    if (declaredLength && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > 8192)) return json({ error: "Request is too large." }, 413, cors);
+    if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 8192)) return json({ error: "Request is too large." }, 413, cors);
     let raw;
     try { raw = await readLimitedBody(request, 8192); } catch { return json({ error: "A valid UTF-8 request body is required." }, 400, cors); }
     if (raw === null) return json({ error: "Request is too large." }, 413, cors);
