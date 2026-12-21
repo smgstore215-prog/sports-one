@@ -185,6 +185,11 @@ async function verifyAdmin(request, env) {
   } catch { return null; }
 }
 async function handleAdminEnquiries(request, env, cors, url) {
+  // Reject browser write requests without an Origin before JWT verification
+  // triggers a remote Cloudflare Access certificate lookup.
+  if (request.method === "PATCH" && !hasRequestOrigin(request)) {
+    return json({ error: "A trusted website origin is required." }, 403, cors);
+  }
   if (!env.DB) return json({ error: "Enquiry database is not configured." }, 503, cors);
   const adminEmail = await verifyAdmin(request, env);
   if (!adminEmail) return json({ error: "Administrator authentication required." }, 401, cors);
@@ -206,7 +211,6 @@ async function handleAdminEnquiries(request, env, cors, url) {
   if (request.method === "PATCH") {
     const reference = url.pathname.split("/").pop() || "";
     if (url.pathname !== "/api/admin/club-enquiries/" + reference) return json({ error: "Invalid enquiry route." }, 404, cors);
-    if (!request.headers.get("Origin")) return json({ error: "A trusted website origin is required." }, 403, cors);
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)) return json({ error: "Invalid enquiry reference." }, 400, cors);
     const declaredLength = request.headers.get("Content-Length");
     if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 2048)) return json({ error: "Request is too large." }, 413, cors);
