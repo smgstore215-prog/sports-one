@@ -11,6 +11,7 @@
   const previousButton = document.getElementById("previous-day");
   const todayButton = document.getElementById("today");
   const nextButton = document.getElementById("next-day");
+  const calendarButton = document.getElementById("download-calendar");
   if (!list || !status) return;
 
   const pad = n => String(n).padStart(2, "0");
@@ -82,20 +83,51 @@
       if (thisRequest !== requestNumber) return;
       const events = Array.isArray(payload.events) ? payload.events : [];
       if (!events.length) {
+        if (calendarButton) calendarButton.disabled = true;
         list.replaceChildren();
         status.textContent = `No events found for ${prettyDate(selectedDate)}. Try another date.`;
         return;
       }
       list.replaceChildren(...events.map(makeFixture));
+      if (calendarButton) calendarButton.disabled = false;
       applySportFilter();
       status.textContent = `Showing ${events.length} event(s) for ${prettyDate(selectedDate)} · TheSportsDB schedule data; coverage varies.`;
     } catch (error) {
       if (thisRequest !== requestNumber) return;
       console.warn("Sports One data feed:", error);
       list.replaceChildren();
+      if (calendarButton) calendarButton.disabled = true;
       status.textContent = "Sports data is temporarily unavailable. Please try again shortly.";
     }
   }
+
+
+  function escapeICS(value) {
+    return String(value || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+  }
+  function downloadCalendar() {
+    const rows = [...list.querySelectorAll(".fixture")].filter(row => !row.hidden);
+    if (!rows.length) { status.textContent = "No visible fixtures to export."; return; }
+    const date = formatDate(selectedDate).replace(/-/g, "");
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const events = rows.map((row, index) => {
+      const timeText = row.querySelector(".fixturetime")?.textContent || "";
+      const match = timeText.match(/^(\d{1,2}):(\d{2})$/);
+      const start = match ? date + "T" + pad(Number(match[1])) + match[2] + "00" : date;
+      const summary = row.querySelector(".fixtureteams")?.textContent || "Sports event";
+      const sport = row.querySelector(".sportlabel")?.textContent || "Sport";
+      const link = row.querySelector(".match-link")?.href || "";
+      return ["BEGIN:VEVENT","UID:sports-one-" + date + "-" + index + "@sports-one","DTSTAMP:" + stamp,match ? "DTSTART:" + start : "DTSTART;VALUE=DATE:" + date, "SUMMARY:" + escapeICS(summary), "CATEGORIES:" + escapeICS(sport), ...(link ? ["URL:" + link] : []), "END:VEVENT"].join("\r\n");
+    });
+    const calendar = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//SPORTS ONE//Fixtures//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH",...events,"END:VCALENDAR"].join("\r\n");
+    const blob = new Blob([calendar], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url; anchor.download = "sports-one-fixtures-" + date + ".ics";
+    document.body.append(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+    status.textContent = "Calendar file prepared with " + rows.length + " visible fixture(s). Import it into your calendar app.";
+  }
+  calendarButton?.addEventListener("click", downloadCalendar);
 
   function moveDate(days) {
     selectedDate.setDate(selectedDate.getDate() + days);
