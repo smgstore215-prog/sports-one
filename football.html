@@ -67,11 +67,11 @@ body{--sport-accent:#16834a} .hero{background:linear-gradient(115deg,#080b12,#10
 <section class="hero"><div class="wrap"><div class="eyebrow">SPORTS ONE · SPORT HUB</div><h1>Football, all in one place.</h1><p>Explore major leagues, check upcoming fixtures and catch up on recent results. Competition schedules are provided by TheSportsDB and availability varies by league.</p></div></section>
 <main class="wrap">
 <section><div class="head"><div><div class="eyebrow">Choose your competition</div><h2>Featured leagues</h2></div></div><div class="competitions" id="competitions">
-<button class="competition active" data-league="4328"><strong>Premier League</strong><small>England</small></button>
-<button class="competition" data-league="4335"><strong>La Liga</strong><small>Spain</small></button>
-<button class="competition" data-league="4331"><strong>Bundesliga</strong><small>Germany</small></button>
-<button class="competition" data-league="4332"><strong>Serie A</strong><small>Italy</small></button>
-<button class="competition" data-league="4334"><strong>Ligue 1</strong><small>France</small></button>
+<button type="button" class="competition active" data-league="4328"><strong>Premier League</strong><small>England</small></button>
+<button type="button" class="competition" data-league="4335"><strong>La Liga</strong><small>Spain</small></button>
+<button type="button" class="competition" data-league="4331"><strong>Bundesliga</strong><small>Germany</small></button>
+<button type="button" class="competition" data-league="4332"><strong>Serie A</strong><small>Italy</small></button>
+<button type="button" class="competition" data-league="4334"><strong>Ligue 1</strong><small>France</small></button>
 </div></section>
 <section class="country-competitions" aria-labelledby="country-competitions-title"><div class="head"><div><div class="eyebrow">Worldwide competition finder</div><h2 id="country-competitions-title">Browse leagues by country</h2><div class="muted">Country and competition options are loaded from TheSportsDB's football league catalogue.</div></div><label class="country-picker-label" for="football-country">Country <select class="select" id="football-country"><option value="">All countries</option></select></label></div><p class="status" id="country-league-status" role="status" aria-live="polite">Loading available countries and competitions…</p><div class="competitions" id="country-leagues"><div class="empty">Loading competition catalogue…</div></div></section>
 <section><div class="head"><div><div class="eyebrow">Competition centre</div><h2 id="league-title">Premier League</h2><div class="muted" id="league-country">England · Upcoming matches</div><div class="muted">Times with an explicit timezone are converted to your device time; otherwise the provider time is shown as supplied.</div></div></div><p class="status" id="fixture-status" role="status" aria-live="polite">Loading fixtures…</p><div class="panel" id="upcoming"><div class="empty">Loading upcoming fixtures…</div></div></section>
