@@ -17,6 +17,7 @@
   const teamProfile = document.getElementById("team-profile");
   const teamProfileTitle = document.getElementById("team-profile-title");
   let requestId = 0;
+  let teamProfileRequestId = 0;
 
   function matchRow(event) {
     const row = document.createElement("div");
@@ -63,6 +64,7 @@
 
   async function loadLeague(id) {
     const request = ++requestId;
+    teamProfileRequestId++;
     const league = leagues[id];
     if (!league) return;
     document.getElementById("league-title").textContent = league.name;
@@ -180,11 +182,14 @@
 
   standings.addEventListener("click", async event => {
     const button=event.target.closest("button[data-team-id]");if(!button||!button.dataset.teamId)return;
+    const profileRequest=++teamProfileRequestId;
     const teamId=button.dataset.teamId;teamProfileTitle.textContent=button.dataset.teamName;
     teamProfile.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Loading team profile…"}));
     try{
       const response=await fetch(API+"/lookupteam.php?id="+encodeURIComponent(teamId));if(!response.ok)throw new Error("Team profile request failed");
-      const payload=await response.json(),team=Array.isArray(payload.teams)?payload.teams[0]:null;
+      const payload=await response.json();
+      if(profileRequest!==teamProfileRequestId)return;
+      const team=Array.isArray(payload.teams)?payload.teams[0]:null;
       if(!team){teamProfile.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"No profile details are available for this team."}));return;}
       const content=document.createElement("div");content.className="profile-content";
       if(team.strBadge){const badge=document.createElement("img");badge.className="team-badge";badge.src=team.strBadge;badge.alt=String(team.strTeam||"Team")+" badge";badge.loading="lazy";content.append(badge);}else content.append(document.createElement("div"));
@@ -193,7 +198,7 @@
       if(team.strDescriptionEN){const desc=document.createElement("p");desc.className="profile-description";const raw=String(team.strDescriptionEN);desc.textContent=raw.length>650?raw.slice(0,647)+"…":raw;details.append(desc);}
       if(team.strWebsite){const link=document.createElement("a");link.className="profile-link";link.href=/^https?:\/\//i.test(team.strWebsite)?team.strWebsite:"https://"+team.strWebsite;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Official website ↗";details.append(link);}
       content.append(details);teamProfile.replaceChildren(content);
-    }catch(error){teamProfile.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Team profile could not be loaded. Please try again later."}));}
+    }catch(error){if(profileRequest!==teamProfileRequestId)return;teamProfile.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Team profile could not be loaded. Please try again later."}));}
   });
 
   document.getElementById("competitions").addEventListener("click", event => {
