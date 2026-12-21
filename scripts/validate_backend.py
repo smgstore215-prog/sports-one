@@ -22,6 +22,7 @@ required_auth_checks = [
     "crypto.subtle.verify",
     "Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 100",
     'const reference = url.pathname.split("/").pop() || "";',
+    "function hasRequestOrigin(request)",
     "async function readLimitedBody(request, maxBytes)",
     "total += value.byteLength",
     "if (total > maxBytes)",
@@ -33,7 +34,7 @@ required_auth_checks = [
     '"Access-Control-Allow-Origin": origin,',
     'split(";")[0].trim().toLowerCase() !== "application/json"',
     'url.pathname !== "/api/admin/club-enquiries/" + reference',
-    'if (!request.headers.get("Origin")) return json({ error: "A trusted website origin is required." }, 403, cors);',
+    'if (!hasRequestOrigin(request)) return json({ error: "A trusted website origin is required." }, 403, cors);',
     "!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)",
 ]
 missing_auth_checks = [check for check in required_auth_checks if check not in worker_source]
@@ -66,6 +67,8 @@ const deniedRequest = new Request("https://api.example", {
 assert.equal(corsHeaders(allowedRequest, {
   ALLOWED_ORIGINS: productionOrigin
 })["Access-Control-Allow-Origin"], productionOrigin);
+assert.equal(hasRequestOrigin(allowedRequest), true);
+assert.equal(hasRequestOrigin(new Request("https://api.example")), false);
 assert.equal(corsHeaders(deniedRequest, {
   ALLOWED_ORIGINS: productionOrigin
 }), null);
