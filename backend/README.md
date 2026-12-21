@@ -49,7 +49,21 @@ The Worker supports POST /api/clubs/enquiries. It validates a club enquiry and s
 5. Check GET /api/health; it should report enquiriesConfigured: true.
 6. In clubs.html, set the sports-one-api meta tag content to the deployed Worker base URL (for example, https://your-worker.your-subdomain.workers.dev). Do not include a trailing slash.
 
-The endpoint validates field lengths, email and enquiry type, rejects oversized/non-JSON requests, uses parameterized D1 inserts, restricts browser origins with ALLOWED_ORIGINS, and returns a reference on successful storage. A honeypot is a basic spam measure only: before public launch, add a Cloudflare rate-limiting rule and preferably Turnstile verification. CORS is not authentication. Enquiries contain personal information; publish a privacy notice and retention period, restrict D1 access, and establish a deletion process. No public enquiry-list endpoint or admin dashboard is included in this milestone.
+The endpoint validates field lengths, email and enquiry type, rejects oversized/non-JSON requests, uses parameterized D1 inserts, requires an Origin header from the exact ALLOWED_ORIGINS allowlist, and returns a reference on successful storage. It uses a honeypot as a basic spam signal; this is not bot protection by itself. CORS is not authentication and a forged/non-browser request can bypass browser CORS rules, so keep the server-side Origin check and add edge rate limiting before launch. Enquiries contain personal information; publish a privacy notice and retention period, restrict D1 access, and establish a deletion process.
+
+### Required public-launch protections
+
+- In Cloudflare Security > WAF > Rate limiting rules, create a rule for POST /api/clubs/enquiries. Start conservatively (for example, 5 requests per IP per 10 minutes) and use a managed challenge or block action; tune it to avoid blocking shared school/club networks.
+- Enable Cloudflare Bot Fight Mode / available bot protections for the Worker hostname.
+- Add Cloudflare Turnstile to the enquiry form and verify its token server-side with a Worker secret before accepting submissions. Do not treat a client-side widget alone as verification.
+- Keep ALLOWED_ORIGINS to exact production origins. Never use * for a credentialed/private API.
+- Protect /api/admin/* with a Cloudflare Access Allow policy for named administrators only, enable MFA/strong identity-provider authentication, and retain the Worker-side JWT signature, issuer, audience, expiry and email allowlist checks.
+- Keep API keys and Access configuration in Worker secrets/variables, never in HTML, JavaScript, commits or screenshots. Rotate any key that may have been exposed.
+- Use least-privilege Cloudflare and GitHub accounts, enable MFA, protect the main branch, and review dependency/security alerts.
+- Monitor Worker errors, rate-limit events and provider quota. Back up D1 and define an enquiry retention/deletion schedule.
+- Re-test allowed and disallowed origins, unauthenticated admin requests, invalid inputs, oversized payloads and rate limits after each deployment.
+
+The Worker now sends defensive API response headers (nosniff, frame denial, restrictive referrer/permissions policy), no longer enables credentialed CORS, requires a trusted Origin header for public enquiry POSTs, and caps declared and actual request-body size. These controls reduce exposure but do not make a site impossible to hack. The Worker is still separate from GitHub Pages and must be deployed for these changes to take effect.
 
 
 ## Private club enquiry administration
