@@ -7,7 +7,7 @@ A responsive first-step homepage for **SPORTS ONE — Global Sports Super App**.
 - Responsive landing page for desktop and mobile
 - Navigation to scores, news, fixtures and sports categories
 - Match-centre cards with clearly labelled illustrative/sample results
-- Fixture list with sport filters
+- Fixture list with sport filters and date navigation\n- Football hub with selectable Premier League, La Liga, Bundesliga, Serie A and Ligue 1 schedules/results
 - Featured story and editorial story cards
 - Mobile navigation menu
 - No framework or build tools required
