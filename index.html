@@ -126,7 +126,8 @@ document.getElementById('year').textContent=new Date().getFullYear();
 </script>
 <script src="sports-data.js"></script>
 
+<script>
 // Country discovery preference is local to this browser; it does not imply country-specific live feeds.
 (()=>{const key="sports-one-selected-country-v1";const select=document.getElementById("sports-country");const message=document.getElementById("country-message");if(!select||!message)return;let saved="Global";try{saved=localStorage.getItem(key)||"Global";}catch{}if(![...select.options].some(option=>option.value===saved))saved="Global";select.value=saved;function update(){const country=select.value;message.textContent=country==="Global"?"Global discovery · fixture feeds and club listings depend on current provider coverage.":country+" selected · preference saved on this device. Country-specific fixtures and club listings are not yet guaranteed.";try{localStorage.setItem(key,country);}catch{} }select.addEventListener("change",update);update();})();
-
+</script>
 </body></html>
