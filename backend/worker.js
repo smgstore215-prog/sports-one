@@ -20,7 +20,7 @@ function corsHeaders(request, env) {
   if (!allowed.includes("*") && !allowed.includes(origin)) return null;
   return {
     "Access-Control-Allow-Origin": allowed.includes("*") ? "*" : origin,
-    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Vary": "Origin"
   };
@@ -73,6 +73,34 @@ async function providerRequest(url, env, ctx, ttl, request) {
   return response;
 }
 
+
+const ENQUIRY_TYPES = new Set(["Book a trial session", "Join the club / programme", "Membership information", "Coaching and fees", "General enquiry"]);
+function cleanText(value, max) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
+async function handleClubEnquiry(request, env, cors) {
+  if (!env.DB) return json({ error: "Enquiry service is not configured yet." }, 503, cors);
+  if (Number(request.headers.get("Content-Length") || 0) > 12000) return json({ error: "Request is too large." }, 413, cors);
+  if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return json({ error: "Content-Type must be application/json." }, 415, cors);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
+  if (cleanText(body.website, 200)) return json({ accepted: true, reference: "received" }, 202, cors);
+  const clubName = cleanText(body.clubName, 140);
+  const participantName = cleanText(body.participantName, 100);
+  const email = cleanText(body.email, 150).toLowerCase();
+  const enquiryType = cleanText(body.enquiryType, 60);
+  const ageGroup = cleanText(body.ageGroup, 40);
+  const message = cleanText(body.message, 1200);
+  if (!clubName || !participantName || !email || !ENQUIRY_TYPES.has(enquiryType)) return json({ error: "Organisation, participant name, valid email and enquiry type are required." }, 400, cors);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email address." }, 400, cors);
+  if (participantName.length < 2) return json({ error: "Participant name is too short." }, 400, cors);
+  if (ageGroup && !["Junior", "Youth", "Adult", "Masters / senior"].includes(ageGroup)) return json({ error: "Invalid age group." }, 400, cors);
+  const reference = crypto.randomUUID();
+  try {
+    await env.DB.prepare("INSERT INTO club_enquiries (reference, club_name, participant_name, email, enquiry_type, age_group, message, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'new', ?)")
+      .bind(reference, clubName, participantName, email, enquiryType, ageGroup, message, new Date().toISOString()).run();
+  } catch { return json({ error: "The enquiry could not be saved. Please try again later." }, 503, cors); }
+  return json({ accepted: true, reference }, 201, cors);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const cors = corsHeaders(request, env);
@@ -82,10 +110,11 @@ export default {
         ...cors, "Access-Control-Max-Age": "86400"
       }});
     }
-    if (request.method !== "GET") return json({ error: "Only GET requests are supported." }, 405, cors || {});
     const url = new URL(request.url);
+    if (request.method === "POST" && url.pathname === "/api/clubs/enquiries") return handleClubEnquiry(request, env, cors || {});
+    if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, cors || {});
     if (url.pathname === "/api/health") {
-      return json({ service: "sports-one-api", status: "ok", providerConfigured: Boolean(env.API_FOOTBALL_KEY) }, 200, cors || {});
+      return json({ service: "sports-one-api", status: "ok", providerConfigured: Boolean(env.API_FOOTBALL_KEY), enquiriesConfigured: Boolean(env.DB) }, 200, cors || {});
     }
     if (!url.pathname.startsWith("/api/football/")) return json({ error: "Route not found." }, 404, cors || {});
     if (!env.API_FOOTBALL_KEY) return json({ error: "Football provider is not configured. Set the API_FOOTBALL_KEY Worker secret." }, 503, cors || {});
