@@ -21,6 +21,10 @@ function json(data, status = 200, headers = {}) {
   });
 }
 
+function hasRequestOrigin(request) {
+  return Boolean(request.headers.get("Origin"));
+}
+
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin");
   const allowed = (env.ALLOWED_ORIGINS || "http://localhost:8000,http://127.0.0.1:8000")
@@ -120,7 +124,7 @@ async function readLimitedBody(request, maxBytes) {
   return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 }
 async function handleClubEnquiry(request, env, cors) {
-  if (!request.headers.get("Origin")) return json({ error: "A trusted website origin is required." }, 403, cors);
+  if (!hasRequestOrigin(request)) return json({ error: "A trusted website origin is required." }, 403, cors);
   if (!env.DB) return json({ error: "Enquiry service is not configured yet." }, 503, cors);
   const declaredLength = request.headers.get("Content-Length");
   if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 12000)) return json({ error: "Request is too large." }, 413, cors);
