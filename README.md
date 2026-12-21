@@ -101,3 +101,15 @@ Planned global platform foundations: country/region and city discovery; timezone
 ## Country discovery selector
 
 The homepage and sports directory include a country selector with a global view and 24 country choices. The selected preference is stored in the visitor's browser using local storage and is not synced across devices. It currently personalises the discovery context only: it does not change event API queries, convert fixture time zones, or claim country-specific live coverage. Fixture feeds remain provider-dependent, and the current club directory remains Victoria-only while verified regional directories are expanded.
+
+
+## Personal team watchlist
+
+The homepage includes a device-local team watchlist. Visitors can follow up to 30 team names, remove teams, and filter fixture rows currently rendered on the homepage by matching those names. The list is stored in browser local storage under `sports-one-followed-teams-v1`; it is not synced, does not send push notifications, and does not imply live data coverage. The sports directory links back to this tool.
+
+## Product quality and feature honesty
+
+- Clearly distinguish sample scores, scheduled fixtures, completed results and verified live events. Never label sample content as live.
+- Personalisation should be opt-in, locally stored until account sync is intentionally built, and easy to clear.
+- Do not promise push alerts, video highlights, AI analysis, fantasy scoring or betting integrations until data rights, providers, moderation and operational services are in place.
+- Prioritise reliable event coverage, time-zone clarity, favourite teams, accessible controls, fast mobile layouts and transparent data freshness before adding high-cost features.
