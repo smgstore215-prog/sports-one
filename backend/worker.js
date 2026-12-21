@@ -80,8 +80,12 @@ async function handleClubEnquiry(request, env, cors) {
   if (!env.DB) return json({ error: "Enquiry service is not configured yet." }, 503, cors);
   if (Number(request.headers.get("Content-Length") || 0) > 12000) return json({ error: "Request is too large." }, 413, cors);
   if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return json({ error: "Content-Type must be application/json." }, 415, cors);
+  let raw;
+  try { raw = await request.text(); } catch { return json({ error: "A valid request body is required." }, 400, cors); }
+  if (raw.length > 12000) return json({ error: "Request is too large." }, 413, cors);
   let body;
-  try { body = await request.json(); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
+  try { body = JSON.parse(raw); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "A JSON object is required." }, 400, cors);
   if (cleanText(body.website, 200)) return json({ accepted: true, reference: "received" }, 202, cors);
   const clubName = cleanText(body.clubName, 140);
   const participantName = cleanText(body.participantName, 100);
