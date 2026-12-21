@@ -134,7 +134,7 @@ async function verifyAdmin(request, env) {
   try {
     const header = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0])));
     const claims = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1])));
-    const issuer = env.CF_ACCESS_TEAM_DOMAIN.replace(/\/$/, "") + "/";
+    const issuer = env.CF_ACCESS_TEAM_DOMAIN.replace(/\/+$/, "");
     if (header.alg !== "RS256" || !header.kid || claims.iss !== issuer) return null;
     if (!Array.isArray(claims.aud) || !claims.aud.includes(env.CF_ACCESS_AUD)) return null;
     if (!Number.isFinite(claims.exp) || claims.exp <= Math.floor(Date.now() / 1000)) return null;
