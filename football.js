@@ -31,7 +31,7 @@
     // TheSportsDB's separate strTime field has no timezone metadata, so never
     // silently reinterpret it as the visitor's local time.
     const timestamp = String(event.strTimestamp || "");
-    const hasZone = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(timestamp);
+    const hasZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp);
     const instant = hasZone ? new Date(timestamp) : null;
     if (instant && !Number.isNaN(instant.getTime())) {
       const local = new Intl.DateTimeFormat(undefined, {
