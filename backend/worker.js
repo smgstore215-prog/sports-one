@@ -163,6 +163,12 @@ async function handleClubEnquiry(request, env, cors) {
 
 
 const ADMIN_STATUSES = new Set(["new", "contacted", "closed"]);
+function isValidEnquiryReference(reference) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference || "");
+}
+function isExactAdminEnquiryRoute(pathname, reference) {
+  return pathname === "/api/admin/club-enquiries/" + reference;
+}
 function decodeBase64Url(value) {
   const padded = value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4);
   return Uint8Array.from(atob(padded), char => char.charCodeAt(0));
@@ -217,8 +223,8 @@ async function handleAdminEnquiries(request, env, cors, url) {
   }
   if (request.method === "PATCH") {
     const reference = url.pathname.split("/").pop() || "";
-    if (url.pathname !== "/api/admin/club-enquiries/" + reference) return json({ error: "Invalid enquiry route." }, 404, cors);
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)) return json({ error: "Invalid enquiry reference." }, 400, cors);
+    if (!isExactAdminEnquiryRoute(url.pathname, reference)) return json({ error: "Invalid enquiry route." }, 404, cors);
+    if (!isValidEnquiryReference(reference)) return json({ error: "Invalid enquiry reference." }, 400, cors);
     const declaredLength = request.headers.get("Content-Length");
     if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 2048)) return json({ error: "Request is too large." }, 413, cors);
     if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
