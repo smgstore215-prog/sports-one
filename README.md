@@ -118,3 +118,5 @@ The homepage includes a device-local team watchlist. Visitors can follow up to 3
 ## Security and privacy centre
 
 Open [security.html](security.html) for public-facing security and privacy information, local browser preference disclosures, safer-browsing guidance, current backend deployment limitations, and responsible vulnerability reporting instructions. The page distinguishes repository code from protections active in production. Review it whenever data handling, hosting, backend deployment or reporting arrangements change.
+
+The clubs directory has also been enriched with cross-checked contact details for selected Brisbane Metro and Moreton Bay organisations, using official club contact pages and the Queensland Government Play On provider directory. Contact information remains subject to change; users should confirm details with each organisation before attending or registering.
