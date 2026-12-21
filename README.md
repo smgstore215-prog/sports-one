@@ -150,4 +150,4 @@ Additional verified club-level contacts: Nightcliff Tigers Netball, Hockey, Base
 
 ## Search engine discovery
 
-The public site publishes a `robots.txt` file that points crawlers to the XML sitemap. The sitemap lists the public homepage, sport directory, current sport hubs, clubs directory and security information page. The private administration shell is excluded from crawler discovery. Match-centre URLs are not listed because each page requires a provider event ID query parameter. Search engine indexing and ranking are controlled by the search providers and are not guaranteed by publishing these files.
+The public site publishes a `robots.txt` file that points crawlers to the XML sitemap. The sitemap lists the public homepage, sport directory, current sport hubs, clubs directory and security information page. The administration shell is marked `noindex, nofollow` so crawlers can read and respect its indexing directive. Match-centre URLs are not listed because each page requires a provider event ID query parameter. Search engine indexing and ranking are controlled by the search providers and are not guaranteed by publishing these files.
