@@ -174,7 +174,7 @@ async function verifyPlatformIdentity(request, env) {
   try {
     const header = JSON.parse(new TextDecoder().decode(decodeJwtPart(parts[0])));
     const claims = JSON.parse(new TextDecoder().decode(decodeJwtPart(parts[1])));
-    const issuer = env.AUTH_ACCESS_TEAM_DOMAIN.replace(/\\/+$/, "");
+    const issuer = env.AUTH_ACCESS_TEAM_DOMAIN.replace(/\/+$/, "");
     const now = Math.floor(Date.now() / 1000);
     const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
     if (header.alg !== "RS256" || !header.kid || claims.iss !== issuer) return null;
@@ -190,7 +190,7 @@ async function verifyPlatformIdentity(request, env) {
     const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", publicKey, decodeJwtPart(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
     if (!valid) return null;
     const email = cleanText(String(claims.email), 150).toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return null;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
     return { issuer, subject: String(claims.sub).slice(0, 255), email, displayName: cleanText(String(claims.name || email.split("@")[0]), 100) || email };
   } catch { return null; }
 }
