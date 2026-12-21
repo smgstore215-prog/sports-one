@@ -61,6 +61,8 @@ input,select,textarea{border:1px solid var(--so-line);border-radius:8px}input:fo
 @media(max-width:760px){.hero{padding-top:38px;padding-bottom:40px}.head,.intro,.sectionhead{align-items:flex-start;flex-direction:column}.match,.event,.fixture{grid-template-columns:78px minmax(0,1fr);gap:8px;padding:14px 12px}.league,.sportlabel{display:none}.competitions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+.region-spotlight{margin:24px 0 34px;padding:20px;background:#fff;border:1px solid var(--so-line);border-top:4px solid var(--so-red);border-radius:12px;box-shadow:var(--so-shadow)}.region-spotlight h2{font-size:21px;margin:3px 0 5px}.region-spotlight p{font-size:12px;color:var(--so-muted);margin:0 0 13px}.spotlight-list{display:flex;flex-wrap:wrap;gap:9px}.spotlight-link{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid var(--so-line);border-radius:30px;background:#f7f9fd;color:var(--so-ink);font-size:12px;font-weight:850}.spotlight-link:hover{border-color:var(--so-blue);background:#edf3ff}.spotlight-empty{font-size:12px;color:var(--so-muted)}
 </style>
 </head>
 <body>
@@ -68,6 +70,7 @@ input,select,textarea{border:1px solid var(--so-line);border-radius:8px}input:fo
 <section class="country-bar" aria-label="Country discovery"><div class="country-inner"><label for="sports-country">DISCOVER SPORTS IN</label><select id="sports-country" aria-label="Choose country or global view"><option value="Global">🌍 Global</option><option value="Australia">Australia</option><option value="India">India</option><option value="United Kingdom">United Kingdom</option><option value="United States">United States</option><option value="Canada">Canada</option><option value="New Zealand">New Zealand</option><option value="South Africa">South Africa</option><option value="Pakistan">Pakistan</option><option value="Bangladesh">Bangladesh</option><option value="Sri Lanka">Sri Lanka</option><option value="United Arab Emirates">United Arab Emirates</option><option value="France">France</option><option value="Germany">Germany</option><option value="Spain">Spain</option><option value="Italy">Italy</option><option value="Brazil">Brazil</option><option value="Japan">Japan</option><option value="Argentina">Argentina</option><option value="Mexico">Mexico</option><option value="Ireland">Ireland</option><option value="Netherlands">Netherlands</option><option value="Portugal">Portugal</option><option value="Saudi Arabia">Saudi Arabia</option><option value="Singapore">Singapore</option></select><span id="country-message" role="status" aria-live="polite">Global discovery · choose a country to personalise this device.</span></div></section>
 <section class="hero"><div class="wrap"><div class="eyebrow">One destination · Every passion</div><h1>Find your sport.</h1><p>Explore team sports, racquet sports, motorsport, combat sports, outdoor pursuits and more. SPORTS ONE is building a worldwide home for scores, schedules, stories, competitions and sports services across countries and regions.</p></div></section>
 <main class="wrap">
+<section class="region-spotlight" aria-labelledby="regional-title"><div class="eyebrow">Country discovery</div><h2 id="regional-title">Explore sports by region</h2><p id="regional-description">Choose a country above to see a curated set of sports categories to explore. These are discovery suggestions, not live-feed or popularity rankings.</p><div class="spotlight-list" id="regional-sports" aria-live="polite"></div></section>
 <section id="directory"><div class="head"><div><div class="eyebrow">Sports directory</div><h2>Explore all categories</h2><div class="muted">Search and filter the directory. Dedicated data coverage is being added in stages.</div></div><div class="muted" id="count" aria-live="polite"></div></div>
 <div class="tools"><input class="search" id="search" type="search" placeholder="Search sports…" aria-label="Search sports"><div id="filters"><button class="filter active" data-group="all">All</button><button class="filter" data-group="team">Team sports</button><button class="filter" data-group="racquet">Racquet</button><button class="filter" data-group="combat">Combat</button><button class="filter" data-group="motor">Motorsport</button><button class="filter" data-group="individual">Individual & outdoor</button><button class="filter" data-group="digital">Digital</button></div></div>
 <div id="sports-list"></div>
@@ -108,5 +111,42 @@ document.getElementById("filters").addEventListener("click",event=>{const button
 <script>
 // Country discovery preference is local to this browser; it does not imply country-specific live feeds.
 (()=>{const key="sports-one-selected-country-v1";const select=document.getElementById("sports-country");const message=document.getElementById("country-message");if(!select||!message)return;let saved="Global";try{saved=localStorage.getItem(key)||"Global";}catch{}if(![...select.options].some(option=>option.value===saved))saved="Global";select.value=saved;function update(){const country=select.value;message.textContent=country==="Global"?"Global discovery · fixture feeds and club listings depend on current provider coverage.":country+" selected · preference saved on this device. Country-specific fixtures and club listings are not yet guaranteed.";try{localStorage.setItem(key,country);}catch{} }select.addEventListener("change",update);update();})();
+</script>
+
+<script>
+// Curated country discovery suggestions. These guide directory browsing only; they do not filter provider feeds.
+(()=>{
+ const suggestions={
+  Global:["Football","Cricket","Basketball","Tennis","Formula 1","Athletics"],
+  Australia:["Australian Rules Football","Cricket","Rugby League","Rugby Union","Football","Netball"],
+  India:["Cricket","Football","Field Hockey","Badminton","Wrestling","Kabaddi"],
+  "United Kingdom":["Football","Cricket","Rugby Union","Rugby League","Tennis","Formula 1"],
+  "United States":["American Football","Basketball","Baseball","Ice Hockey","Soccer","Motorsport"],
+  Canada:["Ice Hockey","Basketball","Football","Baseball","Lacrosse","Curling"],
+  "New Zealand":["Rugby Union","Cricket","Netball","Football","Rugby League","Sailing"],
+  "South Africa":["Cricket","Rugby Union","Football","Athletics","Golf","Swimming"],
+  Pakistan:["Cricket","Field Hockey","Football","Squash","Wrestling","Badminton"],
+  Bangladesh:["Cricket","Football","Kabaddi","Field Hockey","Badminton","Athletics"],
+  "Sri Lanka":["Cricket","Rugby Union","Volleyball","Football","Athletics","Netball"],
+  "United Arab Emirates":["Cricket","Football","Motorsport","Golf","Tennis","Basketball"],
+  France:["Football","Rugby Union","Basketball","Tennis","Cycling","Handball"],
+  Germany:["Football","Basketball","Handball","Ice Hockey","Motorsport","Tennis"],
+  Spain:["Football","Basketball","Tennis","Cycling","Motorsport","Padel"],
+  Italy:["Football","Basketball","Volleyball","Cycling","Motorsport","Tennis"],
+  Brazil:["Football","Volleyball","Basketball","Motorsport","Surfing","MMA"],
+  Japan:["Baseball","Football","Basketball","Judo","Wrestling","Motorsport"],
+  Argentina:["Football","Basketball","Rugby Union","Field Hockey","Tennis","Polo"],
+  Mexico:["Football","Baseball","Boxing","Basketball","Motorsport","Wrestling"],
+  Ireland:["Gaelic Games","Rugby Union","Football","Hurling","Golf","Boxing"],
+  Netherlands:["Football","Field Hockey","Cycling","Speed Skating","Tennis","Volleyball"],
+  Portugal:["Football","Futsal","Basketball","Handball","Surfing","Tennis"],
+  "Saudi Arabia":["Football","Motorsport","Camel Racing","Basketball","Tennis","Golf"],
+  Singapore:["Football","Badminton","Swimming","Table Tennis","Basketball","Sailing"]
+ };
+ const select=document.getElementById("sports-country"),target=document.getElementById("regional-sports");
+ if(!select||!target)return;
+ function draw(){const country=select.value;const names=suggestions[country]||suggestions.Global;target.replaceChildren();let shown=0;names.forEach(name=>{const found=groups.flatMap(group=>group.items).find(item=>item[1]===name);if(!found)return;const link=document.createElement("a");link.className="spotlight-link";link.href="#directory";link.textContent=found[0]+" "+name;link.addEventListener("click",()=>{search.value=name;active="all";document.querySelectorAll("#filters .filter").forEach(button=>button.classList.toggle("active",button.dataset.group==="all"));render();});target.append(link);shown++;});if(!shown){const empty=document.createElement("span");empty.className="spotlight-empty";empty.textContent="Browse the global directory below.";target.append(empty);}document.getElementById("regional-title").textContent=country==="Global"?"Explore sports worldwide":"Explore sports in "+country;}
+ select.addEventListener("change",draw);draw();
+})();
 </script>
 </body></html>
