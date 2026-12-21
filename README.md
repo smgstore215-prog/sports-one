@@ -26,13 +26,13 @@ Then visit http://localhost:8000.
 
 ## Important data note
 
-Scores, teams, headlines and fixture details currently shown are placeholders for layout demonstration. They are not live sports data. A later development step should connect a licensed sports-data provider and replace the sample content with verified API responses.
+Scores, teams, headlines and fixture details currently shown are placeholders for layout demonstration. They are not live sports data. The homepage now attempts to load today's event schedule from TheSportsDB's free v1 `eventsday.php` endpoint. If the request fails or returns no events, the clearly labelled preview fixtures remain visible. The provider documents dedicated live-score endpoints as premium v2 functionality; the current free integration is not a real-time live-score feed.
 
 ## Next development milestones
 
 1. Confirm the sports and competitions to support first.
 2. Choose a sports-data API and implement a small backend/API layer.
-3. Add real fixtures, scores and standings with loading and error states.
+3. Upgrade to a suitable licensed live-score API and add real-time scores, fixtures and standings with loading and error states.
 4. Add individual sport, competition, team and match pages.
 5. Add deployment, analytics, accessibility checks and automated tests.
 
