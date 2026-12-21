@@ -157,7 +157,10 @@ async function handleAdminEnquiries(request, env, cors, url) {
   if (!adminEmail) return json({ error: "Administrator authentication required." }, 401, cors);
   if (request.method === "GET") {
     const status = url.searchParams.get("status") || "all";
-    const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 50), 1), 100);
+    const limitValue = url.searchParams.get("limit");
+    const requestedLimit = limitValue === null ? 50 : Number(limitValue);
+    if (!Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 100) return json({ error: "Limit must be an integer from 1 to 100." }, 400, cors);
+    const limit = requestedLimit;
     if (status !== "all" && !ADMIN_STATUSES.has(status)) return json({ error: "Invalid status filter." }, 400, cors);
     try {
       const query = status === "all"
@@ -168,7 +171,7 @@ async function handleAdminEnquiries(request, env, cors, url) {
     } catch { return json({ error: "Unable to load enquiries." }, 503, cors); }
   }
   if (request.method === "PATCH") {
-    const reference = decodeURIComponent(url.pathname.split("/").pop() || "");
+    const reference = url.pathname.split("/").pop() || "";
     if (!/^[0-9a-f-]{36}$/i.test(reference)) return json({ error: "Invalid enquiry reference." }, 400, cors);
     const declaredLength = request.headers.get("Content-Length");
     if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 2048)) return json({ error: "Request is too large." }, 413, cors);
