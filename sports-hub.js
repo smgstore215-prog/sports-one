@@ -17,7 +17,7 @@
     const date = event.dateEvent ? new Date(event.dateEvent + "T00:00:00") : selected;
     const dateText = Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short"}).format(date);
     const timestamp = String(event.strTimestamp || "");
-    const hasZone = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(timestamp);
+    const hasZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp);
     const instant = hasZone ? new Date(timestamp) : null;
     let timeText = "TIME TBC";
     if (instant && !Number.isNaN(instant.getTime())) {
