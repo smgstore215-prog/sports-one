@@ -104,4 +104,4 @@ The workflow deploys the Worker only. It does not create a Cloudflare account, A
 
 ## Automated backend schema validation
 
-The repository quality workflow runs `python3 scripts/validate_backend.py` against the D1 migration using an in-memory SQLite database. It checks that the migration applies cleanly, required enquiry columns and indexes exist, inserts a representative record, and confirms the status CHECK constraint rejects unsupported values. This is a local schema regression check; it does not connect to or modify your Cloudflare D1 database.
+The repository quality workflow runs `python3 scripts/validate_backend.py`. It checks the D1 migration against an in-memory SQLite database (required columns and indexes, representative insert, and status CHECK constraint) and guards key Worker Access JWT validation checks (issuer, audience, expiry, not-before and signature verification). These are local regression checks; they do not connect to or modify your Cloudflare D1 database and do not replace an end-to-end authenticated deployment test.
