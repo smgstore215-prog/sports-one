@@ -34,7 +34,7 @@
 
     const time = document.createElement("div");
     time.className = "fixturetime";
-    time.textContent = event.strTime ? event.strTime.slice(0, 5) : "TIME TBC";
+    time.textContent = event.strTime ? event.strTime.slice(0, 5) + " (provider time)" : "TIME TBC";
 
     const teams = document.createElement("div");
     teams.className = "fixtureteams";
@@ -103,7 +103,7 @@
 
 
   function escapeICS(value) {
-    return String(value || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+    return String(value || "").replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
   }
   function downloadCalendar() {
     const rows = [...list.querySelectorAll(".fixture")].filter(row => !row.hidden);
@@ -112,12 +112,12 @@
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
     const events = rows.map((row, index) => {
       const timeText = row.querySelector(".fixturetime")?.textContent || "";
-      const match = timeText.match(/^(\d{1,2}):(\d{2})$/);
+      const match = timeText.match(/^(\d{1,2}):(\d{2})(?: \(provider time\))?$/);
       const start = match ? date + "T" + pad(Number(match[1])) + match[2] + "00" : date;
       const summary = row.querySelector(".fixtureteams")?.textContent || "Sports event";
       const sport = row.querySelector(".sportlabel")?.textContent || "Sport";
       const link = row.querySelector(".match-link")?.href || "";
-      return ["BEGIN:VEVENT","UID:sports-one-" + date + "-" + index + "@sports-one","DTSTAMP:" + stamp,match ? "DTSTART:" + start : "DTSTART;VALUE=DATE:" + date, "SUMMARY:" + escapeICS(summary), "CATEGORIES:" + escapeICS(sport), ...(link ? ["URL:" + link] : []), "END:VEVENT"].join("\r\n");
+      return ["BEGIN:VEVENT","UID:sports-one-" + date + "-" + index + "@sports-one","DTSTAMP:" + stamp,match ? "DTSTART:" + start : "DTSTART;VALUE=DATE:" + date, "SUMMARY:" + escapeICS(summary), "CATEGORIES:" + escapeICS(sport), ...(match ? ["DESCRIPTION:" + escapeICS("Provider time: " + match[1] + ":" + match[2] + " (timezone not supplied). Calendar apps may interpret this floating time in your local timezone.")] : []), ...(link ? ["URL:" + link] : []), "END:VEVENT"].join("\r\n");
     });
     const calendar = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//SPORTS ONE//Fixtures//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH",...events,"END:VCALENDAR"].join("\r\n");
     const blob = new Blob([calendar], { type: "text/calendar;charset=utf-8" });
