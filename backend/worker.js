@@ -25,6 +25,10 @@ function hasRequestOrigin(request) {
   return Boolean(request.headers.get("Origin"));
 }
 
+function missingAdminWriteOrigin(request) {
+  return request.method === "PATCH" && !hasRequestOrigin(request);
+}
+
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin");
   const allowed = (env.ALLOWED_ORIGINS || "http://localhost:8000,http://127.0.0.1:8000")
@@ -187,7 +191,7 @@ async function verifyAdmin(request, env) {
 async function handleAdminEnquiries(request, env, cors, url) {
   // Reject browser write requests without an Origin before JWT verification
   // triggers a remote Cloudflare Access certificate lookup.
-  if (request.method === "PATCH" && !hasRequestOrigin(request)) {
+  if (missingAdminWriteOrigin(request)) {
     return json({ error: "A trusted website origin is required." }, 403, cors);
   }
   if (!env.DB) return json({ error: "Enquiry database is not configured." }, 503, cors);
