@@ -14,7 +14,7 @@ A responsive first-step homepage for **SPORTS ONE — Global Sports Super App**.
 - Individual match centre pages with event details, available score/result data, and on-demand timeline/statistics sections
 - Featured story and editorial story cards
 - Mobile navigation menu
-- Multi-sport directory with category filters and search across team, racquet, combat, motorsport, outdoor and digital sports
+- Multi-sport directory with category filters and search across team, racquet, combat, motorsport, outdoor and digital sports\n- Melbourne-area directory of sports clubs, academies, coaching providers and training facilities, with search, sport/type filters and public contact details
 - Platform services catalogue covering live scores, fixtures, match centre, standings, profiles, news, favourites, alerts, media, tournaments and statistics
 - Clear labels distinguishing available features, provider-dependent coverage and planned services
 - No framework or build tools required
@@ -76,6 +76,6 @@ sports-one/
 
 ## Sports directory and services
 
-Open `sports.html` from the homepage to browse the multi-sport directory. It includes more than 40 categories across team sports, racquet sports, combat sports, motorsport, individual/outdoor activities and digital competition, with search and category filters. Football, cricket, basketball and tennis link to their current event hubs. Other categories are directory entries only until dedicated data coverage is connected.
+Open `sports.html` from the homepage to browse the multi-sport directory. Open `clubs.html` to search the initial Melbourne-area sports clubs, academies, coaching providers and training facilities directory. Listings include publicly available addresses, phone numbers, emails and official links where found. The first batch is seeded from local-government and provider directories, including Moonee Valley, Glen Eira, Merri-bek, Indoor Sports Victoria and RMIT; details should be reconfirmed with each organisation before visiting or enrolling. The directory is a starter set, not a complete register of every Victorian provider. It includes more than 40 categories across team sports, racquet sports, combat sports, motorsport, individual/outdoor activities and digital competition, with search and category filters. Football, cricket, basketball and tennis link to their current event hubs. Other categories are directory entries only until dedicated data coverage is connected.
 
 The services catalogue describes live scores, fixtures, match centre, tables, team profiles, news, favourites, alerts, highlights, tournaments, player statistics and global competition coverage. It labels current, partial, provider-dependent and planned functionality honestly; it does not imply that unconnected services are already operational.
