@@ -25,6 +25,8 @@ required_auth_checks = [
     "new TextEncoder().encode(raw).byteLength > 2048",
     'if (!allowed.includes(origin)) return null;',
     '"Access-Control-Allow-Origin": origin,',
+    'split(";")[0].trim().toLowerCase() !== "application/json"',
+    'url.pathname !== "/api/admin/club-enquiries/" + reference',
     "!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)",
 ]
 missing_auth_checks = [check for check in required_auth_checks if check not in worker_source]
