@@ -47,5 +47,6 @@ The Worker supports POST /api/clubs/enquiries. It validates a club enquiry and s
 3. Apply the schema: npx wrangler d1 migrations apply sports-one --remote.
 4. Deploy the Worker again: npx wrangler deploy.
 5. Check GET /api/health; it should report enquiriesConfigured: true.
+6. In clubs.html, set the sports-one-api meta tag content to the deployed Worker base URL (for example, https://your-worker.your-subdomain.workers.dev). Do not include a trailing slash.
 
 The endpoint validates field lengths, email and enquiry type, rejects oversized/non-JSON requests, uses parameterized D1 inserts, restricts browser origins with ALLOWED_ORIGINS, and returns a reference on successful storage. A honeypot is a basic spam measure only: before public launch, add a Cloudflare rate-limiting rule and preferably Turnstile verification. CORS is not authentication. Enquiries contain personal information; publish a privacy notice and retention period, restrict D1 access, and establish a deletion process. No public enquiry-list endpoint or admin dashboard is included in this milestone.
