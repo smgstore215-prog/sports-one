@@ -5,6 +5,25 @@ import sqlite3
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+worker = ROOT / "backend/worker.js"
+if not worker.is_file():
+    print("ERROR: missing Worker source:", worker.relative_to(ROOT))
+    sys.exit(1)
+
+worker_source = worker.read_text(encoding="utf-8")
+required_auth_checks = [
+    'const issuer = env.CF_ACCESS_TEAM_DOMAIN.replace(/\\/+$/, "");',
+    "claims.iss !== issuer",
+    "claims.aud.includes(env.CF_ACCESS_AUD)",
+    "claims.exp <= Math.floor(Date.now() / 1000)",
+    "claims.nbf && claims.nbf > Math.floor(Date.now() / 1000)",
+    "crypto.subtle.verify",
+]
+missing_auth_checks = [check for check in required_auth_checks if check not in worker_source]
+if missing_auth_checks:
+    print("ERROR: Worker Access JWT validation guard missing:", "; ".join(missing_auth_checks))
+    sys.exit(1)
+
 migration = ROOT / "backend/migrations/0001_create_club_enquiries.sql"
 if not migration.is_file():
     print("ERROR: missing D1 migration:", migration.relative_to(ROOT))
@@ -34,7 +53,7 @@ try:
         pass
     else:
         raise AssertionError("status CHECK constraint did not reject an invalid value")
-    print("Validated D1 migration: table columns, indexes, insert and status constraint.")
+    print("Validated D1 migration and Worker Access JWT validation guard.")
 except (sqlite3.Error, AssertionError) as exc:
     print("ERROR: D1 migration validation failed:", exc)
     sys.exit(1)
