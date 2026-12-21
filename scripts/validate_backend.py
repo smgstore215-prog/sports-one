@@ -50,6 +50,21 @@ if missing_auth_checks:
     print("ERROR: Worker Access JWT validation guard missing:", "; ".join(missing_auth_checks))
     sys.exit(1)
 
+# Ensure both write handlers enforce the shared media-type policy before reading bodies.
+club_start = worker_source.find("async function handleClubEnquiry(request, env, cors)")
+admin_start = worker_source.find("async function handleAdminEnquiries(request, env, cors, url)")
+if club_start < 0 or admin_start < 0:
+    print("ERROR: unable to locate enquiry handlers for JSON content-type guards")
+    sys.exit(1)
+club_handler = worker_source[club_start:admin_start]
+admin_handler = worker_source[admin_start:]
+for handler_name, handler_source in (("club enquiry", club_handler), ("admin enquiry", admin_handler)):
+    media_guard = handler_source.find("if (!isJsonContentType(request))")
+    body_read = handler_source.find("readLimitedBody(request,")
+    if media_guard < 0 or body_read < 0 or media_guard > body_read:
+        print("ERROR: " + handler_name + " handler must validate JSON Content-Type before reading its body")
+        sys.exit(1)
+
 # Exercise the streaming body reader with real Web API request streams in Node.
 helper_start = worker_source.find("async function readLimitedBody(request, maxBytes)")
 helper_end = worker_source.find("async function handleClubEnquiry", helper_start)
