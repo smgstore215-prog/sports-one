@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101812">
+<meta name="theme-color" content="#080b12">
 <meta name="description" content="Explore sports across SPORTS ONE — team sports, racquet sports, motorsport, combat sports, athletics and more.">
 <title>Sports Directory — SPORTS ONE</title>
 <style>
@@ -17,6 +17,35 @@ main{padding:38px 0 64px}.head{display:flex;justify-content:space-between;align-
 footer{background:var(--dark);color:#aeb9b0;padding:24px 0;font-size:11px}
 @media(max-width:800px){.grid{grid-template-columns:repeat(3,1fr)}.services{grid-template-columns:repeat(2,1fr)}.navlinks{gap:12px}}
 @media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}.services{grid-template-columns:1fr}.nav{height:auto;min-height:68px;flex-wrap:wrap;padding:12px 0}.navlinks{width:100%;padding-bottom:10px}.hero{padding:38px 0}.head{align-items:flex-start;flex-direction:column}}
+
+/* SPORTS ONE national-team palette: red, yellow, blue, white and black */
+:root{--red:#e32636;--yellow:#ffd43b;--blue:#1769e0;--black:#080b12;--white:#fff;--bg:#fff;--ink:#080b12;--muted:#596273;--line:#d9dfeb;--green:var(--yellow);--dark:var(--black)}
+body{background:var(--white);color:var(--black)}
+header,footer,.hero,.matchhead{background:var(--black);color:var(--white)}
+.brand span{color:var(--red)}
+.eyebrow{color:var(--blue)}
+.hero .eyebrow,.matchhead .league,.matchhead .status{color:var(--yellow)}
+.hero h1 em,.tag{color:var(--yellow)}
+.btn.primary,.enquire-btn{background:var(--red);color:var(--white);border-color:var(--red)}
+.btn.ghost{border-color:#ffffff55}
+.ticker{background:var(--yellow);color:var(--black)}
+.ticker strong{background:var(--red);color:var(--white)}
+.viewall{border-color:var(--red)}
+.filter.active,.filter:hover{background:var(--blue);border-color:var(--blue);color:var(--white)}
+.tile:hover,.sport:hover,.card:hover{border-color:var(--red)}
+.dot{background:var(--red);box-shadow:0 0 0 4px #e3263625}
+.status{color:var(--red)}
+.thumb{background:#fff0f0}.thumb.blue{background:#eaf1ff}.thumb.orange{background:#fff7d9}
+.chip{background:#fff2bd;color:var(--black)}
+.state,.status.ready{color:var(--blue)}
+.state.planned{color:#a66a00}
+.control:hover,.action:hover{border-color:var(--blue)}
+.save-btn[aria-pressed="true"]{background:#fff2bd;border-color:var(--yellow)}
+.notice,.profile-field{background:#f7f8fb}
+.enquiry-submit,.toolbar button{background:var(--red);color:var(--white);border-color:var(--red)}
+.card-title-btn:hover{ text-decoration-color:var(--red) }
+::selection{background:var(--yellow);color:var(--black)}
+
 </style>
 </head>
 <body>
