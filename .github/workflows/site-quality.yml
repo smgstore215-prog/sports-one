@@ -34,5 +34,7 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done
+      - name: Validate Cloudflare D1 migration
+        run: python3 scripts/validate_backend.py
       - name: Validate HTML structure
         run: python3 scripts/validate_site.py
