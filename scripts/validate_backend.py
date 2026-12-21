@@ -36,6 +36,8 @@ required_auth_checks = [
     "function isJsonContentType(request)",
     "function isValidEnquiryReference(reference)",
     "function isExactAdminEnquiryRoute(pathname, reference)",
+    "function isExactAdminEnquiriesListRoute(pathname)",
+    "request.method === \"GET\" && !isExactAdminEnquiriesListRoute(url.pathname)",
     "!isJsonContentType(request)",
 ]
 admin_handler_start = worker_source.find("async function handleAdminEnquiries(request, env, cors, url)")
@@ -130,6 +132,9 @@ assert.equal(isExactAdminEnquiryRoute(
 assert.equal(isExactAdminEnquiryRoute(
   "/api/admin/club-enquiries/other", validReference
 ), false);
+assert.equal(isExactAdminEnquiriesListRoute("/api/admin/club-enquiries"), true);
+assert.equal(isExactAdminEnquiriesListRoute("/api/admin/club-enquiries/"), false);
+assert.equal(isExactAdminEnquiriesListRoute("/api/admin/club-enquiries/extra"), false);
 assert.equal(corsHeaders(deniedRequest, {
   ALLOWED_ORIGINS: productionOrigin
 }), null);
