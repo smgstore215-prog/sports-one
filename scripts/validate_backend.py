@@ -34,11 +34,11 @@ required_auth_checks = [
     '"Access-Control-Allow-Origin": origin,',
     'split(";")[0].trim().toLowerCase() !== "application/json"',
     'url.pathname !== "/api/admin/club-enquiries/" + reference',
-    'if (request.method === "PATCH" && !hasRequestOrigin(request))',
+    "function missingAdminWriteOrigin(request)",
     "!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)",
 ]
 admin_handler_start = worker_source.find("async function handleAdminEnquiries(request, env, cors, url)")
-admin_origin_guard = worker_source.find('if (request.method === "PATCH" && !hasRequestOrigin(request))', admin_handler_start)
+admin_origin_guard = worker_source.find("if (missingAdminWriteOrigin(request))", admin_handler_start)
 admin_auth_check = worker_source.find("const adminEmail = await verifyAdmin(request, env);", admin_handler_start)
 if admin_handler_start < 0 or admin_origin_guard < 0 or admin_auth_check < 0 or admin_origin_guard > admin_auth_check:
     print("ERROR: admin PATCH Origin guard must run before Access JWT verification")
@@ -76,6 +76,9 @@ assert.equal(corsHeaders(allowedRequest, {
 })["Access-Control-Allow-Origin"], productionOrigin);
 assert.equal(hasRequestOrigin(allowedRequest), true);
 assert.equal(hasRequestOrigin(new Request("https://api.example")), false);
+assert.equal(missingAdminWriteOrigin(new Request("https://api.example", { method: "PATCH" })), true);
+assert.equal(missingAdminWriteOrigin(new Request("https://api.example", { method: "PATCH", headers: { Origin: productionOrigin } })), false);
+assert.equal(missingAdminWriteOrigin(new Request("https://api.example")), false);
 assert.equal(corsHeaders(deniedRequest, {
   ALLOWED_ORIGINS: productionOrigin
 }), null);
