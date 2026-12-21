@@ -1,6 +1,6 @@
 # SPORTS ONE
 
-> **Integrated demo:** [Open the SPORTS ONE product demo](demo/index.html) — existing homepage, sport hubs, clubs directory, role lifecycle prototype and project scope documents in one place. When GitHub Pages deployment is enabled, the public demo URL is `https://smgstore215-prog.github.io/sports-one/demo/`.
+> **Integrated demo:** [Open the SPORTS ONE product demo](demo/index.html) — existing homepage, sport hubs, clubs directory, account prototypes and project scope documents in one place. [Explore all 3 restored live-sports capabilities and 20 approved modules](demo/features.html). When GitHub Pages deployment is enabled, the public demo URL is `https://smgstore215-prog.github.io/sports-one/demo/`.
 
 A responsive first-step homepage for **SPORTS ONE — Global Sports Super App**.
 
