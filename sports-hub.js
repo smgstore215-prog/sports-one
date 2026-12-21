@@ -69,6 +69,7 @@
     const fixtures = document.getElementById("cricket-league-events");
     const fixturesStatus = document.getElementById("cricket-league-events-status");
     if (!picker || !grid || !message || !fixtures || !fixturesStatus) return;
+    let competitionRequestId = 0;
     message.textContent = "Loading cricket competitions…";
     try {
       const response = await fetch(API + "/all_leagues.php?s=Cricket", {headers:{Accept:"application/json"}});
@@ -94,6 +95,7 @@
       picker.addEventListener("change",render);
       grid.addEventListener("click",async event=>{
         const button=event.target.closest("button[data-league-id]");if(!button)return;
+        const request = ++competitionRequestId;
         grid.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));
         fixtures.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Loading "+button.querySelector("strong").textContent+" fixtures…"}));
         fixturesStatus.textContent="Loading competition schedule from TheSportsDB…";
@@ -102,6 +104,7 @@
           fetch(API+"/eventsnextleague.php?id="+id).then(r=>{if(!r.ok)throw new Error("Upcoming request failed");return r.json();}),
           fetch(API+"/eventspastleague.php?id="+id).then(r=>{if(!r.ok)throw new Error("Results request failed");return r.json();})
         ]);
+        if (request !== competitionRequestId) return;
         const events=[...(next.status==="fulfilled"&&Array.isArray(next.value.events)?next.value.events:[]),...(past.status==="fulfilled"&&Array.isArray(past.value.events)?past.value.events:[])];
         fixtures.replaceChildren();
         if(events.length){fixtures.append(...events.slice(0,16).map(eventCard));fixturesStatus.textContent="Showing up to 16 upcoming and recent event(s). Availability depends on provider coverage.";}
@@ -123,6 +126,7 @@
     const fixtures = document.getElementById("basketball-league-events");
     const fixturesStatus = document.getElementById("basketball-league-events-status");
     if (!picker || !grid || !message || !fixtures || !fixturesStatus) return;
+    let competitionRequestId = 0;
     message.textContent = "Loading basketball competitions…";
     try {
       const response = await fetch(API + "/all_leagues.php?s=Basketball", {headers:{Accept:"application/json"}});
@@ -148,6 +152,7 @@
       picker.addEventListener("change",render);
       grid.addEventListener("click",async event=>{
         const button=event.target.closest("button[data-league-id]");if(!button)return;
+        const request = ++competitionRequestId;
         grid.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));
         fixtures.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Loading "+button.querySelector("strong").textContent+" fixtures…"}));
         fixturesStatus.textContent="Loading competition schedule from TheSportsDB…";
@@ -156,6 +161,7 @@
           fetch(API+"/eventsnextleague.php?id="+id).then(r=>{if(!r.ok)throw new Error("Upcoming request failed");return r.json();}),
           fetch(API+"/eventspastleague.php?id="+id).then(r=>{if(!r.ok)throw new Error("Results request failed");return r.json();})
         ]);
+        if (request !== competitionRequestId) return;
         const events=[...(next.status==="fulfilled"&&Array.isArray(next.value.events)?next.value.events:[]),...(past.status==="fulfilled"&&Array.isArray(past.value.events)?past.value.events:[])];
         fixtures.replaceChildren();
         if(events.length){fixtures.append(...events.slice(0,16).map(eventCard));fixturesStatus.textContent="Showing up to 16 upcoming and recent event(s). Availability depends on provider coverage.";}
@@ -176,6 +182,7 @@
     const fixtures = document.getElementById("tennis-league-events");
     const fixturesStatus = document.getElementById("tennis-league-events-status");
     if (!picker || !grid || !message || !fixtures || !fixturesStatus) return;
+    let competitionRequestId = 0;
     message.textContent = "Loading tennis competitions…";
     try {
       const response = await fetch(API + "/all_leagues.php?s=Tennis", {headers:{Accept:"application/json"}});
@@ -201,6 +208,7 @@
       picker.addEventListener("change",render);
       grid.addEventListener("click",async event=>{
         const button=event.target.closest("button[data-league-id]");if(!button)return;
+        const request = ++competitionRequestId;
         grid.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));
         fixtures.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Loading "+button.querySelector("strong").textContent+" fixtures…"}));
         fixturesStatus.textContent="Loading competition schedule from TheSportsDB…";
@@ -209,6 +217,7 @@
           fetch(API+"/eventsnextleague.php?id="+id).then(r=>{if(!r.ok)throw new Error("Upcoming request failed");return r.json();}),
           fetch(API+"/eventspastleague.php?id="+id).then(r=>{if(!r.ok)throw new Error("Results request failed");return r.json();})
         ]);
+        if (request !== competitionRequestId) return;
         const events=[...(next.status==="fulfilled"&&Array.isArray(next.value.events)?next.value.events:[]),...(past.status==="fulfilled"&&Array.isArray(past.value.events)?past.value.events:[])];
         fixtures.replaceChildren();
         if(events.length){fixtures.append(...events.slice(0,16).map(eventCard));fixturesStatus.textContent="Showing up to 16 upcoming and recent event(s). Availability depends on provider coverage.";}
