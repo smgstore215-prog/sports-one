@@ -188,6 +188,12 @@
     document.querySelectorAll(".competition").forEach(item => item.classList.toggle("active", item === button));
     loadLeague(button.dataset.league);
   });
+  document.getElementById("country-leagues").addEventListener("click", event => {
+    const button = event.target.closest("button[data-league]");
+    if (!button) return;
+    document.querySelectorAll(".competition").forEach(item => item.classList.toggle("active", item === button));
+    loadLeague(button.dataset.league);
+  });
   document.getElementById("year").textContent = new Date().getFullYear();
   loadLeague("4328");
   loadCountryLeagues();
