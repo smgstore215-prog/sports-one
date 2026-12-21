@@ -169,6 +169,9 @@ function isValidEnquiryReference(reference) {
 function isExactAdminEnquiryRoute(pathname, reference) {
   return pathname === "/api/admin/club-enquiries/" + reference;
 }
+function isExactAdminEnquiriesListRoute(pathname) {
+  return pathname === "/api/admin/club-enquiries";
+}
 function decodeBase64Url(value) {
   const padded = value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4);
   return Uint8Array.from(atob(padded), char => char.charCodeAt(0));
@@ -202,6 +205,9 @@ async function handleAdminEnquiries(request, env, cors, url) {
   // triggers a remote Cloudflare Access certificate lookup.
   if (missingAdminWriteOrigin(request)) {
     return json({ error: "A trusted website origin is required." }, 403, cors);
+  }
+  if (request.method === "GET" && !isExactAdminEnquiriesListRoute(url.pathname)) {
+    return json({ error: "Route not found." }, 404, cors);
   }
   if (!env.DB) return json({ error: "Enquiry database is not configured." }, 503, cors);
   const adminEmail = await verifyAdmin(request, env);
