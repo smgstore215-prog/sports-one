@@ -1,0 +1,67 @@
+# SPORTS ONE — Development Roadmap
+
+This roadmap is a planning baseline, not a claim that the listed work has already shipped. The mandatory no-omission checklist is [FEATURE-COVERAGE-REGISTER.md](FEATURE-COVERAGE-REGISTER.md); every service, role and cross-cutting requirement in that register remains in scope unless an approved change is recorded.
+
+## Workstream 0 — Repository and product baseline
+- Preserve the existing public homepage and sports discovery work.
+- Maintain one source of truth in docs/MASTER-PRODUCT-SCOPE-v1.1.md.
+- Keep new UI work isolated in a prototype directory until integrated and reviewed.
+- Add issue tracking, acceptance criteria and CI checks before production changes.
+
+## Workstream 1 — UX and application foundation
+- Confirm design tokens, responsive breakpoints, navigation and accessibility.
+- Build splash, welcome, registration, login, onboarding and SPORTS ONE ID flows.
+- Build field/sports/level/goals/language selection.
+- Build personalized dashboard and responsive web shell.
+- Add loading, empty, error, offline and permission-denied states.
+
+## Workstream 2 — Identity and personalization backend
+- Authentication, email/mobile verification, OTP, secure sessions and refresh-token rotation.
+- User profile, fields, sports preferences, level, goals and language APIs.
+- Role-based authorization separated from personalization.
+- Database migrations, validation, audit logs and automated tests.
+
+## Workstream 3 — Core sports ecosystem
+- Sports taxonomy, rules, skills, equipment and knowledge.
+- Courses, learning progress, coaches, academies and athlete profiles.
+- Training plans, fitness and community foundations.
+
+## Workstream 4 — Live sports
+- Select and contract licensed provider(s); document sport/competition/territory coverage.
+- Integrate scores, match centre, commentary and match updates.
+- Add caching, provider health checks, freshness labels, fallbacks and notification preferences.
+- Test data accuracy, latency, load and provider outage behaviour.
+- Keep sample/demo data unmistakably labelled until production data is connected.
+
+## Workstream 5 — Professional sports network
+- Athlete Passport, scouting, analytics, wearables and AI video analysis.
+- Team management, facilities, officials and tournament operations.
+- Ticketing and venue workflows.
+
+## Workstream 6 — Athlete welfare and inclusion
+- Recovery, nutrition, psychology and professional directories.
+- Safeguarding and reporting workflows.
+- Adaptive/inclusive sports and accessible facility information.
+- Privacy and consent reviews for health, child and biometric-adjacent data.
+
+## Workstream 7 — Global business ecosystem
+- Scholarships, sponsorship, fan loyalty and volunteering.
+- Anti-doping and sports ethics education.
+- Marketplace, payments, subscriptions, refunds and country-specific tax operations.
+
+## Workstream 8 — Admin, QA and launch
+- Admin CMS, taxonomy, provider configuration, moderation and verification.
+- Localization, accessibility, security and performance testing.
+- Observability, backups, incident response and disaster recovery.
+- Staged beta, acceptance testing, release readiness and handover.
+
+## Release gates
+A feature is complete only when its UX, API, data source, permissions, tests, monitoring, documentation and support process are verified. Live sports additionally requires provider rights and explicit freshness/coverage labels.
+
+
+## Coverage and change control
+- Use `docs/FEATURE-COVERAGE-REGISTER.md` as the complete service-by-service checklist, including the existing repository baseline, all core capabilities, the three restored live-sports services, all 20 approved additional modules, user roles and platform-wide requirements.
+- Use `docs/ROLE-PERMISSION-MATRIX.md` as the authorization design reference for multi-role accounts, organization-scoped access, guardian/child protections and admin controls.
+- Link every register row to a tracked issue/epic and acceptance evidence before implementation begins.
+- Update the register whenever a feature is designed, implemented, tested, deployed or blocked by a dependency. Keep prototype, foundation, partial and production states distinct.
+- Never remove a capability silently. Scope changes require a documented decision and impact review.
