@@ -27,7 +27,20 @@
     const dateText = date && !Number.isNaN(date.getTime())
       ? new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" }).format(date)
       : "Date TBC";
-    when.textContent = event.strTime ? dateText + " · " + event.strTime.slice(0, 5) : dateText;
+    // Convert only timestamps that explicitly include a timezone/UTC offset.
+    // TheSportsDB's separate strTime field has no timezone metadata, so never
+    // silently reinterpret it as the visitor's local time.
+    const timestamp = String(event.strTimestamp || "");
+    const hasZone = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(timestamp);
+    const instant = hasZone ? new Date(timestamp) : null;
+    if (instant && !Number.isNaN(instant.getTime())) {
+      const local = new Intl.DateTimeFormat(undefined, {
+        day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZoneName: "short"
+      }).format(instant);
+      when.textContent = local + " · your local time";
+    } else {
+      when.textContent = event.strTime ? dateText + " · " + event.strTime.slice(0, 5) + " (provider time)" : dateText;
+    }
     const teams = document.createElement("div");
     teams.className = "teams";
     const home = String(event.strHomeTeam || event.strEvent || "Match");
