@@ -1,11 +1,40 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101812"><meta name="description" content="SPORTS ONE Basketball hub — fixtures and events."><title>Basketball Hub — SPORTS ONE</title><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b12"><meta name="description" content="SPORTS ONE Basketball hub — fixtures and events."><title>Basketball Hub — SPORTS ONE</title><style>
 :root{--bg:#f4f5f1;--ink:#111b15;--muted:#69736b;--green:#b8f36b;--line:#dfe4dc;--dark:#101812}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1080px,calc(100% - 36px));margin:auto}
 header{background:var(--dark);color:#fff}.nav{height:72px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:23px;font-weight:950;letter-spacing:-1.5px}.brand span{color:var(--green)}.back{font-size:12px;color:#d1d9d1}
 .hero{background:var(--dark);color:#fff;padding:46px 0 50px}.eyebrow{color:var(--green);font-size:10px;font-weight:900;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(38px,7vw,66px);letter-spacing:-3px;margin:12px 0}.hero p{color:#b7c0b8;max-width:600px;line-height:1.65;font-size:14px}
 main{padding:36px 0 60px}.head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:18px}.head h2{font-size:24px;letter-spacing:-1px;margin:6px 0}.muted,.status{font-size:12px;color:var(--muted)}.date-nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 16px}.date-nav strong{font-size:12px;min-width:170px}.control{background:white;border:1px solid var(--line);border-radius:6px;padding:10px 13px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.control:hover{border-color:#9bc85c}.panel{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}.event{display:grid;grid-template-columns:105px 1fr 100px;gap:12px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}.event:last-child{border:0}.when{font-size:10px;color:var(--muted);font-weight:800}.teams{font-size:13px;font-weight:850}.league{text-align:right;font-size:9px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.7px}.empty{padding:24px;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}.info{padding:20px}.info h3{font-size:15px;margin:0 0 8px}.info p{font-size:12px;line-height:1.65;color:var(--muted);margin:0}footer{background:var(--dark);color:#aeb9b0;padding:24px 0;font-size:11px}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.event{grid-template-columns:75px 1fr}.league{grid-column:2;text-align:left}.hero{padding:38px 0}.head{align-items:flex-start;flex-direction:column}}
+
+/* SPORTS ONE national-team palette: red, yellow, blue, white and black */
+:root{--red:#e32636;--yellow:#ffd43b;--blue:#1769e0;--black:#080b12;--white:#fff;--bg:#fff;--ink:#080b12;--muted:#596273;--line:#d9dfeb;--green:var(--yellow);--dark:var(--black)}
+body{background:var(--white);color:var(--black)}
+header,footer,.hero,.matchhead{background:var(--black);color:var(--white)}
+.brand span{color:var(--red)}
+.eyebrow{color:var(--blue)}
+.hero .eyebrow,.matchhead .league,.matchhead .status{color:var(--yellow)}
+.hero h1 em,.tag{color:var(--yellow)}
+.btn.primary,.enquire-btn{background:var(--red);color:var(--white);border-color:var(--red)}
+.btn.ghost{border-color:#ffffff55}
+.ticker{background:var(--yellow);color:var(--black)}
+.ticker strong{background:var(--red);color:var(--white)}
+.viewall{border-color:var(--red)}
+.filter.active,.filter:hover{background:var(--blue);border-color:var(--blue);color:var(--white)}
+.tile:hover,.sport:hover,.card:hover{border-color:var(--red)}
+.dot{background:var(--red);box-shadow:0 0 0 4px #e3263625}
+.status{color:var(--red)}
+.thumb{background:#fff0f0}.thumb.blue{background:#eaf1ff}.thumb.orange{background:#fff7d9}
+.chip{background:#fff2bd;color:var(--black)}
+.state,.status.ready{color:var(--blue)}
+.state.planned{color:#a66a00}
+.control:hover,.action:hover{border-color:var(--blue)}
+.save-btn[aria-pressed="true"]{background:#fff2bd;border-color:var(--yellow)}
+.notice,.profile-field{background:#f7f8fb}
+.enquiry-submit,.toolbar button{background:var(--red);color:var(--white);border-color:var(--red)}
+.card-title-btn:hover{ text-decoration-color:var(--red) }
+::selection{background:var(--yellow);color:var(--black)}
+
 </style></head>
 <body data-sport="Basketball"><header><div class="wrap nav"><a class="brand" href="index.html">SPORTS<span>ONE</span></a><a class="back" href="index.html">← Back to home</a></div></header>
 <section class="hero"><div class="wrap"><div class="eyebrow">SPORTS ONE · BASKETBALL HUB</div><h1>🏀 Every game matters.</h1><p>Explore basketball fixtures and event listings across the competitions covered by the sports data provider.</p></div></section>
