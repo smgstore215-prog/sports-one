@@ -84,3 +84,8 @@ The services catalogue describes live scores, fixtures, match centre, tables, te
 ## Club enquiry administration
 
 A private dashboard shell is available at [admin.html](admin.html). It displays and updates stored club enquiries only after Cloudflare Access is configured on the backend. The Worker verifies the Access JWT and checks an explicit administrator email allowlist before returning personal information or accepting status changes. See [backend/README.md](backend/README.md) for deployment and Access setup. This dashboard is not operational until the Worker and D1 database are deployed, Access variables and policy are configured, and the dashboard's API URL is set.
+
+
+## Fan toolkit update
+
+The homepage now includes a fan toolkit with quick links to the fixture calendar, favourite sports, Victoria club finder and full sports directory. Visitors can save or remove Football, Cricket, Basketball and Tennis as favourites; this preference is stored locally in that browser only and is not synced between devices. The homepage sports search filters those hub tiles. The fixture date view can export currently visible provider-returned fixtures as an `.ics` calendar file. The export uses the selected date and provider-returned event names/times; where a provider does not supply a time, the event is exported as an all-day entry. Calendar export is a convenience, not a guaranteed reminder or live update service.
