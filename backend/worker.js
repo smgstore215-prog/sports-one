@@ -98,7 +98,7 @@ async function handleClubEnquiry(request, env, cors) {
   if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return json({ error: "Content-Type must be application/json." }, 415, cors);
   let raw;
   try { raw = await request.text(); } catch { return json({ error: "A valid request body is required." }, 400, cors); }
-  if (raw.length > 12000) return json({ error: "Request is too large." }, 413, cors);
+  if (new TextEncoder().encode(raw).byteLength > 12000) return json({ error: "Request is too large." }, 413, cors);
   let body;
   try { body = JSON.parse(raw); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "A JSON object is required." }, 400, cors);
@@ -178,7 +178,7 @@ async function handleAdminEnquiries(request, env, cors, url) {
     if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return json({ error: "Content-Type must be application/json." }, 415, cors);
     let raw;
     try { raw = await request.text(); } catch { return json({ error: "A valid request body is required." }, 400, cors); }
-    if (raw.length > 2048) return json({ error: "Request is too large." }, 413, cors);
+    if (new TextEncoder().encode(raw).byteLength > 2048) return json({ error: "Request is too large." }, 413, cors);
     let body;
     try { body = JSON.parse(raw); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
     if (!body || typeof body !== "object" || Array.isArray(body) || !ADMIN_STATUSES.has(body.status)) return json({ error: "Status must be new, contacted or closed." }, 400, cors);
