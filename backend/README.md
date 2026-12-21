@@ -23,7 +23,7 @@ The gateway validates input, allows GET/OPTIONS only, applies an origin allowlis
 6. Deploy: `npx wrangler deploy`.
 7. Open `https://YOUR-WORKER-DOMAIN/api/health`. Confirm `providerConfigured: true`, then test the live and date routes.
 
-For local development, run `npx wrangler dev` from this directory. The default allowlist includes localhost port 8000.
+For local development, run `npx wrangler dev --var 'ALLOWED_ORIGINS:http://localhost:8000,http://127.0.0.1:8000'` from this directory. This overrides the production-only origin allowlist for the local dev session.
 
 ## Provider and quota notes
 
