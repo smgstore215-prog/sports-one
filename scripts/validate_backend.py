@@ -47,8 +47,31 @@ if helper_start < 0 or helper_end < 0:
     print("ERROR: unable to isolate Worker request body reader for runtime tests")
     sys.exit(1)
 body_reader = worker_source[helper_start:helper_end]
-runtime_test = body_reader + r"""
+cors_start = worker_source.find("function corsHeaders(request, env)")
+cors_end = worker_source.find("async function providerRequest", cors_start)
+if cors_start < 0 or cors_end < 0:
+    print("ERROR: unable to isolate Worker CORS and date helpers for runtime tests")
+    sys.exit(1)
+cors_and_date_helpers = worker_source[cors_start:cors_end]
+runtime_test = body_reader + cors_and_date_helpers + r"""
 import assert from "node:assert/strict";
+const productionOrigin = "https://smgstore215-prog.github.io";
+assert.deepEqual(corsHeaders(new Request(productionOrigin), {
+  ALLOWED_ORIGINS: productionOrigin
+}), {});
+assert.equal(corsHeaders(new Request("https://evil.example"), {
+  ALLOWED_ORIGINS: productionOrigin
+}), null);
+assert.equal(corsHeaders(new Request(productionOrigin), {
+  ALLOWED_ORIGINS: productionOrigin + ", https://other.example"
+})["Access-Control-Allow-Origin"], productionOrigin);
+assert.equal(corsHeaders(new Request("https://example.test"), {})["Access-Control-Allow-Origin"], null);
+assert.deepEqual(corsHeaders(new Request("https://example.test"), {}), {});
+assert.equal(validDate("2024-02-29"), true);
+assert.equal(validDate("2025-02-29"), false);
+assert.equal(validDate("2026-13-01"), false);
+assert.equal(validDate("2026-2-01"), false);
+assert.equal(validDate("not-a-date"), false);
 const valid = new Request("https://example.test", {
   method: "POST", body: '{"ok":true}', duplex: "half"
 });
