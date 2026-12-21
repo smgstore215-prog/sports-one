@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101812">
+<meta name="description" content="SPORTS ONE match centre with event details, results and available match statistics.">
+<title>Match Centre — SPORTS ONE</title>
+<style>
+:root{--bg:#f4f5f1;--ink:#111b15;--muted:#69736b;--green:#b8f36b;--line:#dfe4dc;--dark:#101812}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(900px,calc(100% - 36px));margin:auto}header{background:var(--dark);color:white;padding:20px 0}.brand{font-size:22px;font-weight:950;letter-spacing:-1px}.brand span{color:var(--green)}main{padding:38px 0 64px}.back{font-size:12px;font-weight:800;color:var(--muted)}.eyebrow{margin-top:30px;color:#648a35;font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}.matchhead{background:var(--dark);color:white;border-radius:12px;padding:30px;margin-top:12px}.league{color:var(--green);font-size:11px;font-weight:850;letter-spacing:1px;text-transform:uppercase}.teams{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;margin:28px 0 18px;text-align:center}.team{font-size:clamp(19px,4vw,30px);font-weight:900}.score{font-size:clamp(30px,6vw,48px);font-weight:950;font-variant-numeric:tabular-nums}.meta{color:#c2cbc3;font-size:12px;line-height:1.8;text-align:center}.status{color:var(--green);font-size:11px;font-weight:850;text-align:center;margin-top:14px}.section{margin-top:22px;background:white;border:1px solid var(--line);border-radius:10px;padding:22px}.section h2{font-size:18px;margin:0 0 8px}.hint,.empty{font-size:13px;color:var(--muted);line-height:1.6}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.action{border:1px solid var(--line);background:#fff;border-radius:6px;padding:10px 13px;font-size:12px;font-weight:850;cursor:pointer}.action:hover{border-color:#91bd59}.action:disabled{opacity:.55;cursor:wait}.data{margin-top:14px;display:grid;gap:9px}.data-row{padding:11px 12px;background:#f5f7f2;border-radius:6px;font-size:13px;line-height:1.5}.data-row strong{display:block;margin-bottom:3px}.error{color:#a33;font-size:13px}@media(max-width:520px){.matchhead{padding:22px 14px}.teams{gap:8px}.team{font-size:18px}.section{padding:17px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html">SPORTS<span>ONE</span></a></div></header>
+<main class="wrap">
+<a class="back" href="javascript:history.back()">← Back</a>
+<div class="eyebrow">Match centre</div>
+<section class="matchhead" aria-live="polite">
+<div class="league" id="league">Loading event…</div>
+<div class="teams"><div class="team" id="home">—</div><div class="score" id="score">—</div><div class="team" id="away">—</div></div>
+<div class="meta" id="meta">Retrieving match information from TheSportsDB.</div>
+<div class="status" id="event-status" role="status">Loading match details…</div>
+</section>
+<section class="section"><h2>Match information</h2><div class="hint" id="description">Event details will appear here when supplied by the data provider.</div></section>
+<section class="section"><h2>Results & scorecard</h2><p class="hint">Additional result data is loaded only when requested. Availability depends on the sport and event.</p><button class="action" id="load-results" type="button">Load result details</button><div class="data" id="results-data" aria-live="polite"></div></section>
+<section class="section"><h2>Timeline</h2><p class="hint">Play-by-play or event timeline, where available.</p><button class="action" id="load-timeline" type="button">Load timeline</button><div class="data" id="timeline-data" aria-live="polite"></div></section>
+<section class="section"><h2>Statistics</h2><p class="hint">Match statistics supplied by the provider, where available.</p><button class="action" id="load-stats" type="button">Load statistics</button><div class="data" id="stats-data" aria-live="polite"></div></section>
+</main>
+<script src="match.js"></script>
+</body></html>
