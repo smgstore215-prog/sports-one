@@ -32,13 +32,11 @@ required_auth_checks = [
     "readLimitedBody(request, 2048)",
     'if (!allowed.includes(origin)) return null;',
     '"Access-Control-Allow-Origin": origin,',
-    'url.pathname !== "/api/admin/club-enquiries/" + reference',
     "function missingAdminWriteOrigin(request)",
     "function isJsonContentType(request)",
     "function isValidEnquiryReference(reference)",
     "function isExactAdminEnquiryRoute(pathname, reference)",
     "!isJsonContentType(request)",
-    "!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)",
 ]
 admin_handler_start = worker_source.find("async function handleAdminEnquiries(request, env, cors, url)")
 admin_origin_guard = worker_source.find("if (missingAdminWriteOrigin(request))", admin_handler_start)
