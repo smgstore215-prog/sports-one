@@ -164,7 +164,8 @@
       grid.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Could not load the provider's country and league list. Try again later."}));
     }
   }
-\n  standings.addEventListener("click", async event => {
+
+  standings.addEventListener("click", async event => {
     const button=event.target.closest("button[data-team-id]");if(!button||!button.dataset.teamId)return;
     const teamId=button.dataset.teamId;teamProfileTitle.textContent=button.dataset.teamName;
     teamProfile.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Loading team profile…"}));
