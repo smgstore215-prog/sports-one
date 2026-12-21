@@ -61,6 +61,7 @@ A feature is complete only when its UX, API, data source, permissions, tests, mo
 
 ## Coverage and change control
 - Use `docs/FEATURE-COVERAGE-REGISTER.md` as the complete service-by-service checklist, including the existing repository baseline, all core capabilities, the three restored live-sports services, all 20 approved additional modules, user roles and platform-wide requirements.
+- Use `docs/ROLE-PERMISSION-MATRIX.md` as the authorization design reference for multi-role accounts, organization-scoped access, guardian/child protections and admin controls.
 - Link every register row to a tracked issue/epic and acceptance evidence before implementation begins.
 - Update the register whenever a feature is designed, implemented, tested, deployed or blocked by a dependency. Keep prototype, foundation, partial and production states distinct.
 - Never remove a capability silently. Scope changes require a documented decision and impact review.
