@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the D1 migration by applying it to an in-memory SQLite database."""
+"""Validate the D1 migration and key Cloudflare Access JWT guards."""
 from pathlib import Path
 import sqlite3
 import sys
