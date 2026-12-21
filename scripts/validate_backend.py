@@ -17,7 +17,7 @@ required_auth_checks = [
     'fetch(issuer + "/cdn-cgi/access/certs"',
     "claims.aud.includes(env.CF_ACCESS_AUD)",
     "claims.exp <= Math.floor(Date.now() / 1000)",
-    "claims.nbf && claims.nbf > Math.floor(Date.now() / 1000)",
+    "claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > Math.floor(Date.now() / 1000))",
     "crypto.subtle.verify",
 ]
 missing_auth_checks = [check for check in required_auth_checks if check not in worker_source]
