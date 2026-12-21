@@ -398,7 +398,7 @@ export default {
     }
     if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, cors || {});
     if (url.pathname === "/api/health") {
-      return json({ service: "sports-one-api", status: "ok", providerConfigured: Boolean(env.API_FOOTBALL_KEY), enquiriesConfigured: Boolean(env.DB) }, 200, cors || {});
+      return json({ service: "sports-one-api", status: "ok", providerConfigured: Boolean(env.API_FOOTBALL_KEY), enquiriesConfigured: Boolean(env.DB), accountServiceConfigured: Boolean(env.DB && env.AUTH_ACCESS_TEAM_DOMAIN && env.AUTH_ACCESS_AUD) }, 200, cors || {});
     }
     if (!url.pathname.startsWith("/api/football/")) return json({ error: "Route not found." }, 404, cors || {});
     if (!env.API_FOOTBALL_KEY) return json({ error: "Football provider is not configured. Set the API_FOOTBALL_KEY Worker secret." }, 503, cors || {});
