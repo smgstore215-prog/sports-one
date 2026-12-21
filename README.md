@@ -9,6 +9,7 @@ A responsive first-step homepage for **SPORTS ONE — Global Sports Super App**.
 - Match-centre cards with clearly labelled illustrative/sample results
 - Fixture list with sport filters and date navigation
 - Football hub with selectable Premier League, La Liga, Bundesliga, Serie A and Ligue 1 schedules/results
+- League standings and clickable team profiles where TheSportsDB coverage is available
 - Featured story and editorial story cards
 - Mobile navigation menu
 - No framework or build tools required
@@ -31,10 +32,9 @@ Scores, teams, headlines and fixture details currently shown are placeholders fo
 
 ## Next development milestones
 
-1. Add league tables and team profiles where provider coverage allows.
-2. Add cricket, basketball and tennis sport hubs.
-3. Add a backend/API layer and select a licensed live-score provider.
-4. Add match detail pages, deployment, accessibility checks and automated tests.
+1. Add cricket, basketball and tennis sport hubs.
+2. Add a backend/API layer and select a licensed live-score provider.
+3. Add match detail pages, deployment, accessibility checks and automated tests.
 
 ## Project structure
 
