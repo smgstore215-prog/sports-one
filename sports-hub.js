@@ -24,7 +24,15 @@
     teams.textContent = away ? home + " vs " + away + score : home;
     const league = document.createElement("div"); league.className = "league";
     league.textContent = event.strLeague || sport;
-    card.append(when,teams,league); return card;
+    card.append(when,teams,league);
+    if (event.idEvent) {
+      const link = document.createElement("a");
+      link.className = "match-link";
+      link.href = "match.html?id=" + encodeURIComponent(event.idEvent);
+      link.textContent = "Match centre ↗";
+      card.append(link);
+    }
+    return card;
   }
 
   async function load() {
