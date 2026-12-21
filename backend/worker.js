@@ -96,7 +96,7 @@ async function handleClubEnquiry(request, env, cors) {
   if (!env.DB) return json({ error: "Enquiry service is not configured yet." }, 503, cors);
   const declaredLength = request.headers.get("Content-Length");
   if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 12000)) return json({ error: "Request is too large." }, 413, cors);
-  if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return json({ error: "Content-Type must be application/json." }, 415, cors);
+  if ((request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase() !== "application/json") return json({ error: "Content-Type must be application/json." }, 415, cors);
   let raw;
   try { raw = await request.text(); } catch { return json({ error: "A valid request body is required." }, 400, cors); }
   if (new TextEncoder().encode(raw).byteLength > 12000) return json({ error: "Request is too large." }, 413, cors);
@@ -173,10 +173,11 @@ async function handleAdminEnquiries(request, env, cors, url) {
   }
   if (request.method === "PATCH") {
     const reference = url.pathname.split("/").pop() || "";
+    if (url.pathname !== "/api/admin/club-enquiries/" + reference) return json({ error: "Invalid enquiry route." }, 404, cors);
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)) return json({ error: "Invalid enquiry reference." }, 400, cors);
     const declaredLength = request.headers.get("Content-Length");
     if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 2048)) return json({ error: "Request is too large." }, 413, cors);
-    if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return json({ error: "Content-Type must be application/json." }, 415, cors);
+    if ((request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase() !== "application/json") return json({ error: "Content-Type must be application/json." }, 415, cors);
     let raw;
     try { raw = await request.text(); } catch { return json({ error: "A valid request body is required." }, 400, cors); }
     if (new TextEncoder().encode(raw).byteLength > 2048) return json({ error: "Request is too large." }, 413, cors);
