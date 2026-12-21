@@ -100,7 +100,7 @@ Planned global platform foundations: country/region and city discovery; timezone
 
 ## Country discovery selector
 
-The homepage and sports directory include a country selector with a global view and 24 country choices. The selected preference is stored in the visitor's browser using local storage and is not synced across devices. It currently personalises the discovery context only: it does not change event API queries, convert fixture time zones, or claim country-specific live coverage. Fixture feeds remain provider-dependent, and the current club directory remains Victoria-only while verified regional directories are expanded.
+The homepage and sports directory include a country selector with a global view and 24 country choices. The selected preference is stored in the visitor's browser using local storage and is not synced across devices. It currently personalises the discovery context only: it does not change event API queries, convert fixture time zones, or claim country-specific live coverage. Fixture feeds remain provider-dependent, and the current club directory remains Victoria-only while verified regional directories are expanded. The sports directory also displays curated country-based sport-category suggestions for the selected country; selecting a suggestion filters the directory search only. These suggestions are discovery shortcuts, not official popularity rankings, local competition listings or proof of country-specific event-feed coverage.
 
 
 ## Personal team watchlist
