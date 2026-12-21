@@ -132,3 +132,5 @@ Further selected club records in the ACT, Northern Territory and Sorell / East C
 Launceston / West Tamar and Hobart-area Tasmania records have also received selected contact updates from West Tamar Council, Elphin Sports Centre, Tasmania Little Athletics and the clubs' own websites. Some listings remain incomplete where no verified public contact was available.
 
 Additional ACT contact details were verified against the official websites of Capital Football, Bowls ACT, Rowing ACT, Softball ACT, Volleyball ACT and ACT & Southern NSW Rugby Union. Only publicly published organisation-level contact channels have been added.
+
+Further club-level contact verification: Mindil Aces Football Club (Northern Territory) contact details were checked against its public club contact page, and Hutchins Old Boys Football Club (Hobart) enquiry details were checked against The Hutchins School's Old Boys sport clubs directory. No parent-club contact details were copied onto unrelated affiliated teams.
