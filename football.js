@@ -51,6 +51,7 @@
   async function loadLeague(id) {
     const request = ++requestId;
     const league = leagues[id];
+    if (!league) return;
     document.getElementById("league-title").textContent = league.name;
     document.getElementById("league-country").textContent = league.country + " · Upcoming matches";
     upcomingStatus.textContent = "Loading upcoming " + league.name + " fixtures…";
@@ -123,7 +124,47 @@
     }
   }
 
-  standings.addEventListener("click", async event => {
+
+  async function loadCountryLeagues() {
+    const picker = document.getElementById("football-country");
+    const grid = document.getElementById("country-leagues");
+    const status = document.getElementById("country-league-status");
+    if (!picker || !grid || !status) return;
+    status.textContent = "Loading football competitions from TheSportsDB…";
+    try {
+      const response = await fetch(API + "/all_leagues.php?s=Soccer", { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("Competition catalogue request failed");
+      const payload = await response.json();
+      const entries = Array.isArray(payload.leagues) ? payload.leagues : [];
+      const available = entries.filter(item => item && item.idLeague && item.strLeague && item.strCountry);
+      if (!available.length) throw new Error("No country competition records returned");
+      const countries = [...new Set(available.map(item => String(item.strCountry).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+      countries.forEach(country => { const option=document.createElement("option");option.value=country;option.textContent=country;picker.append(option); });
+      function renderCountry() {
+        const country = picker.value;
+        const list = country ? available.filter(item => String(item.strCountry).trim() === country) : available;
+        grid.replaceChildren();
+        list.slice(0, country ? 80 : 30).forEach(item => {
+          const id = String(item.idLeague);
+          leagues[id] = { name: String(item.strLeague), country: String(item.strCountry) };
+          const button = document.createElement("button");button.type="button";button.className="competition";button.dataset.league=id;
+          const name=document.createElement("strong");name.textContent=item.strLeague;
+          const meta=document.createElement("small");meta.textContent=item.strCountry + (item.strLeagueAlternate ? " · " + item.strLeagueAlternate : "");
+          button.append(name,meta);grid.append(button);
+        });
+        status.textContent = country
+          ? (list.length ? "Showing " + Math.min(list.length,80) + " provider-listed competition(s) for " + country + (list.length>80?" · first 80 shown":"") + "." : "No competitions listed for this country by the current provider.")
+          : "Showing up to 30 provider-listed football competitions from " + countries.length + " countries. Choose a country to narrow the list.";
+        if (!list.length) grid.append(Object.assign(document.createElement("div"),{className:"empty",textContent:"No competitions returned for this country."}));
+      }
+      picker.addEventListener("change",renderCountry);
+      renderCountry();
+    } catch (error) {
+      status.textContent = "The country competition catalogue is temporarily unavailable. Featured leagues remain available below.";
+      grid.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Could not load the provider's country and league list. Try again later."}));
+    }
+  }
+\n  standings.addEventListener("click", async event => {
     const button=event.target.closest("button[data-team-id]");if(!button||!button.dataset.teamId)return;
     const teamId=button.dataset.teamId;teamProfileTitle.textContent=button.dataset.teamName;
     teamProfile.replaceChildren(Object.assign(document.createElement("div"),{className:"empty",textContent:"Loading team profile…"}));
@@ -149,4 +190,5 @@
   });
   document.getElementById("year").textContent = new Date().getFullYear();
   loadLeague("4328");
+  loadCountryLeagues();
 })();
