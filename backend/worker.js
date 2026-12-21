@@ -138,7 +138,7 @@ async function verifyAdmin(request, env) {
     if (header.alg !== "RS256" || !header.kid || claims.iss !== issuer) return null;
     if (!Array.isArray(claims.aud) || !claims.aud.includes(env.CF_ACCESS_AUD)) return null;
     if (!Number.isFinite(claims.exp) || claims.exp <= Math.floor(Date.now() / 1000)) return null;
-    if (claims.nbf && claims.nbf > Math.floor(Date.now() / 1000)) return null;
+    if (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > Math.floor(Date.now() / 1000))) return null;
     const allowedEmails = env.ADMIN_EMAILS.split(",").map(v => v.trim().toLowerCase()).filter(Boolean);
     if (!claims.email || !allowedEmails.includes(String(claims.email).toLowerCase())) return null;
     const certResponse = await fetch(issuer + "/cdn-cgi/access/certs", { cf: { cacheTtl: 300, cacheEverything: true } });
