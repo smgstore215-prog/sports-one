@@ -47,6 +47,14 @@ if admin_handler_start < 0 or admin_origin_guard < 0 or admin_auth_check < 0 or 
     print("ERROR: admin PATCH Origin guard must run before Access JWT verification")
     sys.exit(1)
 
+
+platform_identity_start = worker_source.find("async function handlePlatformApi(request, env, cors, url)")
+identity_verify_call = worker_source.find("const identity = await verifyPlatformIdentity(request, env);", platform_identity_start)
+user_resolve_call = worker_source.find("resolvePlatformUser(identity, env)", identity_verify_call)
+if platform_identity_start < 0 or identity_verify_call < 0 or user_resolve_call < 0 or identity_verify_call > user_resolve_call:
+    print("ERROR: platform user must be resolved only after verified Access identity")
+    sys.exit(1)
+
 missing_auth_checks = [check for check in required_auth_checks if check not in worker_source]
 if missing_auth_checks:
     print("ERROR: Worker Access JWT validation guard missing:", "; ".join(missing_auth_checks))
@@ -235,7 +243,44 @@ try:
         pass
     else:
         raise AssertionError("status CHECK constraint did not reject an invalid value")
-    print("Validated D1 migration and Worker Access JWT validation guard.")
+
+    platform_migration = ROOT / "backend/migrations/0002_platform_foundation.sql"
+    if not platform_migration.is_file():
+        raise AssertionError("missing platform D1 migration: backend/migrations/0002_platform_foundation.sql")
+    connection.executescript(platform_migration.read_text(encoding="utf-8"))
+    expected_tables = {"platform_users", "user_preferences", "platform_roles",
+                       "user_role_assignments", "organizations", "organization_memberships",
+                       "guardian_links", "user_consents", "security_audit_events"}
+    actual_tables = {row[0] for row in connection.execute(
+        "SELECT name FROM sqlite_master WHERE type='table'"
+    )}
+    if not expected_tables.issubset(actual_tables):
+        raise AssertionError("missing platform tables: " + ", ".join(sorted(expected_tables - actual_tables)))
+    user_columns = {row[1] for row in connection.execute("PRAGMA table_info(platform_users)")}
+    required_user_columns = {"id", "identity_issuer", "identity_subject", "email_normalized",
+                             "display_name", "preferred_language", "account_status"}
+    if not required_user_columns.issubset(user_columns):
+        raise AssertionError("platform_users is missing identity/profile columns")
+    connection.execute(
+        "INSERT INTO platform_users (id, identity_issuer, identity_subject, email_normalized, display_name, created_at, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        ("user-1", "https://team.example", "subject-1", "athlete@example.com", "Test Athlete", "2026-01-01", "2026-01-01")
+    )
+    connection.execute(
+        "INSERT INTO user_preferences (user_id, primary_field, sports_json, skill_level, goals_json, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        ("user-1", "Athlete", '["Cricket","Football"]', "beginner", '["fitness"]', "2026-01-01")
+    )
+    try:
+        connection.execute(
+            "INSERT INTO user_preferences (user_id, skill_level, updated_at) VALUES (?, ?, ?)",
+            ("user-1", "superuser", "2026-01-01")
+        )
+    except sqlite3.IntegrityError:
+        pass
+    else:
+        raise AssertionError("skill-level CHECK constraint did not reject an invalid value")
+    print("Validated D1 migrations, platform identity schema and Worker Access JWT guards.")
 except (sqlite3.Error, AssertionError) as exc:
     print("ERROR: D1 migration validation failed:", exc)
     sys.exit(1)
