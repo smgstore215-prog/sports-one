@@ -36,3 +36,16 @@ SPORTS ONE is currently a static GitHub Pages site. This Worker is a separately 
 - Add a Cloudflare rate-limiting rule before promoting the endpoint publicly; origin checks alone are not user authentication.
 - Monitor provider quota and upstream 429 responses.
 - Review provider terms, competition rights, display attribution and commercial-use terms before launch.
+
+
+## Club enquiry intake (Cloudflare D1)
+
+The Worker supports POST /api/clubs/enquiries. It validates a club enquiry and stores it in D1; it does not create memberships, confirm trial bookings or process payments.
+
+1. Create a D1 database: npx wrangler d1 create sports-one.
+2. Copy the returned database ID into the commented D1 binding in wrangler.toml and uncomment it.
+3. Apply the schema: npx wrangler d1 migrations apply sports-one --remote.
+4. Deploy the Worker again: npx wrangler deploy.
+5. Check GET /api/health; it should report enquiriesConfigured: true.
+
+The endpoint validates field lengths, email and enquiry type, rejects oversized/non-JSON requests, uses parameterized D1 inserts, restricts browser origins with ALLOWED_ORIGINS, and returns a reference on successful storage. A honeypot is a basic spam measure only: before public launch, add a Cloudflare rate-limiting rule and preferably Turnstile verification. CORS is not authentication. Enquiries contain personal information; publish a privacy notice and retention period, restrict D1 access, and establish a deletion process. No public enquiry-list endpoint or admin dashboard is included in this milestone.
