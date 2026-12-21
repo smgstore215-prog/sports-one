@@ -26,9 +26,10 @@ function corsHeaders(request, env) {
   const allowed = (env.ALLOWED_ORIGINS || "http://localhost:8000,http://127.0.0.1:8000")
     .split(",").map(value => value.trim()).filter(Boolean);
   if (!origin) return {};
-  if (!allowed.includes("*") && !allowed.includes(origin)) return null;
+  // Never reflect a wildcard origin: production APIs require exact origin matches.
+  if (!allowed.includes(origin)) return null;
   return {
-    "Access-Control-Allow-Origin": allowed.includes("*") ? "*" : origin,
+    "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Vary": "Origin"
