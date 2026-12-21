@@ -34,9 +34,16 @@ required_auth_checks = [
     '"Access-Control-Allow-Origin": origin,',
     'split(";")[0].trim().toLowerCase() !== "application/json"',
     'url.pathname !== "/api/admin/club-enquiries/" + reference',
-    'if (!hasRequestOrigin(request)) return json({ error: "A trusted website origin is required." }, 403, cors);',
+    'if (request.method === "PATCH" && !hasRequestOrigin(request))',
     "!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)",
 ]
+admin_handler_start = worker_source.find("async function handleAdminEnquiries(request, env, cors, url)")
+admin_origin_guard = worker_source.find('if (request.method === "PATCH" && !hasRequestOrigin(request))', admin_handler_start)
+admin_auth_check = worker_source.find("const adminEmail = await verifyAdmin(request, env);", admin_handler_start)
+if admin_handler_start < 0 or admin_origin_guard < 0 or admin_auth_check < 0 or admin_origin_guard > admin_auth_check:
+    print("ERROR: admin PATCH Origin guard must run before Access JWT verification")
+    sys.exit(1)
+
 missing_auth_checks = [check for check in required_auth_checks if check not in worker_source]
 if missing_auth_checks:
     print("ERROR: Worker Access JWT validation guard missing:", "; ".join(missing_auth_checks))
