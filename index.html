@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101812">
+<meta name="theme-color" content="#080b12">
 <meta name="description" content="SPORTS ONE — your home for scores, fixtures, headlines and the moments that matter.">
 <title>SPORTS ONE — All sport. One place.</title>
 <style>
@@ -20,6 +20,35 @@ header{background:var(--dark);color:white;position:sticky;top:0;z-index:5;border
 footer{background:var(--dark);color:white;padding:35px 0;margin-top:28px}.foot{display:flex;justify-content:space-between;gap:20px;align-items:center}.foot p{font-size:11px;color:#9eaaa0}.footlinks{display:flex;gap:18px;color:#c1c9c2;font-size:11px}
 @media(max-width:760px){.navlinks{display:none;position:absolute;top:76px;left:0;right:0;background:var(--dark);padding:20px;flex-direction:column;gap:18px}.navlinks.open{display:flex}.menu{display:block}.navright .livepill{display:none}.hero{padding:48px 0}.hero h1{letter-spacing:-2.5px}.scores{grid-template-columns:1fr}.contentgrid{grid-template-columns:1fr}.feature{min-height:300px}.sporttiles{grid-template-columns:repeat(2,1fr)}.fixture{grid-template-columns:76px 1fr}.sportlabel{display:none}.foot{align-items:flex-start;flex-direction:column}.section{padding:36px 0}}
 @media(max-width:420px){.wrap{width:min(100% - 28px,1160px)}.heroactions{flex-wrap:wrap}.fixture{padding:15px 12px}.fixtureteams{font-size:12px}.sporttiles{gap:9px}.tile{padding:15px}}
+
+/* SPORTS ONE national-team palette: red, yellow, blue, white and black */
+:root{--red:#e32636;--yellow:#ffd43b;--blue:#1769e0;--black:#080b12;--white:#fff;--bg:#fff;--ink:#080b12;--muted:#596273;--line:#d9dfeb;--green:var(--yellow);--dark:var(--black)}
+body{background:var(--white);color:var(--black)}
+header,footer,.hero,.matchhead{background:var(--black);color:var(--white)}
+.brand span{color:var(--red)}
+.eyebrow{color:var(--blue)}
+.hero .eyebrow,.matchhead .league,.matchhead .status{color:var(--yellow)}
+.hero h1 em,.tag{color:var(--yellow)}
+.btn.primary,.enquire-btn{background:var(--red);color:var(--white);border-color:var(--red)}
+.btn.ghost{border-color:#ffffff55}
+.ticker{background:var(--yellow);color:var(--black)}
+.ticker strong{background:var(--red);color:var(--white)}
+.viewall{border-color:var(--red)}
+.filter.active,.filter:hover{background:var(--blue);border-color:var(--blue);color:var(--white)}
+.tile:hover,.sport:hover,.card:hover{border-color:var(--red)}
+.dot{background:var(--red);box-shadow:0 0 0 4px #e3263625}
+.status{color:var(--red)}
+.thumb{background:#fff0f0}.thumb.blue{background:#eaf1ff}.thumb.orange{background:#fff7d9}
+.chip{background:#fff2bd;color:var(--black)}
+.state,.status.ready{color:var(--blue)}
+.state.planned{color:#a66a00}
+.control:hover,.action:hover{border-color:var(--blue)}
+.save-btn[aria-pressed="true"]{background:#fff2bd;border-color:var(--yellow)}
+.notice,.profile-field{background:#f7f8fb}
+.enquiry-submit,.toolbar button{background:var(--red);color:var(--white);border-color:var(--red)}
+.card-title-btn:hover{ text-decoration-color:var(--red) }
+::selection{background:var(--yellow);color:var(--black)}
+
 </style>
 </head>
 <body>
