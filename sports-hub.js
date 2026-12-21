@@ -106,9 +106,16 @@
         ]);
         if (request !== competitionRequestId) return;
         const events=[...(next.status==="fulfilled"&&Array.isArray(next.value.events)?next.value.events:[]),...(past.status==="fulfilled"&&Array.isArray(past.value.events)?past.value.events:[])];
+        const failedFeeds=Number(next.status!=="fulfilled")+Number(past.status!=="fulfilled");
         fixtures.replaceChildren();
-        if(events.length){fixtures.append(...events.slice(0,16).map(eventCard));fixturesStatus.textContent="Showing up to 16 upcoming and recent event(s). Availability depends on provider coverage.";}
-        else {fixtures.append(Object.assign(document.createElement("div"),{className:"empty",textContent:"No upcoming or recent events are currently listed for this competition."}));fixturesStatus.textContent="No competition events returned. The provider may not publish fixtures for this league.";}
+        if(events.length){
+          fixtures.append(...events.slice(0,16).map(eventCard));
+          fixturesStatus.textContent="Showing up to 16 upcoming and recent event(s)."+(failedFeeds?" One data feed is temporarily unavailable.":" Availability depends on provider coverage.");
+        } else {
+          const emptyMessage=failedFeeds===2?"Competition fixtures are temporarily unavailable. Please try again later.":"No upcoming or recent events are currently listed for this competition.";
+          fixtures.append(Object.assign(document.createElement("div"),{className:"empty",textContent:emptyMessage}));
+          fixturesStatus.textContent=failedFeeds===2?"Both fixture feeds failed to load.":"No competition events returned. The provider may not publish fixtures for this league.";
+        }
       });
       render();
     } catch(error) {
@@ -163,9 +170,16 @@
         ]);
         if (request !== competitionRequestId) return;
         const events=[...(next.status==="fulfilled"&&Array.isArray(next.value.events)?next.value.events:[]),...(past.status==="fulfilled"&&Array.isArray(past.value.events)?past.value.events:[])];
+        const failedFeeds=Number(next.status!=="fulfilled")+Number(past.status!=="fulfilled");
         fixtures.replaceChildren();
-        if(events.length){fixtures.append(...events.slice(0,16).map(eventCard));fixturesStatus.textContent="Showing up to 16 upcoming and recent event(s). Availability depends on provider coverage.";}
-        else {fixtures.append(Object.assign(document.createElement("div"),{className:"empty",textContent:"No upcoming or recent events are currently listed for this competition."}));fixturesStatus.textContent="No competition events returned. The provider may not publish fixtures for this league.";}
+        if(events.length){
+          fixtures.append(...events.slice(0,16).map(eventCard));
+          fixturesStatus.textContent="Showing up to 16 upcoming and recent event(s)."+(failedFeeds?" One data feed is temporarily unavailable.":" Availability depends on provider coverage.");
+        } else {
+          const emptyMessage=failedFeeds===2?"Competition fixtures are temporarily unavailable. Please try again later.":"No upcoming or recent events are currently listed for this competition.";
+          fixtures.append(Object.assign(document.createElement("div"),{className:"empty",textContent:emptyMessage}));
+          fixturesStatus.textContent=failedFeeds===2?"Both fixture feeds failed to load.":"No competition events returned. The provider may not publish fixtures for this league.";
+        }
       });
       render();
     } catch(error) {
@@ -219,9 +233,16 @@
         ]);
         if (request !== competitionRequestId) return;
         const events=[...(next.status==="fulfilled"&&Array.isArray(next.value.events)?next.value.events:[]),...(past.status==="fulfilled"&&Array.isArray(past.value.events)?past.value.events:[])];
+        const failedFeeds=Number(next.status!=="fulfilled")+Number(past.status!=="fulfilled");
         fixtures.replaceChildren();
-        if(events.length){fixtures.append(...events.slice(0,16).map(eventCard));fixturesStatus.textContent="Showing up to 16 upcoming and recent event(s). Availability depends on provider coverage.";}
-        else {fixtures.append(Object.assign(document.createElement("div"),{className:"empty",textContent:"No upcoming or recent events are currently listed for this competition."}));fixturesStatus.textContent="No competition events returned. The provider may not publish fixtures for this tournament.";}
+        if(events.length){
+          fixtures.append(...events.slice(0,16).map(eventCard));
+          fixturesStatus.textContent="Showing up to 16 upcoming and recent event(s)."+(failedFeeds?" One data feed is temporarily unavailable.":" Availability depends on provider coverage.");
+        } else {
+          const emptyMessage=failedFeeds===2?"Competition fixtures are temporarily unavailable. Please try again later.":"No upcoming or recent events are currently listed for this competition.";
+          fixtures.append(Object.assign(document.createElement("div"),{className:"empty",textContent:emptyMessage}));
+          fixturesStatus.textContent=failedFeeds===2?"Both fixture feeds failed to load.":"No competition events returned. The provider may not publish fixtures for this tournament.";
+        }
       });
       render();
     } catch(error) {
