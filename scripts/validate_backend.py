@@ -14,6 +14,7 @@ worker_source = worker.read_text(encoding="utf-8")
 required_auth_checks = [
     'const issuer = env.CF_ACCESS_TEAM_DOMAIN.replace(/\\/+$/, "");',
     "claims.iss !== issuer",
+    'fetch(issuer + "/cdn-cgi/access/certs"',
     "claims.aud.includes(env.CF_ACCESS_AUD)",
     "claims.exp <= Math.floor(Date.now() / 1000)",
     "claims.nbf && claims.nbf > Math.floor(Date.now() / 1000)",
