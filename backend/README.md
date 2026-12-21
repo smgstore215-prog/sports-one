@@ -50,3 +50,23 @@ The Worker supports POST /api/clubs/enquiries. It validates a club enquiry and s
 6. In clubs.html, set the sports-one-api meta tag content to the deployed Worker base URL (for example, https://your-worker.your-subdomain.workers.dev). Do not include a trailing slash.
 
 The endpoint validates field lengths, email and enquiry type, rejects oversized/non-JSON requests, uses parameterized D1 inserts, restricts browser origins with ALLOWED_ORIGINS, and returns a reference on successful storage. A honeypot is a basic spam measure only: before public launch, add a Cloudflare rate-limiting rule and preferably Turnstile verification. CORS is not authentication. Enquiries contain personal information; publish a privacy notice and retention period, restrict D1 access, and establish a deletion process. No public enquiry-list endpoint or admin dashboard is included in this milestone.
+
+
+## Private club enquiry administration
+
+A private dashboard shell is available at `/admin.html`. It is not a public enquiry viewer: the API returns personal records only after Cloudflare Access authentication and a second Worker-side JWT verification.
+
+### Configure before use
+
+1. Deploy the Worker and create/apply the D1 migration as described above.
+2. In Cloudflare Zero Trust, create an Access self-hosted application for the Worker hostname and protect the path `/api/admin/*`. Use an Allow policy restricted to the administrator email addresses. Do not use a public/bypass policy.
+3. Set Worker variables:
+   - `CF_ACCESS_TEAM_DOMAIN`: your Cloudflare Access team issuer origin, e.g. `https://your-team.cloudflareaccess.com` (no trailing slash required).
+   - `CF_ACCESS_AUD`: the Access application's AUD tag.
+   - `ADMIN_EMAILS`: comma-separated exact administrator email addresses.
+4. Set the `sports-one-api` meta tag in `admin.html` to the deployed Worker base URL. Keep the website origin in `ALLOWED_ORIGINS`.
+5. Open the GitHub Pages admin page and sign in when redirected by Cloudflare Access. Test with an allowed account and a non-allowed account.
+
+The API provides `GET /api/admin/club-enquiries?status=all|new|contacted|closed&limit=50` and `PATCH /api/admin/club-enquiries/{reference}` with JSON `{"status":"new|contacted|closed"}`. Results are capped at 100 records per request. There is no delete endpoint. The Worker validates the Access JWT signature against the team's published signing keys and checks issuer, audience, expiry and the configured email allowlist. CORS is not authentication; the JWT check is mandatory. Protect the admin API path with Access as well, keep the allowlist narrow, and do not share admin sessions.
+
+The dashboard is a static shell and can be visible on GitHub Pages, but enquiry data and status changes remain inaccessible without the Access-protected API. Cross-site Access cookie behavior depends on browser privacy settings; for production, a custom domain with the dashboard and API on the same site is recommended. The feature is not live until the Worker, D1 binding, Access application, variables and dashboard API URL are configured.
