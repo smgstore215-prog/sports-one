@@ -27,7 +27,7 @@ function corsHeaders(request, env) {
 }
 
 function validDate(value) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value || "")) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return false;
   const date = new Date(value + "T00:00:00Z");
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
@@ -103,7 +103,7 @@ export default {
       upstreamUrl.searchParams.set("date", date);
       const timezone = url.searchParams.get("timezone");
       if (timezone) {
-        if (timezone.length > 64 || !/^[A-Za-z_+-]+(?:\\/[A-Za-z0-9_+.-]+)*$/.test(timezone)) {
+        if (timezone.length > 64 || !/^[A-Za-z_+-]+(?:\/[A-Za-z0-9_+.-]+)*$/.test(timezone)) {
           return json({ error: "Invalid timezone." }, 400, cors || {});
         }
         upstreamUrl.searchParams.set("timezone", timezone);
@@ -111,7 +111,7 @@ export default {
       ttl = 120;
     } else if (url.pathname === "/api/football/fixture") {
       const id = url.searchParams.get("id");
-      if (!/^\\d{1,12}$/.test(id || "")) return json({ error: "A numeric fixture id is required." }, 400, cors || {});
+      if (!/^\d{1,12}$/.test(id || "")) return json({ error: "A numeric fixture id is required." }, 400, cors || {});
       upstreamUrl = new URL(API_BASE + "/fixtures");
       upstreamUrl.searchParams.set("id", id);
       ttl = 30;
