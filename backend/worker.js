@@ -8,7 +8,16 @@ const ALLOWED_PATHS = new Set(["/fixtures"]);
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers }
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "no-referrer",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Cross-Origin-Resource-Policy": "same-site",
+      ...headers
+    }
   });
 }
 
@@ -22,7 +31,6 @@ function corsHeaders(request, env) {
     "Access-Control-Allow-Origin": allowed.includes("*") ? "*" : origin,
     "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Allow-Credentials": "true",
     "Vary": "Origin"
   };
 }
@@ -66,6 +74,11 @@ async function providerRequest(url, env, ctx, ttl, request) {
   const headers = new Headers({
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "public, max-age=" + ttl,
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Cross-Origin-Resource-Policy": "same-site",
     "X-Sports-One-Cache": "MISS"
   });
   const response = new Response(JSON.stringify(payload), { status: 200, headers });
@@ -78,8 +91,10 @@ async function providerRequest(url, env, ctx, ttl, request) {
 const ENQUIRY_TYPES = new Set(["Book a trial session", "Join the club / programme", "Membership information", "Coaching and fees", "General enquiry"]);
 function cleanText(value, max) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
 async function handleClubEnquiry(request, env, cors) {
+  if (!request.headers.get("Origin")) return json({ error: "A trusted website origin is required." }, 403, cors);
   if (!env.DB) return json({ error: "Enquiry service is not configured yet." }, 503, cors);
-  if (Number(request.headers.get("Content-Length") || 0) > 12000) return json({ error: "Request is too large." }, 413, cors);
+  const declaredLength = request.headers.get("Content-Length");
+  if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 12000)) return json({ error: "Request is too large." }, 413, cors);
   if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return json({ error: "Content-Type must be application/json." }, 415, cors);
   let raw;
   try { raw = await request.text(); } catch { return json({ error: "A valid request body is required." }, 400, cors); }
@@ -173,7 +188,10 @@ export default {
     if (cors === null) return json({ error: "Origin not allowed." }, 403);
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: {
-        ...cors, "Access-Control-Max-Age": "86400"
+        ...cors, "Access-Control-Max-Age": "600",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer"
       }});
     }
     const url = new URL(request.url);
