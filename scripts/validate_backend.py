@@ -39,6 +39,18 @@ required_auth_checks = [
     "function isExactAdminEnquiriesListRoute(pathname)",
     "request.method === \"GET\" && !isExactAdminEnquiriesListRoute(url.pathname)",
     "!isJsonContentType(request)",
+    "async function verifyPlatformIdentity(request, env)",
+    r'const issuer = env.AUTH_ACCESS_TEAM_DOMAIN.replace(/\/+$/, "");',
+    "env.AUTH_ACCESS_AUD",
+    "claims.sub",
+    "async function resolvePlatformUser(identity, env)",
+    "identity_issuer = ? AND identity_subject = ?",
+    "async function handlePlatformApi(request, env, cors, url)",
+    'url.pathname === "/api/v1/me/preferences"',
+    "readLimitedBody(request, 8192)",
+    "env.DB.batch([",
+    "preferences.updated",
+    'url.pathname.startsWith("/api/v1/me/")',
 ]
 admin_handler_start = worker_source.find("async function handleAdminEnquiries(request, env, cors, url)")
 admin_origin_guard = worker_source.find("if (missingAdminWriteOrigin(request))", admin_handler_start)
