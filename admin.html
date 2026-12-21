@@ -34,7 +34,7 @@ header,footer,.hero,.matchhead{background:var(--black);color:var(--white)}
 </style></head><body><header><div class="wrap"><div class="brand">SPORTS <span>ONE</span> / ADMIN</div></div></header>
 <main class="wrap"><h1>Club enquiries</h1><p class="muted">Private administration area. Sign in through the configured Cloudflare Access policy to view and update enquiries.</p>
 <div class="notice" id="setupNotice">Admin API is not configured yet. Deployment and Cloudflare Access setup are required before this dashboard can display personal information.</div>
-<div class="toolbar"><select id="filter" aria-label="Filter enquiries"><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option></select><button id="refresh">Refresh enquiries</button><span id="feedback" role="status"></span></div>
+<div class="toolbar"><select id="filter" aria-label="Filter enquiries"><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option></select><button id="refresh" type="button">Refresh enquiries</button><span id="feedback" role="status"></span></div>
 <section class="list" id="list" aria-live="polite"><div class="empty">No enquiries loaded.</div></section>
 <p class="private">Personal information is shown only after administrator authentication. Access is restricted to email addresses explicitly allowed in the Worker configuration. Handle enquiries confidentially and follow the published retention policy.</p></main>
 <script>
