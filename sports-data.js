@@ -1,39 +1,48 @@
 /* Sports One data connection
  * Provider: TheSportsDB public v1 API.
- * The free endpoint supplies event schedules/results; premium v2 is required
- * for the provider's dedicated live-score endpoints.
+ * The free events-by-day endpoint supplies schedules/results, not live scores.
+ * The provider documents dedicated live-score functionality as premium.
  */
 (() => {
   const API = "https://www.thesportsdb.com/api/v1/json/123";
   const list = document.getElementById("fixturelist");
   const status = document.getElementById("feed-status");
+  const dateLabel = document.getElementById("selected-date");
+  const previousButton = document.getElementById("previous-day");
+  const todayButton = document.getElementById("today");
+  const nextButton = document.getElementById("next-day");
   if (!list || !status) return;
 
-  const localDate = () => {
-    const d = new Date();
-    const pad = n => String(n).padStart(2, "0");
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  };
-  const safe = value => String(value || "");
-  const timeLabel = event => {
-    if (!event.strTime) return "TODAY";
-    return event.strTime.slice(0, 5);
-  };
+  const pad = n => String(n).padStart(2, "0");
+  const formatDate = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  let selectedDate = new Date(today);
+  let requestNumber = 0;
+
+  const prettyDate = date => new Intl.DateTimeFormat(undefined, {
+    weekday: "short", day: "numeric", month: "short", year: "numeric"
+  }).format(date);
+
   const makeFixture = event => {
     const row = document.createElement("div");
     row.className = "fixture";
-    const rawSport = safe(event.strSport || "Other");\n    const normalizedSport = rawSport.toLowerCase() === "soccer" ? "Football" : rawSport;\n    row.dataset.sport = normalizedSport;
+    const rawSport = String(event.strSport || "Other");
+    const normalizedSport = rawSport.toLowerCase() === "soccer" ? "Football" : rawSport;
+    row.dataset.sport = normalizedSport;
+
     const time = document.createElement("div");
     time.className = "fixturetime";
-    time.textContent = timeLabel(event);
+    time.textContent = event.strTime ? event.strTime.slice(0, 5) : "TIME TBC";
+
     const teams = document.createElement("div");
     teams.className = "fixtureteams";
-    const home = safe(event.strHomeTeam || event.strEvent || "Event");
-    const away = safe(event.strAwayTeam);
-    const score = event.intHomeScore != null && event.intAwayScore != null
-      ? ` · ${event.intHomeScore}–${event.intAwayScore}`
-      : "";
+    const home = String(event.strHomeTeam || event.strEvent || "Event");
+    const away = String(event.strAwayTeam || "");
+    const hasScore = event.intHomeScore != null && event.intAwayScore != null;
+    const score = hasScore ? ` · ${event.intHomeScore}–${event.intAwayScore}` : "";
     teams.textContent = away ? `${home} vs ${away}${score}` : home;
+
     const sport = document.createElement("div");
     sport.className = "sportlabel";
     sport.textContent = normalizedSport;
@@ -41,29 +50,56 @@
     return row;
   };
 
-  async function loadTodaysEvents() {
-    status.textContent = "Loading today’s events from TheSportsDB…";
+  function applySportFilter() {
+    const active = document.querySelector("#filters .filter.active");
+    const sport = active ? active.dataset.sport : "all";
+    list.querySelectorAll(".fixture").forEach(row => {
+      row.hidden = sport !== "all" && row.dataset.sport !== sport;
+    });
+  }
+
+  async function loadEvents() {
+    const thisRequest = ++requestNumber;
+    const dateString = formatDate(selectedDate);
+    if (dateLabel) dateLabel.textContent = prettyDate(selectedDate);
+    status.textContent = `Loading events for ${prettyDate(selectedDate)}…`;
+    if (previousButton) previousButton.disabled = false;
+    if (nextButton) nextButton.disabled = false;
     try {
-      const response = await fetch(`${API}/eventsday.php?d=${encodeURIComponent(localDate())}`, {
+      const response = await fetch(`${API}/eventsday.php?d=${encodeURIComponent(dateString)}`, {
         headers: { Accept: "application/json" }
       });
       if (!response.ok) throw new Error(`Sports data request failed (${response.status})`);
       const payload = await response.json();
+      if (thisRequest !== requestNumber) return;
       const events = Array.isArray(payload.events) ? payload.events : [];
       if (!events.length) {
-        status.textContent = "No events were returned for today. The sample fixtures remain as a preview.";
+        list.replaceChildren();
+        status.textContent = `No events found for ${prettyDate(selectedDate)}. Try another date.`;
         return;
       }
       list.replaceChildren(...events.map(makeFixture));
-      status.textContent = `Showing ${events.length} event(s) scheduled today · Data: TheSportsDB. Times and coverage depend on provider availability.`;
-      document.querySelectorAll("#filters button[data-sport]").forEach(button => {
-        button.classList.toggle("active", button.dataset.sport === "all");
-      });
+      applySportFilter();
+      status.textContent = `Showing ${events.length} event(s) for ${prettyDate(selectedDate)} · TheSportsDB schedule data; coverage varies.`;
     } catch (error) {
+      if (thisRequest !== requestNumber) return;
       console.warn("Sports One data feed:", error);
-      status.textContent = "The sports-data feed is temporarily unavailable. Preview fixtures are shown instead.";
+      list.replaceChildren();
+      status.textContent = "Sports data is temporarily unavailable. Please try again shortly.";
     }
   }
 
-  loadTodaysEvents();
+  function moveDate(days) {
+    selectedDate.setDate(selectedDate.getDate() + days);
+    loadEvents();
+  }
+
+  previousButton?.addEventListener("click", () => moveDate(-1));
+  nextButton?.addEventListener("click", () => moveDate(1));
+  todayButton?.addEventListener("click", () => {
+    selectedDate = new Date(today);
+    loadEvents();
+  });
+
+  loadEvents();
 })();
