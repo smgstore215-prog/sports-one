@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /admin.html
 
 Sitemap: https://smgstore215-prog.github.io/sports-one/sitemap.xml
