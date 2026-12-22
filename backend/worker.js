@@ -771,6 +771,17 @@ async function handleSportsDataAdmin(request, env, cors, url) {
     } catch { return json({ error: "Unable to record merge review decision." }, 503, cors); }
   }
 
+  if (request.method === "GET" && url.pathname === "/api/admin/sports-data/source-rights-queue") {
+    if (!rightsReviewGroup || !identity.groups.includes(rightsReviewGroup)) return json({ error: "Independent source-rights reviewer permission is required." }, 403, cors);
+    const status = url.searchParams.get("status") || "review_pending";
+    if (!["unknown","review_pending","approved","restricted","prohibited"].includes(status)) return json({ error: "Unsupported source-rights status." }, 400, cors);
+    try {
+      const result = await env.DB.prepare("SELECT source.source_id,source.source_name,source.source_type,source.source_url,source.rights_status,source.notes,source.created_at,source.updated_at,(SELECT COUNT(*) FROM sports_data_source_rights_reviews review WHERE review.source_id = source.source_id) AS review_count,(SELECT review.decision FROM sports_data_source_rights_reviews review WHERE review.source_id = source.source_id ORDER BY review.created_at DESC LIMIT 1) AS latest_review_decision,(SELECT review.notes FROM sports_data_source_rights_reviews review WHERE review.source_id = source.source_id ORDER BY review.created_at DESC LIMIT 1) AS latest_review_notes,(SELECT review.created_at FROM sports_data_source_rights_reviews review WHERE review.source_id = source.source_id ORDER BY review.created_at DESC LIMIT 1) AS latest_reviewed_at FROM sports_data_sources source WHERE source.rights_status = ? ORDER BY source.created_at ASC LIMIT 100")
+        .bind(status).all();
+      return json({ sources: result?.results || [], status, countryCode: "AU", limit: 100 }, 200, cors);
+    } catch { return json({ error: "Unable to load source-rights review queue." }, 503, cors); }
+  }
+
   const rightsReviewMatch = url.pathname.match(/^\/api\/admin\/sports-data\/sources\/([0-9a-f-]{36})\/rights-review$/i);
   if (request.method === "POST" && rightsReviewMatch) {
     if (!rightsReviewGroup) return json({ error: "Independent source-rights reviewer access is not configured." }, 503, cors);
