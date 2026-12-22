@@ -263,8 +263,8 @@ async function handleRoleReviewApi(request, env, cors, url) {
   }
   try {
     const statements = [
-      env.DB.prepare("UPDATE role_requests SET status = ?, reviewed_by = ?, reviewed_at = ?, reviewer_note = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND EXISTS (SELECT 1 FROM platform_users applicant WHERE applicant.id = role_requests.user_id AND applicant.account_status = 'active') AND (role_requests.requested_scope = 'global' OR EXISTS (SELECT 1 FROM organization_memberships membership WHERE membership.user_id = role_requests.user_id AND membership.organization_id = role_requests.organization_id AND membership.membership_status = 'active')) AND (? = 'rejected' OR (role_requests.role_id NOT IN ('platform_admin','super_admin') AND NOT EXISTS (SELECT 1 FROM user_role_assignments assignment WHERE assignment.user_id = role_requests.user_id AND assignment.role_id = role_requests.role_id)))")
-        .bind(body.decision, reviewer.id, now, reviewerNote, now, requestId, body.decision)
+      env.DB.prepare("UPDATE role_requests SET status = ?, reviewed_by = ?, reviewed_at = ?, reviewer_note = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND EXISTS (SELECT 1 FROM platform_users applicant WHERE applicant.id = role_requests.user_id AND applicant.account_status = 'active') AND (role_requests.requested_scope = 'global' OR EXISTS (SELECT 1 FROM organization_memberships membership WHERE membership.user_id = role_requests.user_id AND membership.organization_id = role_requests.organization_id AND membership.membership_status = 'active')) AND role_requests.user_id <> ? AND (? = 'rejected' OR (role_requests.role_id NOT IN ('platform_admin','super_admin') AND NOT EXISTS (SELECT 1 FROM user_role_assignments assignment WHERE assignment.user_id = role_requests.user_id AND assignment.role_id = role_requests.role_id)))")
+        .bind(body.decision, reviewer.id, now, reviewerNote, now, requestId, reviewer.id, body.decision)
     ];
     if (body.decision === "approved") {
       statements.push(
