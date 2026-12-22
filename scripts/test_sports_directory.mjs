@@ -47,8 +47,8 @@ console.log(`Sports directory audit passed: ${sportNames.length} unique entries 
 
 
 const homepage = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const countryBar = homepage.match(/<section class="country-bar"[\\s\\S]*?<\\/section>/);
+const countryBar = homepage.match(/<section class="country-bar"[\s\\S]*?<\/section>/);
 assert.ok(countryBar, "Homepage must display the current Discover Sports country");
 assert.match(countryBar[0], /AUSTRALIA/i, "Homepage discovery country must remain Australia");
 assert.match(countryBar[0], /other countries remain unavailable/i, "Other countries must remain explicitly locked during the Australia-only discovery phase");
-assert.doesNotMatch(countryBar[0], /<select\\b|<option\\b/i, "Do not expose a country selector before Australian discovery is accepted");
+assert.doesNotMatch(countryBar[0], /<select\b|<option\b/i, "Do not expose a country selector before Australian discovery is accepted");
