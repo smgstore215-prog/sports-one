@@ -74,7 +74,7 @@ required_auth_checks = [
     'url.pathname === "/api/admin/role-requests"',
     "role.request.approved",
     "role.request.rejected",
-    "role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at)",
+    "role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at, expires_at, revoked_at)",
 ]
 admin_handler_start = worker_source.find("async function handleAdminEnquiries(request, env, cors, url)")
 admin_origin_guard = worker_source.find("if (missingAdminWriteOrigin(request))", admin_handler_start)
