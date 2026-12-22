@@ -70,3 +70,30 @@ The council's cricket, basketball and equestrian pages expose the named clubs di
 3. Fill the 43 records currently missing region information only after confirming locality.
 4. Review records with missing addresses and contact fields against official club pages.
 5. Continue across other Australian states and territories without changing the Australia-only Discover Sports scope.
+
+
+## New South Wales local club source expansion — 22 December 2026
+
+The following official local-government directories are approved as **discovery sources for candidate research**, not as automatic import feeds. They have different coverage, record types and field completeness; each candidate still requires name normalisation, locality confirmation, organisation-type classification, duplicate review and current official-source checks.
+
+| Source | Published scope and useful fields | Import cautions |
+|---|---|---|
+| [Blacktown City Council — Sport clubs directory](https://www.blacktown.nsw.gov.au/Sport-recreation/Sport-clubs-directory) | Council directory reports 188 results and supports keyword/suburb discovery; examples include club name, address, description and sport category. | Count is a source-page snapshot, not SPORTS ONE additions. Some records may be associations or organisations, not clubs; verify current status and each record's fields. |
+| [Inner West Council — Sporting clubs](https://www.innerwest.nsw.gov.au/sport-and-recreation/sporting-clubs) | Sport-grouped local club listings across AFL, athletics, badminton, basketball, boxing, canoeing, cricket, croquet, fencing, football, golf, gymnastics, hockey, bowls, netball, tennis, touch, ultimate, underwater sport and volleyball. Page states clubs are independent of Council and was last updated 6 November 2026. | Some headings/entries may be incomplete or grouped under neighbouring sports; verify the club's own site and location before import. |
+| [City of Canterbury Bankstown — Sporting organisations](https://www.cbcity.nsw.gov.au/sport-and-recreation/sport-and-recreation-facilities) | Sport-grouped organisations, including AFL, athletics, baseball, basketball and football examples. | Source page is a directory of organisations located in the LGA; some entries may be associations, venues or clubs. Verify exact entity type. |
+| [Sutherland Shire Council — Local sport clubs](https://www.sutherlandshire.nsw.gov.au/play-and-explore/sport/sports-clubs-near-you) | Sport-to-association and local-club discovery pathways, including district and junior associations. | Distinguish state associations from local clubs; do not import the state association as a local club record. |
+| [City of Parramatta — Find a Sport Club](https://www.cityofparramatta.nsw.gov.au/community/sports-and-facilities/active-parramatta/find-a-sport-club) | Sport-grouped local club directory with named clubs, venues/locations and contact details for some entries. | Source includes mixed contact completeness and may use third-party competition or club URLs; verify each destination and contact field. |
+| [Richmond Valley Council — Sporting clubs](https://richmondvalley.nsw.gov.au/community-services/sport-and-recreation/sporting-clubs/) | Local clubs and associations across the Richmond Valley area; examples include baseball, BMX, rugby, cricket and archery. | Do not infer missing addresses, emails or websites. The page includes both clubs and associations. |
+| [Richmond Valley Council — Sporting organisations](https://richmondvalley.nsw.gov.au/community-services/community-directory/sporting-organisations/) | Community directory grouped by locality, with organisation names and available address, phone, email and website fields. | May overlap the Council's sporting-clubs page; deduplicate against both source pages and the existing SPORTS ONE directory. |
+| [NSW Office of Local Government — Local Government Directory](https://www.olg.nsw.gov.au/public/local-government-directory) | Official council names and websites; use as a jurisdiction index to discover additional council club directories. | Not a sports-club source itself. Do not scrape or treat council list as a club feed. |
+
+### Research order and controls
+
+1. Start with Blacktown and Inner West because their official pages expose broad sport-grouped listings and useful search/filter or update context.
+2. Cross-check Canterbury-Bankstown, Parramatta, Sutherland and Richmond Valley to improve geographic and sport coverage without assuming that the sources are mutually exclusive.
+3. Use the Office of Local Government directory to identify councils not yet covered, then search each council's official website for its own sporting-club or community directory.
+4. Store the council source URL separately from the club's own website/contact URL. Do not substitute a council page for a club's official contact page.
+5. Preserve source locality and exact sport/category text; classify club, association, league, venue, academy, service provider and programme separately.
+6. Compare against existing records by exact name, aliases, locality, sport and website before import. Similar names, junior/senior teams and district associations may be distinct entities.
+7. Import only after confirming current existence, NSW locality, organisation type and evidence-backed contact details. Leave unknown fields empty.
+8. Do not use page result totals as SPORTS ONE coverage counts. This source register update does not import records or change the published club count.
