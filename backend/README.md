@@ -128,7 +128,7 @@ The Worker now includes an initial authenticated account slice backed by the sec
 | GET | `/api/v1/me` | Provision on first verified sign-in and return the user's basic profile |
 | GET | `/api/v1/me/preferences` | Read field, multi-sport, skill, goals and nearby-discovery preferences |
 | PUT | `/api/v1/me/preferences` | Validate and save the signed-in user's preferences |
-| GET | `/api/v1/me/roles` | Read explicitly assigned roles and active organization memberships |\n| GET | `/api/v1/me/role-requests` | Read the signed-in user's role request history |\n| POST | `/api/v1/me/role-requests` | Submit a self-service role request (no access is granted) |\n| POST | `/api/v1/me/role-requests/{requestId}/cancel` | Cancel the signed-in user's own pending request |
+| GET | `/api/v1/me/roles` | Read explicitly assigned roles and active organization memberships |\n| GET | `/api/v1/me/role-requests` | Read the signed-in user's role request history |\n| POST | `/api/v1/me/role-requests` | Submit a self-service role request (no access is granted) |\n| POST | `/api/v1/me/role-requests/{requestId}/cancel` | Cancel the signed-in user's own pending request |\n| GET | `/api/admin/role-requests?status=pending` | Group-gated reviewer queue |\n| POST | `/api/admin/role-requests/{requestId}/review` | Group-gated approval/rejection; approval requires separate grant group |
 
 ### Configure identity and database
 
@@ -145,3 +145,13 @@ The first verified sign-in creates a user record using the identity provider's i
 
 This is an initial account foundation, not a complete production identity platform. It uses Cloudflare Access as the identity assertion source; a dedicated consumer OIDC sign-in experience, account recovery, user-facing role requests, organization invitations, guardian verification, consent screens, account deletion/export and end-to-end browser session handling still need implementation and testing. Do not enable health, wearable or child-data features until their explicit consent, access and retention workflows are implemented. Apply edge rate limits to authenticated routes and test with a real Access application before launch.
 
+
+
+### Role review Access groups
+
+The reviewer endpoints require these Cloudflare Worker environment variables, set to Cloudflare Access group UUIDs:
+
+- `AUTH_ACCESS_ROLE_REVIEW_GROUP_ID`: group allowed to view the review queue and reject requests.
+- `AUTH_ACCESS_ROLE_GRANT_GROUP_ID`: separate group required in addition to the reviewer group to approve and grant a non-platform-admin role.
+
+The verified Access JWT must include the configured group IDs in its `groups` claim. If either group is absent or unconfigured, the relevant operation is denied. Never configure these values from client input. `platform_admin` and `super_admin` role requests cannot be approved through this endpoint.
