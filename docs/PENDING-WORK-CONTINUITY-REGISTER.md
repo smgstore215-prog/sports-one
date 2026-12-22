@@ -4,7 +4,7 @@
 
 **Operating rules**
 - PR #4 was merged into `main` as `8cbb3608eb77a01bde9c49f6da20e2b88807718c`.
-- PR #7 (Unified Sports Data Foundation) was merged into `main` as `03b7feaf4257417a2f3a9d182ff0ab1f8cff2528` after required checks passed. PR #8 (sports-data verification and duplicate-review APIs) was merged as `3d11f79d528215efece277360b58f9e28650b6d6` after Site Quality, backend validation, Secret Scanning and CodeQL passed on its head. The post-merge Worker workflow completed but the Worker deploy step was skipped because required secrets were unavailable. No Pages deployment, Cloudflare Worker deployment or production data import occurred.
+- PR #7 (Unified Sports Data Foundation) merged as `03b7feaf4257417a2f3a9d182ff0ab1f8cff2528`; PR #8 (verification and duplicate-review APIs) merged as `3d11f79d528215efece277360b58f9e28650b6d6`; PR #9 (D1 migration safety and recovery) merged as `9457ef24e00635015861f743b31d4d5d44731d77`; PR #10 (restricted steward dashboard) merged as `9fc095d12d6173ae0b376d3e56fe074e4b2637a2`; PR #11 (independent source-rights review queue and dashboard workflow) merged as `2df242ad34d920f50b5421e8f59c6d7ed00d3346`; PR #12 (Australia state/territory governance source register) merged as `8885c2c7ba2bfd55a8ff200056a60f0e3453d0dc`. Required checks passed on the PR heads. Post-merge Worker workflows reported success but skipped the actual deploy step because required secrets were unavailable. No Cloudflare Worker production deployment, Pages deployment, remote D1 migration or production data import occurred.
 - Continue new work on a dedicated feature branch and open a fresh PR after validation. Do not deploy to production without separate approval.
 - Keep Discover Sports Australia-only until Australian coverage review and acceptance. No international discovery rollout before that gate.
 - Do not claim a prototype, document, schema or unconfigured Worker is production-ready.
@@ -35,10 +35,10 @@
 - [x] Merge source-record verification queue and decisions with rights-approved gate, checked timestamp, confidence and field-level evidence (PR #8; not deployed).
 - [x] Merge duplicate-candidate submission, separate reviewer queue and independent decision audit; decisions never perform destructive merges (PR #8; not deployed).
 - [ ] Add rollback/reversal API and explicit field-evidence correction workflow; do not auto-merge canonical records.
-- [x] Add D1 staging migration/recovery runbook, offline migration safety test and immutable source-rights audit migration 0007 on `feature/d1-staging-migration-safety-v1`.
-- [ ] Merge the D1 staging safety branch after all required CI checks pass.
+- [x] Add D1 staging migration/recovery runbook, offline migration safety test and immutable source-rights audit migration 0007; PR #9 merged as `9457ef24e00635015861f743b31d4d5d44731d77`. Offline SQLite contracts pass; this is not a real remote D1 rehearsal.
 - [ ] Deploy to isolated Cloudflare staging D1 and validate real migrations, transactions, Access group membership and audit records before production use.
-- [ ] Build frontend steward dashboard and human-operable source, verification and duplicate-review workflows.
+- [x] Add restricted frontend steward dashboard with source registration/quality, verification queue and non-destructive duplicate-review workflows (PR #10).
+- [x] Add independent source-rights review queue and rights decision form to the steward dashboard (PR #11). Operational use remains blocked on isolated D1 staging, Cloudflare Access group configuration and role-separated browser tests.
 - [x] Add machine-readable JSON output to the read-only clubs quality audit and a contract test; CI execution is pending confirmation.
 - [ ] Extend the quality report with explicit field-level source evidence, freshness dates and reviewed verification states as source data is enriched.
 - [x] Design and implement canonical alias/source-ID mapping schema without assigning IDs before identity review.
@@ -47,7 +47,8 @@
 
 - [ ] Complete canonical taxonomy and alias/variant review across team, individual, Olympic, Paralympic, indoor, outdoor, aquatic, combat, motor, winter, traditional and adaptive/inclusive sports.
 - [ ] For every sport, record national body, state/territory body, recognition/relationship type and official source.
-- [ ] Continue state/territory governance registers beyond existing Victoria, NSW and Queensland starter registers; verify identity, jurisdiction, aliases and source dates.
+- [x] Add official source entry-point register for all eight Australian jurisdictions (PR #12; `docs/AUSTRALIA-STATE-TERRITORY-GOVERNANCE-SOURCE-REGISTER.md`). This is a source map, not a complete transcribed/verified national governance dataset.
+- [ ] Continue state/territory governance registers beyond existing Victoria, NSW and Queensland starter registers; ACT, NT, SA and Tasmania source lists still need extraction/classification, and WA/VIC/NSW/QLD lists need refresh and identity checks.
 - [ ] Finish national/state association mapping and cross-check against ASC and official government directories.
 - [ ] Expand local club discovery across all Australian states and territories, sport by sport and council by council.
 - [ ] Research Cardinia Shire council club leads; verify locality, organisation type, official contact and duplicate status before importing. The research queue is not imported data.
@@ -69,7 +70,7 @@
 
 ## D. Governance and organisation identity
 
-- [ ] Verify Victoria and NSW source transcriptions and resolve ambiguous/misspelled names.
+- [ ] Verify Victoria and NSW source transcriptions and resolve ambiguous/misspelled names. NSW official recognised SSO/SSOD source is now linked directly in the source register; the NSW register remains an initial transcription with flagged identity/role questions.
 - [ ] Extend Queensland register from initial source extraction to a fully reviewed identity/relationship register.
 - [ ] Add remaining state/territory registers with source and effective-date metadata.
 - [ ] Distinguish government funding, formal recognition, peak-body membership, Play On/provider eligibility, club affiliation and data-feed rights.
@@ -167,3 +168,14 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] Add automated browser integration tests using separate real Access role accounts, including 401/403 and cross-role denial cases.
 - [ ] Validate same-site Access cookie, CORS and allowed-origin behaviour in staging before operational use.
 - [ ] Keep the dashboard inaccessible to the public; no production deployment is authorized by this work.
+
+
+## Latest governance and CI checkpoint — 22 December 2026
+
+- PR #11 merged: `2df242ad34d920f50b5421e8f59c6d7ed00d3346`.
+- PR #12 merged: `8885c2c7ba2bfd55a8ff200056a60f0e3453d0dc`.
+- PR #12 head checks: Site Quality, CodeQL and Secret Scanning all completed successfully. Main now points to the PR #12 merge commit.
+- Post-merge main runs were queued at the last check; no production deployment was requested.
+- The Worker workflow after PR #11 completed with the deploy job reporting success, but the actual checkout/deploy steps were skipped because repository deployment secrets/configuration were unavailable. Do not describe this as a deployed Worker.
+- Next governance task: extract and classify official ACT and NT/SA/Tasmania state-level candidate lists, then refresh NSW/Victoria/Queensland/WA against their current official sources. Preserve source category (recognised SSO/SSOD, broad participation directory, funding cohort, peak body or service provider) and do not treat these as equivalent.
+- Next platform task: configure a non-production Cloudflare D1 staging environment only after secrets, Access groups, backup destination and rollback/restore test plan are reviewed. No remote D1 work has occurred.
