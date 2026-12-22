@@ -145,3 +145,29 @@ For every row in sections B–F, maintain a linked issue/epic, owner, priority, 
 7. Documentation and support readiness.
 
 **No feature is intentionally removed by this register.** Any proposed scope change must be recorded explicitly with the reason, impact and approval; otherwise all listed capabilities remain in the product backlog.
+
+
+## E. Newly approved — Membership, Subscription Store and Payment Management
+
+Full requirements: [MEMBERSHIP-SUBSCRIPTION-PAYMENT-SPEC.md](MEMBERSHIP-SUBSCRIPTION-PAYMENT-SPEC.md). These are approved product requirements; implementation state remains planned until verified.
+
+| ID | Capability | Minimum acceptance scope | Delivery state |
+|---|---|---|---|
+| COM-01 | Product and plan catalogue | Versioned Free, PLUS, PRO, COACH, CLUB, ORGANISATION and FAMILY products, feature matrix and eligibility | Approved; planned |
+| COM-02 | Store and product detail | Categories, search/filter, product details, price, terms, trial and renewal disclosure | Approved; planned |
+| COM-03 | Pricing and promotions | Monthly/annual/custom/one-time, AUD first, GST display, coupons, trials, gifts and price-change rules | Approved; planned; prices unapproved hypotheses |
+| COM-04 | Purchase Dashboard | Overview, subscriptions, memberships, orders, benefits, payment history and receipts | Approved; planned |
+| COM-05 | Subscription lifecycle | Start, trial, renew, upgrade, downgrade, cancel, resume, expiry and restore | Approved; planned; provider dependent |
+| COM-06 | Payment management | Provider checkout, tokenized methods, transaction states, receipts and invoices | Approved; planned; provider selection required |
+| COM-07 | Refunds and disputes | Eligibility, approval, provider execution, status, chargebacks and entitlement adjustment | Approved; planned |
+| COM-08 | Entitlement engine | Server-authoritative, granular, scoped, expiring and revocable access grants | Approved; planned |
+| COM-09 | One-time purchases | Digital content, training, coaching, event/tournament passes, reports and certificates | Approved; planned |
+| COM-10 | Digital membership card | Secure identifier/QR, validity, status and privacy-safe verification | Approved; planned |
+| COM-11 | Family and gift membership | Guardian link, junior controls, gift redemption, family seats and privacy | Approved; planned; safeguarding gate |
+| COM-12 | Coach/Club/Organisation billing | Seats, organisation invoices, member fees, scoped billing roles and reconciliation | Approved; planned |
+| COM-13 | Admin and finance portal | Catalogue, prices, subscriptions, refunds, audit, support and reconciliation | Approved; planned |
+| COM-14 | Billing notifications and support | Renewal, failure, expiry, refunds, cases and user preferences | Approved; planned |
+| COM-15 | Security and compliance | Signed webhooks, idempotency, server verification, tax/privacy/consumer/platform review | Mandatory launch gate |
+| COM-16 | Analytics | Conversion, recurring revenue, churn, refunds, provider fees, taxes and net revenue | Approved; planned |
+
+**Payment launch gate:** do not enable real payments until provider selection/contracts, credentials, API contracts, verified signed webhooks, server-side verification, approved prices/terms, refund policy, tax/legal review and applicable Apple/Google purchase-policy review are complete. Test/mock checkout must be clearly labelled. A successful client callback alone never grants an entitlement.
