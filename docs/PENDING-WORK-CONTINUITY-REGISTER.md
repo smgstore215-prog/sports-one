@@ -172,10 +172,9 @@ A feature is production-complete only after its UX, API, data source/provider ri
 
 ## Latest governance and CI checkpoint — 22 December 2026
 
-- PR #11 merged: `2df242ad34d920f50b5421e8f59c6d7ed00d3346`.
-- PR #12 merged: `8885c2c7ba2bfd55a8ff200056a60f0e3453d0dc`.
-- PR #12 head checks: Site Quality, CodeQL and Secret Scanning all completed successfully. Main now points to the PR #12 merge commit.
-- Post-merge main runs were queued at the last check; no production deployment was requested.
-- The Worker workflow after PR #11 completed with the deploy job reporting success, but the actual checkout/deploy steps were skipped because repository deployment secrets/configuration were unavailable. Do not describe this as a deployed Worker.
-- Next governance task: extract and classify official ACT and NT/SA/Tasmania state-level candidate lists, then refresh NSW/Victoria/Queensland/WA against their current official sources. Preserve source category (recognised SSO/SSOD, broad participation directory, funding cohort, peak body or service provider) and do not treat these as equivalent.
+- PR #11 merged: `2df242ad34d920f50b5421e8f59c6d7ed00d3346`; PR #12 merged: `8885c2c7ba2bfd55a8ff200056a60f0e3453d0dc`; PR #13 merged: `13ab192d8d5afce748c821d574eb11e982732b31`; PR #14 merged: `d817e17c55a1bc163a82ec83b1ec14481193c6b8`; PR #15 (NT/SA candidate registers) merged: `209d33e377ceadb23b1b0ad9a88ce94840793b4f`.
+- PR #15 head checks: Site Quality, CodeQL and Secret Scanning all completed successfully before merge.
+- PR #16 adds the Tasmania 2027–28 Active Industry Fund cohort: all 36 names and published award amounts are transcribed from Active Tasmania's November 2026 successful-applicants PDF. Funding award is kept separate from formal recognition, legal identity and national affiliation; identity checks remain open.
+- Next governance task: verify the legal/display names, national affiliations and service coverage of the 36 Tasmania funding recipients, then refresh NSW/Victoria/Queensland/WA against current official sources. Preserve source category (recognised SSO/SSOD, broad participation directory, funding cohort, peak body or service provider) and do not treat these as equivalent.
 - Next platform task: configure a non-production Cloudflare D1 staging environment only after secrets, Access groups, backup destination and rollback/restore test plan are reviewed. No remote D1 work has occurred.
+- No production deployment was requested. Worker deployment remains blocked by unavailable repository deployment secrets/configuration; do not describe it as deployed.
