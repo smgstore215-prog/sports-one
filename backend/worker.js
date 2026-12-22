@@ -344,11 +344,13 @@ async function handlePlatformApi(request, env, cors, url) {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) return json({ error: "Invalid role request ID." }, 400, cors);
     const now = new Date().toISOString();
     try {
-      const result = await env.DB.prepare("UPDATE role_requests SET status = 'cancelled', reviewed_at = ?, updated_at = ? WHERE id = ? AND user_id = ? AND status = 'pending'")
-        .bind(now, now, requestId, user.id).run();
-      if (!result.meta || result.meta.changes === 0) return json({ error: "Pending role request not found." }, 404, cors);
-      await env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) VALUES (?, ?, 'role.request.cancelled', 'role_request', ?, 'success', ?, '{}')")
-        .bind(crypto.randomUUID(), user.id, requestId, now).run();
+      const results = await env.DB.batch([
+        env.DB.prepare("UPDATE role_requests SET status = 'cancelled', reviewed_at = ?, updated_at = ? WHERE id = ? AND user_id = ? AND status = 'pending'")
+          .bind(now, now, requestId, user.id),
+        env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) VALUES (?, ?, 'role.request.cancelled', 'role_request', ?, 'success', ?, '{}')")
+          .bind(crypto.randomUUID(), user.id, requestId, now)
+      ]);
+      if (!results[0]?.meta || results[0].meta.changes === 0) return json({ error: "Pending role request not found." }, 404, cors);
       return json({ cancelled: true, requestId, status: "cancelled" }, 200, cors);
     } catch { return json({ error: "Unable to cancel this role request." }, 503, cors); }
   }
