@@ -1,6 +1,6 @@
 # Personalized Dashboard UI Prototype
 
-Open index.html directly in a browser. This is a static responsive design prototype with a client-side onboarding preference editor for primary field, multiple sports, skill level, goals and preferred language.
+Open index.html directly in a browser. This is a static responsive design prototype with a client-side field and multi-sport preference editor.
 
 It does not connect to authentication, an API, a database, live sports data or production services. The live sports tile is a product-scope preview only; real scores, commentary and updates require a licensed provider integration.
 

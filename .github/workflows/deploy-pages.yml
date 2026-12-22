@@ -1,0 +1,46 @@
+name: Deploy SPORTS ONE GitHub Pages demo
+
+on:
+  push:
+    branches:
+      - feature/sports-one-master-scope-ui-v1
+  workflow_dispatch:
+    inputs:
+      confirm_production_deploy:
+        description: 'Confirm that the current reviewed build is approved for public GitHub Pages deployment.'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_production_deploy == true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Prepare public Pages artifact
+        run: |
+          mkdir -p /tmp/sports-one-pages
+          rsync -a --exclude='prototypes/role-review-console/' ./ /tmp/sports-one-pages/
+      - name: Upload static site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/sports-one-pages
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,10 +1,19 @@
 # SPORTS ONE
 
-A responsive first-step homepage for **SPORTS ONE — Global Sports Super App**.
+> **App design preview:** [Open the responsive SPORTS ONE mobile app layouts](prototypes/app-design/index.html) — Home, Live & Match Centre, Discover, Training and Athlete Profile. [Integrated demo hub](demo/index.html).\n>\n> **Integrated demo:** [Open the SPORTS ONE product demo](demo/index.html) — existing homepage, sport hubs, clubs directory, account prototypes and project scope documents in one place. [Explore all 3 restored live-sports capabilities and 20 approved modules](demo/features.html). When GitHub Pages deployment is enabled, the public demo URL is `https://smgstore215-prog.github.io/sports-one/demo/`.
+
+A responsive first-step homepage for **SPORTS ONE — Australia-first sports discovery, built on a global-ready product architecture**.
+
+## GitHub Pages demo deployment
+
+The integrated preview is in [demo/index.html](demo/index.html), with the searchable [feature explorer](demo/features.html). The deployment workflow is [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml).
+
+**One-time repository setup:** open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. Then open **Actions → Deploy SPORTS ONE GitHub Pages demo → Run workflow**, select `feature/sports-one-master-scope-ui-v1`, and run it. Subsequent pushes to that feature branch trigger the workflow automatically. The expected project-site URL is `https://smgstore215-prog.github.io/sports-one/demo/`; use the deployment's reported page URL as the source of truth. This preview is not a production release, and PR #4 is intentionally not merged by this workflow.
+
 
 ## What's included
 
-- Responsive landing page for desktop and mobile
+- Responsive landing page for desktop and mobile\n- Responsive mobile-app design preview with five interactive screen layouts
 - Navigation to scores, news, fixtures, a searchable 51-category sport directory and platform services
 - Match-centre cards with clearly labelled illustrative/sample results
 - Fixture list with sport filters and date navigation
@@ -14,10 +23,19 @@ A responsive first-step homepage for **SPORTS ONE — Global Sports Super App**.
 - Individual match centre pages with event details, available score/result data, and on-demand timeline/statistics sections
 - Featured story and editorial story cards
 - Mobile navigation menu
-- Multi-sport directory with category filters and search across team, racquet, combat, motorsport, outdoor and digital sports\n- Australia sports clubs directory with 368 public-source starter listings across selected regions of Victoria, New South Wales, Queensland, South Australia, Western Australia, Tasmania, the ACT and Northern Territory, with search, region/suburb/sport/type filters, contact details where published, and source links; selected Brisbane listings have also had official club websites/contact details cross-checked
+- Multi-sport directory with category filters and search across team, racquet, combat, motorsport, outdoor and digital sports\n- Australia sports clubs directory with 473 public-source starter listings across selected regions of Victoria, New South Wales, Queensland, South Australia, Western Australia, Tasmania, the ACT and Northern Territory, with search, region/suburb/sport/type filters, contact details where published, and source links; listings without a confirmed region are explicitly labelled rather than assigned to a city by assumption; selected Brisbane listings have also had official club websites/contact details cross-checked
 - Platform services catalogue covering live scores, fixtures, match centre, standings, profiles, news, favourites, alerts, media, tournaments and statistics
 - Clear labels distinguishing available features, provider-dependent coverage and planned services
 - No framework or build tools required
+
+## Product scope, phased delivery and platform foundations
+
+- [Complete feature and service coverage register](docs/FEATURE-COVERAGE-REGISTER.md) — preserves the full approved scope, including all 20 additional sports modules and three restored live-sports services.
+- [Phased modules and platform foundations](docs/PHASED-MODULES-AND-PLATFORM-FOUNDATIONS.md) — separates later-phase capabilities from the foundations required first; no approved module is cancelled.
+- [Unified Sports Data Model](docs/UNIFIED-SPORTS-DATA-MODEL.md) — canonical identity, aliases, provenance, geography and deduplication design.
+- [Master pending-work continuity register](docs/PENDING-WORK-CONTINUITY-REGISTER.md) — carries all unfinished work across sessions.
+- Discover Sports is Australia-only until Australian coverage is reviewed and explicitly accepted. International discovery is not enabled by the homepage country selector.
+- The club quality audit supports human-readable output and a machine-readable JSON report: `node scripts/audit_clubs_directory.mjs --json`. Contract test: `node scripts/test_club_quality_audit.mjs`.
 
 ## Run locally
 
@@ -53,6 +71,10 @@ The Worker validates parameters, restricts browser origins using `ALLOWED_ORIGIN
 
 **Deployment is not automatic:** the Worker must be deployed separately to Cloudflare, and an API-FOOTBALL key and suitable subscription/coverage are required. The key must be configured with `npx wrangler secret put API_FOOTBALL_KEY`; never commit it or place it in frontend JavaScript. The gateway currently covers football only. Existing public TheSportsDB schedule integrations for cricket, basketball and tennis are unchanged.
 
+## Account backend staging gate
+
+The account, role-review and organization-delegation APIs are an initial foundation, not a deployed production identity platform. Before enabling them for real users, follow the [isolated Cloudflare D1 staging and rollback verification plan](docs/STAGING-D1-INTEGRATION-PLAN.md). It requires a separate staging database and Access application, real D1 batch rollback tests, and browser authorization checks. The GitHub HTTP contract suite uses a deterministic D1 test double and does not replace these checks. No staging or production Cloudflare resources are provisioned by this repository workflow.
+
 ## Project structure
 
 ```
@@ -76,7 +98,7 @@ sports-one/
 
 ## Sports directory and services
 
-Open `sports.html` from the homepage to browse the multi-sport directory. Open `clubs.html` to search the Australia sports clubs, academies, coaching providers and training facilities directory, currently containing 368 public-source starter listings. Coverage includes Victoria; selected Sydney Metro areas in New South Wales; selected Brisbane, Moreton Bay, Gold Coast and Sunshine Coast areas in Queensland; selected Adelaide Metro areas in South Australia; selected Perth Metro areas in Western Australia; selected Burnie, Sorell, East Coast, Launceston/Tamar and Hobart areas in Tasmania; Canberra-region sport organisations in the ACT; and selected Northern Territory clubs and sport providers. NSW entries draw from City of Parramatta and Waverley Council public club directories; Queensland entries draw from Queensland Government and City of Moreton Bay sources. South Australia, Western Australia, Tasmania, ACT and NT entries draw from relevant local council, government and sports association directories linked on the Clubs page. Coverage is selective, not a complete state or national register. Contact details are displayed only where published by the source; listings without a published phone, email, website or address are not assumed to have one. Every listing has a public source link in the directory. Victorian entries cover Melbourne, Ballarat and Central Highlands, Greater Geelong and Bellarine, Bendigo and Loddon Mallee, and Gippsland and Latrobe Valley, and are seeded from local-government and association sources including Moonee Valley, Glen Eira, Merri-bek, City of Ballarat, Greater Geelong, Athletics Victoria, Dragon Boat Victoria, Indoor Sports Victoria and RMIT. The directory includes region, suburb, sport and organisation-type filters, browser-local saved favourites, detailed organisation profile dialogs, side-by-side comparison for up to three selected listings, and a join / trial enquiry form that prepares an email to listed club contacts. Listings include public contact details and official links where found; reconfirm current information with each organisation before visiting or enrolling. Saved favourites are stored in the visitor’s browser and are not synced between devices. Profiles display only fields present in the directory; comparison does not infer or rank fees, age suitability, availability or service quality. The join / trial flow supports a Cloudflare Worker POST /api/clubs/enquiries endpoint backed by D1 for persistent intake once configured. Until the API base URL and D1 database are configured and deployed, it falls back to preparing an email in the visitor’s email application. Enquiries do not confirm bookings or complete registrations. Listings without a published email address show the organisation’s other available contact links instead. The directory is a starter set, not a complete register of every Victorian provider. It includes 51 sport categories across team sports, racquet sports, combat sports, motorsport, individual/outdoor activities and digital competition, with search and category filters. Football, cricket, basketball and tennis link to their current event hubs. Other categories are directory entries only until dedicated data coverage is connected.
+Open `sports.html` from the homepage to browse the multi-sport directory. Open `clubs.html` to search the Australia sports clubs, academies, coaching providers and training facilities directory, currently containing 473 public-source starter listings. Coverage includes Victoria; selected Sydney Metro areas in New South Wales; selected Brisbane, Moreton Bay, Gold Coast and Sunshine Coast areas in Queensland; selected Adelaide Metro areas in South Australia; selected Perth Metro areas in Western Australia; selected Burnie, Sorell, East Coast, Launceston/Tamar and Hobart areas in Tasmania; Canberra-region sport organisations in the ACT; and selected Northern Territory clubs and sport providers. NSW entries draw from City of Parramatta and Waverley Council public club directories; Queensland entries draw from Queensland Government and City of Moreton Bay sources. South Australia, Western Australia, Tasmania, ACT and NT entries draw from relevant local council, government and sports association directories linked on the Clubs page. Coverage is selective, not a complete state or national register. Contact details are displayed only where published by the source; listings without a published phone, email, website or address are not assumed to have one. Every listing has a public source link in the directory. Victorian entries cover Melbourne, Ballarat and Central Highlands, Greater Geelong and Bellarine, Bendigo and Loddon Mallee, and Gippsland and Latrobe Valley, and are seeded from local-government and association sources including Moonee Valley, Glen Eira, Merri-bek, City of Ballarat, Greater Geelong, Athletics Victoria, Dragon Boat Victoria, Indoor Sports Victoria and RMIT. The directory includes region, suburb, sport and organisation-type filters, browser-local saved favourites, detailed organisation profile dialogs, side-by-side comparison for up to three selected listings, and a join / trial enquiry form that prepares an email to listed club contacts. Listings include public contact details and official links where found; reconfirm current information with each organisation before visiting or enrolling. Saved favourites are stored in the visitor’s browser and are not synced between devices. Profiles display only fields present in the directory; comparison does not infer or rank fees, age suitability, availability or service quality. The join / trial flow supports a Cloudflare Worker POST /api/clubs/enquiries endpoint backed by D1 for persistent intake once configured. Until the API base URL and D1 database are configured and deployed, it falls back to preparing an email in the visitor’s email application. Enquiries do not confirm bookings or complete registrations. Listings without a published email address show the organisation’s other available contact links instead. The directory is a starter set, not a complete register of every Victorian provider. It includes 140 searchable sport and discipline entries across team, racquet and precision, aquatic, endurance, combat, gymnastics and judged, equestrian and rural, motor/air/snow, adaptive/inclusive, and digital categories, with search and category filters. Some entries are related variants or participation pathways, not separate governing bodies. Football, cricket, basketball and tennis link to their current event hubs. Other categories are directory entries only until dedicated data coverage is connected.
 
 The services catalogue describes live scores, fixtures, match centre, tables, team profiles, news, favourites, alerts, highlights, tournaments, player statistics and global competition coverage. It labels current, partial, provider-dependent and planned functionality honestly; it does not imply that unconnected services are already operational.
 
@@ -91,9 +113,9 @@ A private dashboard shell is available at [admin.html](admin.html). It displays 
 The homepage now includes a fan toolkit with quick links to the fixture calendar, favourite sports, Victoria club finder and full sports directory. Visitors can save or remove Football, Cricket, Basketball and Tennis as favourites; this preference is stored locally in that browser only and is not synced between devices. The homepage sports search filters those hub tiles. The fixture date view can export currently visible provider-returned fixtures as an `.ics` calendar file. The export uses the selected date and provider-returned event names/times; where a provider does not supply a time, the event is exported as an all-day entry. Calendar export is a convenience, not a guaranteed reminder or live update service.
 
 
-## Worldwide expansion direction
+## Australia-first delivery priority
 
-SPORTS ONE is designed for a worldwide audience, not only Melbourne or Victoria. The sports taxonomy and sport hubs are intended to support international competitions and audiences. Current data integrations are limited: TheSportsDB date-based events for selected sports and an undeployed Cloudflare API-FOOTBALL gateway for football. A sports category being listed does not mean every country or competition has a live feed. The clubs directory currently contains 368 selected Australian public-source starter listings across all states and territories; it is not yet a complete national or global directory. International club and academy listings will be added country by country using verified local association, governing-body, council and club sources.
+SPORTS ONE is designed to support a worldwide audience over time, but current Discover Sports delivery is Australia-only. Complete and review Australian sport taxonomy, national/state governing-body mapping, local club discovery, competition-source mapping and data-quality coverage before adding any other country. Do not expose international country discovery as part of the active Discover Sports rollout until the Australian pass is accepted. The platform architecture may remain internationally extensible. Current data integrations are limited: TheSportsDB date-based events for selected sports and an undeployed Cloudflare API-FOOTBALL gateway for football. A sports category being listed does not mean every country or competition has a live feed. The clubs directory currently contains 473 selected Australian public-source starter listings across all states and territories; it is not yet a complete national or global directory. International club and academy listings are deferred until the Australian Discover Sports scope is complete and accepted.
 
 Planned global platform foundations: city-level discovery; timezone-aware fixtures; multilingual UI; international club/academy directories; provider coverage and attribution tracking; and privacy, consent and data-retention practices appropriate to launch markets. The football hub now retrieves the provider's available soccer league catalogue and lets visitors filter those listed competitions by the country value supplied by TheSportsDB. This is limited to the provider's current catalogue and does not guarantee fixtures, standings or complete national coverage for every listed competition. Prioritise one region at a time and verify local data and legal requirements before publishing listings or accepting personal enquiries.
 
@@ -151,3 +173,42 @@ Additional verified club-level contacts: Nightcliff Tigers Netball, Hockey, Base
 ## Search engine discovery
 
 The public site publishes a `robots.txt` file that points crawlers to the XML sitemap. The sitemap lists the public homepage, sport directory, current sport hubs, clubs directory and security information page. The administration shell is marked `noindex, nofollow` so crawlers can read and respect its indexing directive. Match-centre URLs are not listed because each page requires a provider event ID query parameter. Search engine indexing and ranking are controlled by the search providers and are not guaranteed by publishing these files.
+
+
+## SPORTS ONE account API foundation
+
+The feature branch adds an initial Cloudflare Access-authenticated account API and D1 migration for SPORTS ONE ID. See [platform foundation architecture](docs/PLATFORM-FOUNDATION-ARCHITECTURE.md), [master product scope](docs/MASTER-PRODUCT-SCOPE-v1.1.md), and [backend setup](backend/README.md). The new endpoints support a signed-in user's basic profile and personalized field / multi-sport preferences. They require a configured Cloudflare Access application, D1 database binding and applied migrations; committing the code does not deploy or configure these services. The current implementation is an initial foundation, not a complete public account sign-up and recovery system.
+
+
+## Complete feature coverage
+
+The complete no-omission checklist is [docs/FEATURE-COVERAGE-REGISTER.md](docs/FEATURE-COVERAGE-REGISTER.md). It inventories existing repository services, every core platform capability, all three restored live-sports requirements, all 20 approved sports modules, user roles and platform-wide security/privacy/accessibility/operations requirements. Use it with the [master scope](docs/MASTER-PRODUCT-SCOPE-v1.1.md) and [development roadmap](docs/DEVELOPMENT-ROADMAP.md) to track delivery. A catalogue card, mock-up, schema or unconfigured endpoint is not considered a completed service.
+
+
+## Authorization and role controls
+
+See [docs/ROLE-PERMISSION-MATRIX.md](docs/ROLE-PERMISSION-MATRIX.md) for the role catalogue, permission families, role lifecycle, organization scoping and sensitive-data access rules. Roles are explicitly granted and enforced server-side; onboarding preferences never grant permissions.
+
+
+## Smart Hybrid Auto-Update foundation
+
+The adopted update strategy is documented in [Smart Hybrid Auto-Update Architecture](docs/SMART-HYBRID-AUTO-UPDATE-ARCHITECTURE.md). The opt-in browser helper is [assets/js/smart-updates.js](assets/js/smart-updates.js), with a Node contract test in [scripts/test_smart_updates.mjs](scripts/test_smart_updates.mjs).
+
+The helper supports conditional ETag refreshes, component callbacks, visibility-aware polling and online/offline status. It is intentionally not wired to pages until trusted endpoints and data-source contracts exist; current pages do not become live merely by adding this helper. Provider licensing, API deployment and freshness labelling remain required for live sports data.
+
+
+Australia directory research sources and data-entry rules are tracked in [docs/AUSTRALIA-CLUBS-SOURCE-REGISTER.md](docs/AUSTRALIA-CLUBS-SOURCE-REGISTER.md). The current directory includes a first Melbourne Metro import batch from an official local-council source; this remains a starter directory, not a complete or independently verified statewide register.
+
+
+## Australia-wide sports category coverage
+
+See [SPORTS ONE — Australia-first sports category coverage](docs/SPORTS-CATEGORY-COVERAGE-AUSTRALIA.md) and [Australia national sport governance map](docs/AUSTRALIA-NATIONAL-SPORT-GOVERNANCE-MAP.md) and [Victoria state sport governance register](docs/VICTORIA-STATE-SPORT-GOVERNANCE-REGISTER.md) and [NSW state sport governance register](docs/NSW-STATE-SPORT-GOVERNANCE-REGISTER.md) and [Queensland state sport governance register](docs/QUEENSLAND-STATE-SPORT-GOVERNANCE-REGISTER.md) for the master sports taxonomy, national/state source hierarchy, per-sport coverage checklist and Australia-first delivery sequence. This is a coverage plan, not a claim that every sport already has verified clubs or live data.
+
+
+## Membership, subscription and payment management
+
+The complete approved specification is [docs/MEMBERSHIP-SUBSCRIPTION-PAYMENT-SPEC.md](docs/MEMBERSHIP-SUBSCRIPTION-PAYMENT-SPEC.md). It covers Free, PLUS, PRO, COACH, CLUB, ORGANISATION and FAMILY plans; Store and one-time purchases; Purchase Dashboard; subscriptions; payments, invoices and refunds; entitlements; family/gift membership; organisation billing; admin, analytics, security and launch gates. This is approved scope, not a claim that checkout or recurring payments are connected. Real payments remain blocked on provider selection/contracts, server verification, signed webhooks, pricing approval, tax/legal review and applicable Apple/Google policy review.
+
+## Master pending-work continuity register
+
+Use [docs/PENDING-WORK-CONTINUITY-REGISTER.md](docs/PENDING-WORK-CONTINUITY-REGISTER.md) at every development checkpoint. It retains Australia-first sports discovery, all sport categories, club/governance research, Smart Hybrid Auto-Update, account/staging/security work, live-sports rights, all existing modules and the newly approved Membership/Subscription/Payment scope. Items are not complete until evidence is recorded.

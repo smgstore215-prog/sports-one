@@ -41,7 +41,7 @@ function corsHeaders(request, env) {
   if (!allowed.includes(origin)) return null;
   return {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Vary": "Origin"
   };
@@ -162,6 +162,347 @@ async function handleClubEnquiry(request, env, cors) {
 }
 
 
+const PLATFORM_SKILL_LEVELS = new Set(["beginner", "intermediate", "advanced", "professional", "recreational"]);
+function decodeJwtPart(value) {
+  const padded = value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4);
+  return Uint8Array.from(atob(padded), char => char.charCodeAt(0));
+}
+async function verifyPlatformIdentity(request, env) {
+  const assertion = request.headers.get("Cf-Access-Jwt-Assertion") || "";
+  const parts = assertion.split(".");
+  if (parts.length !== 3 || !env.AUTH_ACCESS_TEAM_DOMAIN || !env.AUTH_ACCESS_AUD) return null;
+  try {
+    const header = JSON.parse(new TextDecoder().decode(decodeJwtPart(parts[0])));
+    const claims = JSON.parse(new TextDecoder().decode(decodeJwtPart(parts[1])));
+    const issuer = env.AUTH_ACCESS_TEAM_DOMAIN.replace(/\/+$/, "");
+    const now = Math.floor(Date.now() / 1000);
+    const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+    if (header.alg !== "RS256" || !header.kid || claims.iss !== issuer) return null;
+    if (!audiences.includes(env.AUTH_ACCESS_AUD) || !claims.sub || !claims.email) return null;
+    if (!Number.isFinite(claims.exp) || claims.exp <= now) return null;
+    if (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now)) return null;
+    const certResponse = await fetch(issuer + "/cdn-cgi/access/certs", { cf: { cacheTtl: 300, cacheEverything: true } });
+    if (!certResponse.ok) return null;
+    const certs = await certResponse.json();
+    const jwk = (certs.keys || []).find(key => key.kid === header.kid);
+    if (!jwk) return null;
+    const publicKey = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", publicKey, decodeJwtPart(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
+    if (!valid) return null;
+    const email = cleanText(String(claims.email), 150).toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+    return { issuer, subject: String(claims.sub).slice(0, 255), email, displayName: cleanText(String(claims.name || email.split("@")[0]), 100) || email, groups: Array.isArray(claims.groups) ? claims.groups.filter(value => typeof value === "string").slice(0, 100) : [] };
+  } catch { return null; }
+}
+async function resolvePlatformUser(identity, env) {
+  const existing = await env.DB.prepare("SELECT id, display_name, preferred_language, account_status FROM platform_users WHERE identity_issuer = ? AND identity_subject = ?")
+    .bind(identity.issuer, identity.subject).first();
+  if (existing) {
+    if (existing.account_status !== "active") return null;
+    await env.DB.prepare("UPDATE platform_users SET email_normalized = ?, updated_at = ? WHERE id = ?")
+      .bind(identity.email, new Date().toISOString(), existing.id).run();
+    return existing;
+  }
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  try {
+    await env.DB.prepare("INSERT INTO platform_users (id, identity_issuer, identity_subject, email_normalized, display_name, preferred_language, account_status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'en', 'active', ?, ?)")
+      .bind(id, identity.issuer, identity.subject, identity.email, identity.displayName, now, now).run();
+  } catch {
+    // A concurrent first login may have created this identity already.
+  }
+  const created = await env.DB.prepare("SELECT id, display_name, preferred_language, account_status FROM platform_users WHERE identity_issuer = ? AND identity_subject = ?")
+    .bind(identity.issuer, identity.subject).first();
+  return created && created.account_status === "active" ? created : null;
+}
+
+async function handleRoleReviewApi(request, env, cors, url) {
+  if (!env.DB) return json({ error: "Role review service is not configured." }, 503, cors);
+  const identity = await verifyPlatformIdentity(request, env);
+  if (!identity) return json({ error: "A valid signed-in account is required." }, 401, cors);
+  const reviewerGroup = cleanText(env.AUTH_ACCESS_ROLE_REVIEW_GROUP_ID || "", 128);
+  const grantGroup = cleanText(env.AUTH_ACCESS_ROLE_GRANT_GROUP_ID || "", 128);
+  const platformReviewer = Boolean(reviewerGroup && identity.groups.includes(reviewerGroup));
+  const platformCanGrant = Boolean(platformReviewer && grantGroup && identity.groups.includes(grantGroup));
+  let reviewer;
+  try { reviewer = await resolvePlatformUser(identity, env); }
+  catch { return json({ error: "Unable to load reviewer account." }, 503, cors); }
+  if (!reviewer) return json({ error: "Reviewer account is unavailable." }, 403, cors);
+
+  const delegationMatch = url.pathname.match(/^\/api\/admin\/organizations\/([A-Za-z0-9_-]{2,80})\/role-reviewers$/);
+  if (delegationMatch && request.method === "POST") {
+    const organizationId = delegationMatch[1];
+    if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
+    const declaredLength = request.headers.get("Content-Length");
+    if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) return json({ error: "Request is too large." }, 413, cors);
+    let raw;
+    try { raw = await readLimitedBody(request, 4096); } catch { return json({ error: "A valid UTF-8 request body is required." }, 400, cors); }
+    if (raw === null) return json({ error: "Request is too large." }, 413, cors);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        typeof body.reviewerUserId !== "string" || !body.reviewerUserId.trim() || body.reviewerUserId.length > 128 ||
+        body.reviewerUserId === reviewer.id ||
+        typeof body.canReview !== "boolean" || typeof body.canGrant !== "boolean" || typeof body.canRevoke !== "boolean" ||
+        body.canGrant && !body.canReview || body.canRevoke && !body.canReview ||
+        (body.active !== undefined && typeof body.active !== "boolean") ||
+        (body.expiresAt !== undefined && body.expiresAt !== null && (typeof body.expiresAt !== "string" || !Number.isFinite(Date.parse(body.expiresAt))))) {
+      return json({ error: "Provide a different reviewerUserId, boolean review/grant/revoke capabilities and an optional valid expiry." }, 400, cors);
+    }
+    const active = body.active !== false;
+    if (active && !body.canReview) return json({ error: "An active delegation must include review permission." }, 400, cors);
+    const expiresAt = body.expiresAt ? new Date(body.expiresAt).toISOString() : null;
+    const now = new Date().toISOString();
+    if (expiresAt && expiresAt <= now) return json({ error: "Delegation expiry must be in the future." }, 400, cors);
+    try {
+      const owner = await env.DB.prepare("SELECT 1 AS allowed FROM organization_memberships membership JOIN organizations organization ON organization.id = membership.organization_id WHERE membership.organization_id = ? AND membership.user_id = ? AND membership.membership_status = 'active' AND membership.membership_role IN ('owner','admin') AND (? = 0 OR organization.status = 'verified') LIMIT 1")
+        .bind(organizationId, reviewer.id, active ? 1 : 0).first();
+      if (!owner) return json({ error: "Only an active organization owner or admin can manage reviewer delegations." }, 403, cors);
+      const target = await env.DB.prepare("SELECT 1 AS active FROM platform_users WHERE id = ? AND account_status = 'active' LIMIT 1").bind(body.reviewerUserId).first();
+      if (active && !target) return json({ error: "The delegated reviewer account is unavailable." }, 404, cors);
+      const results = await env.DB.batch([
+        env.DB.prepare("INSERT INTO organization_role_reviewer_delegations (id, organization_id, reviewer_user_id, delegated_by_user_id, can_review, can_grant, can_revoke, created_at, expires_at, revoked_at) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM organization_memberships membership JOIN organizations organization ON organization.id = membership.organization_id WHERE membership.organization_id = ? AND membership.user_id = ? AND membership.membership_status = 'active' AND membership.membership_role IN ('owner','admin') AND (? = 0 OR organization.status = 'verified')) AND (? = 0 OR EXISTS (SELECT 1 FROM platform_users WHERE id = ? AND account_status = 'active')) ON CONFLICT(organization_id, reviewer_user_id) DO UPDATE SET delegated_by_user_id=excluded.delegated_by_user_id, can_review=excluded.can_review, can_grant=excluded.can_grant, can_revoke=excluded.can_revoke, created_at=excluded.created_at, expires_at=excluded.expires_at, revoked_at=excluded.revoked_at")
+          .bind(crypto.randomUUID(), organizationId, body.reviewerUserId, reviewer.id, active ? 1 : 0, active && body.canGrant ? 1 : 0, active && body.canRevoke ? 1 : 0, now, active ? expiresAt : null, active ? null : now, organizationId, reviewer.id, active ? 1 : 0, active ? 1 : 0, body.reviewerUserId),
+        env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) SELECT ?, ?, ?, 'organization_role_reviewer_delegation', ?, 'success', ?, ? WHERE EXISTS (SELECT 1 FROM organization_role_reviewer_delegations WHERE organization_id = ? AND reviewer_user_id = ? AND delegated_by_user_id = ? AND created_at = ?)")
+          .bind(crypto.randomUUID(), reviewer.id, active ? "organization.role_reviewer.delegated" : "organization.role_reviewer.revoked", organizationId, now, JSON.stringify({ reviewerUserId: body.reviewerUserId, canReview: active && body.canReview, canGrant: active && body.canGrant, canRevoke: active && body.canRevoke, expiresAt: active ? expiresAt : null }), organizationId, body.reviewerUserId, reviewer.id, now)
+      ]);
+      if (!results[0]?.meta || results[0].meta.changes === 0) return json({ error: "Delegation was not saved; verify the owner/admin membership and target account status." }, 403, cors);
+      return json({ saved: true, active, organizationId, reviewerUserId: body.reviewerUserId }, 200, cors);
+    } catch { return json({ error: "Unable to save organization reviewer delegation. Confirm migration 0004." }, 503, cors); }
+  }
+
+  if (url.pathname === "/api/admin/role-assignments/revoke" && request.method === "POST") {
+    const revokeGroup = cleanText(env.AUTH_ACCESS_ROLE_REVOKE_GROUP_ID || "", 128);
+    const platformCanRevoke = Boolean(platformReviewer && revokeGroup && identity.groups.includes(revokeGroup));
+    if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
+    const declaredLength = request.headers.get("Content-Length");
+    if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) return json({ error: "Request is too large." }, 413, cors);
+    let raw;
+    try { raw = await readLimitedBody(request, 4096); } catch { return json({ error: "A valid UTF-8 request body is required." }, 400, cors); }
+    if (raw === null) return json({ error: "Request is too large." }, 413, cors);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        typeof body.targetUserId !== "string" || !body.targetUserId.trim() || body.targetUserId.length > 128 ||
+        typeof body.roleKey !== "string" || !/^[a-z][a-z0-9_]{1,79}$/.test(body.roleKey) ||
+        !["global", "organization", "resource"].includes(body.scopeType) ||
+        (body.scopeType === "global" ? body.scopeId !== "" : typeof body.scopeId !== "string" || !body.scopeId.trim() || body.scopeId.length > 180) ||
+        (body.reason !== undefined && typeof body.reason !== "string")) {
+      return json({ error: "Provide targetUserId, roleKey, exact scopeType/scopeId and an optional text reason." }, 400, cors);
+    }
+    if (body.targetUserId === reviewer.id) return json({ error: "Reviewers cannot revoke their own assignments through this endpoint." }, 403, cors);
+    if (["platform_admin", "super_admin"].includes(body.roleKey)) return json({ error: "Privileged platform roles require the separate break-glass process." }, 403, cors);
+    const reason = cleanText(body.reason || "", 1000);
+    const now = new Date().toISOString();
+    try {
+      const results = await env.DB.batch([
+        env.DB.prepare("UPDATE role_assignment_scopes SET revoked_at = ? WHERE user_id = ? AND scope_type = ? AND scope_id = ? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?) AND role_id = (SELECT id FROM platform_roles WHERE role_key = ?) AND EXISTS (SELECT 1 FROM user_role_assignments assignment JOIN platform_users target ON target.id = assignment.user_id WHERE assignment.user_id = role_assignment_scopes.user_id AND assignment.role_id = role_assignment_scopes.role_id AND target.account_status = 'active') AND (? = 1 OR (scope_type = 'organization' AND EXISTS (SELECT 1 FROM organization_role_reviewer_delegations delegation JOIN organizations delegated_org ON delegated_org.id = delegation.organization_id AND delegated_org.status = 'verified' WHERE delegation.organization_id = role_assignment_scopes.scope_id AND delegation.reviewer_user_id = ? AND delegation.can_revoke = 1 AND delegation.revoked_at IS NULL AND (delegation.expires_at IS NULL OR delegation.expires_at > ?) AND EXISTS (SELECT 1 FROM organization_memberships delegator_membership WHERE delegator_membership.organization_id = delegation.organization_id AND delegator_membership.user_id = delegation.delegated_by_user_id AND delegator_membership.membership_status = 'active' AND delegator_membership.membership_role IN ('owner','admin')))))")
+          .bind(now, body.targetUserId, body.scopeType, body.scopeId, now, body.roleKey, platformCanRevoke ? 1 : 0, reviewer.id, now),
+        env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) SELECT ?, ?, 'role.assignment.revoked', 'user_role_assignment', ?, 'success', ?, ? WHERE EXISTS (SELECT 1 FROM role_assignment_scopes scope JOIN platform_roles role ON role.id = scope.role_id WHERE scope.user_id = ? AND role.role_key = ? AND scope.scope_type = ? AND scope.scope_id = ? AND scope.revoked_at = ?)")
+          .bind(crypto.randomUUID(), reviewer.id, body.targetUserId, now, JSON.stringify({ roleKey: body.roleKey, scopeType: body.scopeType, scopeId: body.scopeId, reason }), body.targetUserId, body.roleKey, body.scopeType, body.scopeId, now)
+      ]);
+      if (!results[0]?.meta || results[0].meta.changes === 0) return json({ error: "No matching active role scope was found." }, 409, cors);
+      return json({ revoked: true, targetUserId: body.targetUserId, roleKey: body.roleKey, scopeType: body.scopeType, scopeId: body.scopeId }, 200, cors);
+    } catch { return json({ error: "Unable to revoke this role scope." }, 503, cors); }
+  }
+
+  if (url.pathname === "/api/admin/role-requests" && request.method === "GET") {
+    const status = url.searchParams.get("status") || "pending";
+    if (!["pending", "approved", "rejected"].includes(status)) return json({ error: "Invalid queue status." }, 400, cors);
+    try {
+      const result = await env.DB.prepare("SELECT request.id, request.user_id, applicant.display_name AS applicant_name, role.role_key, role.display_name AS role_name, request.requested_scope, request.organization_id, organization.name AS organization_name, request.evidence_reference, request.applicant_note, request.status, request.created_at FROM role_requests request JOIN platform_users applicant ON applicant.id = request.user_id JOIN platform_roles role ON role.id = request.role_id LEFT JOIN organizations organization ON organization.id = request.organization_id WHERE request.status = ? AND (? = 1 OR (request.requested_scope = 'organization' AND EXISTS (SELECT 1 FROM organization_role_reviewer_delegations delegation JOIN organizations delegated_org ON delegated_org.id = delegation.organization_id AND delegated_org.status = 'verified' WHERE delegation.organization_id = request.organization_id AND delegation.reviewer_user_id = ? AND delegation.can_review = 1 AND delegation.revoked_at IS NULL AND (delegation.expires_at IS NULL OR delegation.expires_at > ?) AND EXISTS (SELECT 1 FROM organization_memberships delegator_membership WHERE delegator_membership.organization_id = delegation.organization_id AND delegator_membership.user_id = delegation.delegated_by_user_id AND delegator_membership.membership_status = 'active' AND delegator_membership.membership_role IN ('owner','admin'))))) ORDER BY request.created_at ASC LIMIT 100")
+        .bind(status, platformReviewer ? 1 : 0, reviewer.id, new Date().toISOString()).all();
+      return json({ requests: result.results || [] }, 200, cors);
+    } catch { return json({ error: "Unable to load the role review queue. Confirm migration 0003." }, 503, cors); }
+  }
+
+  const match = url.pathname.match(/^\/api\/admin\/role-requests\/([0-9a-f-]{36})\/review$/i);
+  if (!match || request.method !== "POST") return json({ error: "Route not found." }, 404, cors);
+  const requestId = match[1];
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) return json({ error: "Invalid role request ID." }, 400, cors);
+  if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
+  const declaredLength = request.headers.get("Content-Length");
+  if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) return json({ error: "Request is too large." }, 413, cors);
+  let raw;
+  try { raw = await readLimitedBody(request, 4096); } catch { return json({ error: "A valid UTF-8 request body is required." }, 400, cors); }
+  if (raw === null) return json({ error: "Request is too large." }, 413, cors);
+  let body;
+  try { body = JSON.parse(raw); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
+  if (!body || typeof body !== "object" || Array.isArray(body) || !["approved", "rejected"].includes(body.decision) ||
+      (body.reviewerNote !== undefined && typeof body.reviewerNote !== "string")) {
+    return json({ error: "Decision must be approved or rejected; reviewerNote must be text." }, 400, cors);
+  }
+  const reviewerNote = cleanText(body.reviewerNote || "", 2000);
+  const now = new Date().toISOString();
+  try {
+    const statements = [
+      env.DB.prepare("UPDATE role_requests SET status = ?, reviewed_by = ?, reviewed_at = ?, reviewer_note = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND EXISTS (SELECT 1 FROM platform_users applicant WHERE applicant.id = role_requests.user_id AND applicant.account_status = 'active') AND (role_requests.requested_scope = 'global' OR EXISTS (SELECT 1 FROM organization_memberships membership WHERE membership.user_id = role_requests.user_id AND membership.organization_id = role_requests.organization_id AND membership.membership_status = 'active')) AND role_requests.user_id <> ? AND (? = 'rejected' OR role_requests.requested_scope = 'global' OR EXISTS (SELECT 1 FROM organizations approval_org WHERE approval_org.id = role_requests.organization_id AND approval_org.status = 'verified')) AND (? = 1 OR (role_requests.requested_scope = 'organization' AND EXISTS (SELECT 1 FROM organization_role_reviewer_delegations delegation JOIN organizations delegated_org ON delegated_org.id = delegation.organization_id AND delegated_org.status = 'verified' WHERE delegation.organization_id = role_requests.organization_id AND delegation.reviewer_user_id = ? AND delegation.can_review = 1 AND (? = 'rejected' OR delegation.can_grant = 1) AND delegation.revoked_at IS NULL AND (delegation.expires_at IS NULL OR delegation.expires_at > ?) AND EXISTS (SELECT 1 FROM organization_memberships delegator_membership WHERE delegator_membership.organization_id = delegation.organization_id AND delegator_membership.user_id = delegation.delegated_by_user_id AND delegator_membership.membership_status = 'active' AND delegator_membership.membership_role IN ('owner','admin'))))) AND (? = 'rejected' OR (NOT EXISTS (SELECT 1 FROM platform_roles protected_role WHERE protected_role.id = role_requests.role_id AND protected_role.role_key IN ('platform_admin','super_admin')) AND NOT EXISTS (SELECT 1 FROM role_assignment_scopes active_scope WHERE active_scope.user_id = role_requests.user_id AND active_scope.role_id = role_requests.role_id AND active_scope.scope_type = CASE role_requests.requested_scope WHEN 'global' THEN 'global' ELSE 'organization' END AND active_scope.scope_id = CASE role_requests.requested_scope WHEN 'global' THEN '' ELSE role_requests.organization_id END AND active_scope.revoked_at IS NULL AND (active_scope.expires_at IS NULL OR active_scope.expires_at > ?))))")
+        .bind(body.decision, reviewer.id, now, reviewerNote, now, requestId, reviewer.id, body.decision, (body.decision === "approved" ? platformCanGrant : platformReviewer) ? 1 : 0, reviewer.id, body.decision, now, body.decision, now)
+    ];
+    if (body.decision === "approved") {
+      statements.push(
+        env.DB.prepare("INSERT OR IGNORE INTO user_role_assignments (user_id, role_id, granted_by, granted_at) SELECT request.user_id, request.role_id, ?, ? FROM role_requests request WHERE request.id = ? AND request.status = 'approved' AND request.reviewed_by = ? AND request.reviewed_at = ? AND NOT EXISTS (SELECT 1 FROM platform_roles protected_role WHERE protected_role.id = request.role_id AND protected_role.role_key IN ('platform_admin','super_admin')) AND (request.requested_scope = 'global' OR EXISTS (SELECT 1 FROM organizations approval_org WHERE approval_org.id = request.organization_id AND approval_org.status = 'verified'))")
+          .bind(reviewer.id, now, requestId, reviewer.id, now),
+        env.DB.prepare("INSERT INTO role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at, expires_at, revoked_at) SELECT request.user_id, request.role_id, CASE request.requested_scope WHEN 'global' THEN 'global' ELSE 'organization' END, CASE request.requested_scope WHEN 'global' THEN '' ELSE request.organization_id END, ?, NULL, NULL FROM role_requests request JOIN user_role_assignments assignment ON assignment.user_id = request.user_id AND assignment.role_id = request.role_id WHERE request.id = ? AND request.status = 'approved' AND request.reviewed_by = ? AND request.reviewed_at = ? ON CONFLICT(user_id, role_id, scope_type, scope_id) DO UPDATE SET granted_at = excluded.granted_at, expires_at = NULL, revoked_at = NULL")
+          .bind(now, requestId, reviewer.id, now)
+      );
+    }
+    statements.push(
+      env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) SELECT ?, ?, ?, 'role_request', ?, 'success', ?, ? WHERE EXISTS (SELECT 1 FROM role_requests WHERE id = ? AND status = ? AND reviewed_by = ? AND reviewed_at = ?)")
+        .bind(crypto.randomUUID(), reviewer.id, body.decision === "approved" ? "role.request.approved" : "role.request.rejected", requestId, now, JSON.stringify({ decision: body.decision }), requestId, body.decision, reviewer.id, now)
+    );
+    const results = await env.DB.batch(statements);
+    if (!results[0]?.meta || results[0].meta.changes === 0) {
+      return json({ error: "Request is no longer pending or no longer eligible for this decision." }, 409, cors);
+    }
+    return json({ reviewed: true, requestId, status: body.decision, roleGranted: body.decision === "approved" }, 200, cors);
+  } catch { return json({ error: "Unable to complete the role review transaction." }, 503, cors); }
+}
+
+async function handlePlatformApi(request, env, cors, url) {
+  if (!env.DB) return json({ error: "Account service is not configured. Apply the platform D1 migration first." }, 503, cors);
+  const identity = await verifyPlatformIdentity(request, env);
+  if (!identity) return json({ error: "A valid signed-in SPORTS ONE account is required." }, 401, cors);
+  let user;
+  try { user = await resolvePlatformUser(identity, env); }
+  catch { return json({ error: "Unable to load the account profile." }, 503, cors); }
+  if (!user) return json({ error: "This account is unavailable. Contact support." }, 403, cors);
+  if (request.method === "GET" && url.pathname === "/api/v1/me") {
+    const roles = await env.DB.prepare("SELECT DISTINCT role.role_key, role.display_name FROM user_role_assignments assignment JOIN platform_roles role ON role.id = assignment.role_id JOIN role_assignment_scopes scope ON scope.user_id = assignment.user_id AND scope.role_id = assignment.role_id WHERE assignment.user_id = ? AND scope.revoked_at IS NULL AND (scope.expires_at IS NULL OR scope.expires_at > ?)")
+      .bind(user.id, new Date().toISOString()).all();
+    return json({ user: { id: user.id, displayName: user.display_name, preferredLanguage: user.preferred_language }, roles: roles.results || [] }, 200, cors);
+  }
+  if (url.pathname === "/api/v1/me/preferences" && request.method === "GET") {
+    const row = await env.DB.prepare("SELECT primary_field, sports_json, skill_level, goals_json, discover_nearby, updated_at FROM user_preferences WHERE user_id = ?")
+      .bind(user.id).first();
+    return json({ preferences: row ? {
+      primaryField: row.primary_field,
+      sports: JSON.parse(row.sports_json),
+      skillLevel: row.skill_level,
+      goals: JSON.parse(row.goals_json),
+      discoverNearby: Boolean(row.discover_nearby),
+      preferredLanguage: user.preferred_language,
+      updatedAt: row.updated_at
+    } : { primaryField: null, sports: [], skillLevel: null, goals: [], discoverNearby: false, preferredLanguage: user.preferred_language, updatedAt: null } }, 200, cors);
+  }
+  if (url.pathname === "/api/v1/me/preferences" && request.method === "PUT") {
+    if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
+    const declaredLength = request.headers.get("Content-Length");
+    if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 8192)) return json({ error: "Request is too large." }, 413, cors);
+    let raw;
+    try { raw = await readLimitedBody(request, 8192); } catch { return json({ error: "A valid UTF-8 request body is required." }, 400, cors); }
+    if (raw === null) return json({ error: "Request is too large." }, 413, cors);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "A JSON object is required." }, 400, cors);
+    const primaryField = body.primaryField === null || body.primaryField === undefined ? null : cleanText(body.primaryField, 80);
+    const sports = body.sports === undefined ? [] : body.sports;
+    const skillLevel = body.skillLevel === null || body.skillLevel === undefined || body.skillLevel === "" ? null : body.skillLevel;
+    const goals = body.goals === undefined ? [] : body.goals;
+    const language = body.preferredLanguage === undefined ? user.preferred_language : body.preferredLanguage;
+    const discoverNearby = body.discoverNearby === undefined ? false : body.discoverNearby;
+    if ((body.primaryField != null && (!primaryField || primaryField.length < 2)) ||
+        !Array.isArray(sports) || sports.length > 40 || sports.some(value => typeof value !== "string" || !value.trim() || value.length > 50) ||
+        new Set(sports.map(value => value.trim().toLowerCase())).size !== sports.length ||
+        (skillLevel !== null && !PLATFORM_SKILL_LEVELS.has(skillLevel)) ||
+        !Array.isArray(goals) || goals.length > 12 || goals.some(value => typeof value !== "string" || !value.trim() || value.length > 80) ||
+        typeof language !== "string" || !/^[a-z]{2,3}(?:-[A-Z]{2})?$/.test(language) ||
+        typeof discoverNearby !== "boolean") {
+      return json({ error: "One or more preference fields are invalid." }, 400, cors);
+    }
+    const now = new Date().toISOString();
+    try {
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO user_preferences (user_id, primary_field, sports_json, skill_level, goals_json, discover_nearby, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET primary_field=excluded.primary_field, sports_json=excluded.sports_json, skill_level=excluded.skill_level, goals_json=excluded.goals_json, discover_nearby=excluded.discover_nearby, updated_at=excluded.updated_at")
+          .bind(user.id, primaryField, JSON.stringify(sports.map(value => value.trim())), skillLevel, JSON.stringify(goals.map(value => value.trim())), discoverNearby ? 1 : 0, now),
+        env.DB.prepare("UPDATE platform_users SET preferred_language = ?, updated_at = ? WHERE id = ?").bind(language, now, user.id),
+        env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) VALUES (?, ?, 'preferences.updated', 'user', ?, 'success', ?, '{}')")
+          .bind(crypto.randomUUID(), user.id, user.id, now)
+      ]);
+      return json({ saved: true, preferences: { primaryField, sports: sports.map(value => value.trim()), skillLevel, goals: goals.map(value => value.trim()), discoverNearby, preferredLanguage: language, updatedAt: now } }, 200, cors);
+    } catch { return json({ error: "Preferences could not be saved. Confirm the platform migration has been applied." }, 503, cors); }
+  }
+  if (url.pathname === "/api/v1/me/roles" && request.method === "GET") {
+    const [roles, memberships] = await Promise.all([
+      env.DB.prepare("SELECT DISTINCT role.role_key, role.display_name FROM user_role_assignments assignment JOIN platform_roles role ON role.id = assignment.role_id JOIN role_assignment_scopes scope ON scope.user_id = assignment.user_id AND scope.role_id = assignment.role_id WHERE assignment.user_id = ? AND scope.revoked_at IS NULL AND (scope.expires_at IS NULL OR scope.expires_at > ?)").bind(user.id, new Date().toISOString()).all(),
+      env.DB.prepare("SELECT organization.id, organization.name, membership.membership_role FROM organization_memberships membership JOIN organizations organization ON organization.id = membership.organization_id WHERE membership.user_id = ? AND membership.membership_status = 'active'").bind(user.id).all()
+    ]);
+    return json({ roles: roles.results || [], organizations: memberships.results || [] }, 200, cors);
+  }
+  if (url.pathname === "/api/v1/me/role-requests" && request.method === "GET") {
+    try {
+      const result = await env.DB.prepare("SELECT request.id, role.role_key, role.display_name, request.requested_scope, request.organization_id, request.evidence_reference, request.applicant_note, request.status, request.created_at, request.updated_at, request.reviewed_at, request.reviewer_note FROM role_requests request JOIN platform_roles role ON role.id = request.role_id WHERE request.user_id = ? ORDER BY request.created_at DESC LIMIT 100")
+        .bind(user.id).all();
+      return json({ requests: result.results || [] }, 200, cors);
+    } catch { return json({ error: "Unable to load role requests. Confirm migration 0003 has been applied." }, 503, cors); }
+  }
+  if (url.pathname === "/api/v1/me/role-requests" && request.method === "POST") {
+    if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
+    const declaredLength = request.headers.get("Content-Length");
+    if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) return json({ error: "Request is too large." }, 413, cors);
+    let raw;
+    try { raw = await readLimitedBody(request, 4096); } catch { return json({ error: "A valid UTF-8 request body is required." }, 400, cors); }
+    if (raw === null) return json({ error: "Request is too large." }, 413, cors);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "A JSON object is required." }, 400, cors);
+    const roleKey = cleanText(body.roleKey, 64).toLowerCase();
+    const scope = body.scope === undefined ? "global" : body.scope;
+    const organizationId = body.organizationId === undefined || body.organizationId === null ? null : cleanText(body.organizationId, 80);
+    const evidenceReference = cleanText(body.evidenceReference, 500);
+    const applicantNote = cleanText(body.applicantNote, 2000);
+    if (!/^[a-z][a-z0-9_]{1,63}$/.test(roleKey) || !["global", "organization"].includes(scope) ||
+        (scope === "global" && organizationId !== null) ||
+        (scope === "organization" && (!organizationId || organizationId.length < 2)) ||
+        (body.evidenceReference !== undefined && typeof body.evidenceReference !== "string") ||
+        (body.applicantNote !== undefined && typeof body.applicantNote !== "string")) {
+      return json({ error: "Role key, scope or supporting details are invalid." }, 400, cors);
+    }
+    try {
+      const role = await env.DB.prepare("SELECT id FROM platform_roles WHERE role_key = ?").bind(roleKey).first();
+      if (!role) return json({ error: "Unknown role." }, 400, cors);
+      if (scope === "organization") {
+        const membership = await env.DB.prepare("SELECT 1 AS eligible FROM organization_memberships WHERE user_id = ? AND organization_id = ? AND membership_status = 'active' LIMIT 1")
+          .bind(user.id, organizationId).first();
+        if (!membership) return json({ error: "An active organization membership is required for an organization-scoped request." }, 403, cors);
+      }
+      const requestedScopeType = scope === "global" ? "global" : "organization";
+      const requestedScopeId = scope === "global" ? "" : organizationId;
+      const existing = await env.DB.prepare("SELECT 1 AS assigned FROM role_assignment_scopes WHERE user_id = ? AND role_id = ? AND scope_type = ? AND scope_id = ? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?) LIMIT 1")
+        .bind(user.id, role.id, requestedScopeType, requestedScopeId, new Date().toISOString()).first();
+      if (existing) return json({ error: "This role is already assigned to your account." }, 409, cors);
+      const id = crypto.randomUUID();
+      const now = new Date().toISOString();
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO role_requests (id, user_id, role_id, organization_id, requested_scope, evidence_reference, applicant_note, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)")
+          .bind(id, user.id, role.id, organizationId, scope, evidenceReference || null, applicantNote, now, now),
+        env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) VALUES (?, ?, 'role.requested', 'role_request', ?, 'success', ?, ?)")
+          .bind(crypto.randomUUID(), user.id, id, now, JSON.stringify({ roleKey, scope }))
+      ]);
+      return json({ submitted: true, request: { id, roleKey, scope, organizationId, status: "pending", createdAt: now } }, 201, cors);
+    } catch {
+      return json({ error: "A pending request may already exist, or the role request service is not configured." }, 409, cors);
+    }
+  }
+  const cancelMatch = url.pathname.match(/^\/api\/v1\/me\/role-requests\/([0-9a-f-]{36})\/cancel$/i);
+  if (cancelMatch && request.method === "POST") {
+    const requestId = cancelMatch[1];
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) return json({ error: "Invalid role request ID." }, 400, cors);
+    const now = new Date().toISOString();
+    try {
+      const results = await env.DB.batch([
+        env.DB.prepare("UPDATE role_requests SET status = 'cancelled', reviewed_at = ?, updated_at = ? WHERE id = ? AND user_id = ? AND status = 'pending'")
+          .bind(now, now, requestId, user.id),
+        env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) SELECT ?, ?, 'role.request.cancelled', 'role_request', ?, 'success', ?, '{}' WHERE EXISTS (SELECT 1 FROM role_requests WHERE id = ? AND user_id = ? AND status = 'cancelled' AND reviewed_at = ? AND updated_at = ?)")
+          .bind(crypto.randomUUID(), user.id, requestId, now, requestId, user.id, now, now)
+      ]);
+      if (!results[0]?.meta || results[0].meta.changes === 0) return json({ error: "Pending role request not found." }, 404, cors);
+      return json({ cancelled: true, requestId, status: "cancelled" }, 200, cors);
+    } catch { return json({ error: "Unable to cancel this role request." }, 503, cors); }
+  }
+  return json({ error: "Route not found." }, 404, cors);
+}
+
 const ADMIN_STATUSES = new Set(["new", "contacted", "closed"]);
 function isValidEnquiryReference(reference) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference || "");
@@ -262,6 +603,23 @@ export default {
       }});
     }
     const url = new URL(request.url);
+    if (url.pathname === "/api/admin/role-assignments/revoke") {
+      if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors || {});
+      return handleRoleReviewApi(request, env, cors || {}, url);
+    }
+    if (/^\/api\/admin\/organizations\/[A-Za-z0-9_-]{2,80}\/role-reviewers$/.test(url.pathname)) {
+      if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors || {});
+      return handleRoleReviewApi(request, env, cors || {}, url);
+    }
+    if (url.pathname === "/api/admin/role-requests" || /^\/api\/admin\/role-requests\/[0-9a-f-]{36}\/review$/i.test(url.pathname)) {
+      if (request.method !== "GET" && request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors || {});
+      return handleRoleReviewApi(request, env, cors || {}, url);
+    }
+    if (url.pathname === "/api/v1/me" || url.pathname.startsWith("/api/v1/me/")) {
+      const roleRequestRoute = url.pathname === "/api/v1/me/role-requests" || /^\/api\/v1\/me\/role-requests\/[0-9a-f-]{36}\/cancel$/i.test(url.pathname);
+      if (request.method !== "GET" && !(request.method === "PUT" && url.pathname === "/api/v1/me/preferences") && !(roleRequestRoute && request.method === "POST")) return json({ error: "Method not allowed." }, 405, cors || {});
+      return handlePlatformApi(request, env, cors || {}, url);
+    }
     if (request.method === "POST" && url.pathname === "/api/clubs/enquiries") return handleClubEnquiry(request, env, cors || {});
     if (url.pathname === "/api/admin/club-enquiries" || url.pathname.startsWith("/api/admin/club-enquiries/")) {
       if (request.method !== "GET" && request.method !== "PATCH") return json({ error: "Method not allowed." }, 405, cors || {});
@@ -269,7 +627,7 @@ export default {
     }
     if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, cors || {});
     if (url.pathname === "/api/health") {
-      return json({ service: "sports-one-api", status: "ok", providerConfigured: Boolean(env.API_FOOTBALL_KEY), enquiriesConfigured: Boolean(env.DB) }, 200, cors || {});
+      return json({ service: "sports-one-api", status: "ok", providerConfigured: Boolean(env.API_FOOTBALL_KEY), enquiriesConfigured: Boolean(env.DB), accountServiceConfigured: Boolean(env.DB && env.AUTH_ACCESS_TEAM_DOMAIN && env.AUTH_ACCESS_AUD) }, 200, cors || {});
     }
     if (!url.pathname.startsWith("/api/football/")) return json({ error: "Route not found." }, 404, cors || {});
     if (!env.API_FOOTBALL_KEY) return json({ error: "Football provider is not configured. Set the API_FOOTBALL_KEY Worker secret." }, 503, cors || {});

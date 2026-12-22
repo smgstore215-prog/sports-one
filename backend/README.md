@@ -115,6 +115,71 @@ The workflow deploys the Worker only. It does not create a Cloudflare account, A
 
 ## Automated backend schema validation
 
-The repository quality workflow runs `python3 scripts/validate_backend.py`. It checks the D1 migration against an in-memory SQLite database (required columns and indexes, representative insert, and status CHECK constraint), guards key Worker Access JWT validation checks (issuer, audience, expiry, not-before and signature verification), and runs Node Web API runtime tests against the Worker helpers. Runtime coverage includes bounded request streaming (valid, oversized, exact-limit, malformed UTF-8, stream-read failure and cancellation failure), exact-origin CORS allow/deny behavior, PATCH-specific Origin policy, strict JSON media-type handling (including charset parameters and rejection of JSONP), exact admin enquiry route matching, UUID-v4 reference validation, and strict calendar-date validation including leap years. A source-order guard verifies that the admin PATCH Origin check runs before Cloudflare Access JWT verification and its remote certificate lookup. These are local regression checks; they do not connect to or modify your Cloudflare D1 database, verify a live Access identity, or replace an end-to-end authenticated deployment test.
+The repository quality workflow runs `python3 scripts/validate_backend.py`. It checks the D1 migrations against an in-memory SQLite database (required tables, columns and indexes, representative inserts, CHECK constraints, the 17-role catalogue, no automatic role assignments, no baseline restricted-permission grants, duplicate pending role-request rejection, cancellation/re-request/approval transitions, scoped assignment creation, invalid expiry rejection and global-scope integrity), guards key Worker Access JWT validation checks (issuer, audience, expiry, not-before and signature verification), and runs Node Web API runtime tests against the Worker helpers. Runtime coverage includes bounded request streaming (valid, oversized, exact-limit, malformed UTF-8, stream-read failure and cancellation failure), exact-origin CORS allow/deny behavior, PATCH-specific Origin policy, strict JSON media-type handling (including charset parameters and rejection of JSONP), exact admin enquiry route matching, UUID-v4 reference validation, and strict calendar-date validation including leap years. A source-order guard verifies that the admin PATCH Origin check runs before Cloudflare Access JWT verification and its remote certificate lookup. These are local regression checks; they do not connect to or modify your Cloudflare D1 database, verify a live Access identity, or replace an end-to-end authenticated deployment test.
 
 The CI source-order regression guard also verifies both write handlers (`handleClubEnquiry` and `handleAdminEnquiries`) reject a non-JSON media type before calling the bounded request-body reader. This prevents unsupported payloads from being consumed before the content-type policy is enforced.
+
+## SPORTS ONE account and personalization API
+
+The Worker now includes an initial authenticated account slice backed by the second D1 migration:
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/v1/me` | Provision on first verified sign-in and return the user's basic profile |
+| GET | `/api/v1/me/preferences` | Read field, multi-sport, skill, goals and nearby-discovery preferences |
+| PUT | `/api/v1/me/preferences` | Validate and save the signed-in user's preferences |
+| GET | `/api/v1/me/roles` | Read explicitly assigned roles and active organization memberships |
+| GET | `/api/v1/me/role-requests` | Read the signed-in user's role request history |
+| POST | `/api/v1/me/role-requests` | Submit a self-service role request (no access is granted) |
+| POST | `/api/v1/me/role-requests/{requestId}/cancel` | Cancel the signed-in user's own pending request |
+| GET | `/api/admin/role-requests?status=pending` | Platform reviewer group or exact-organization delegation |
+| POST | `/api/admin/role-requests/{requestId}/review` | Platform reviewer/grant groups or exact-organization review/grant delegation |
+| POST | `/api/admin/role-assignments/revoke` | Revoke one exact role scope; platform revoke group or exact-organization delegated revoker |
+| POST | `/api/admin/organizations/{organizationId}/role-reviewers` | Active organization owner/admin delegates or revokes scoped reviewer capabilities |
+
+### Configure identity and database
+
+1. Create or select the D1 database used by the Worker and bind it as `DB` in `wrangler.toml`.
+2. Review and apply the migrations from `backend/` in order: `npx wrangler d1 migrations apply sports-one --remote`. `0001_create_club_enquiries.sql` creates the club enquiry foundation; `0002_platform_foundation.sql` adds identity-linked user profiles, preferences, role assignments, organizations, memberships, guardian links, versioned consent records and audit events; `0003_role_lifecycle_and_permissions.sql` adds the role-request, permission registry and scoped-assignment schema; `0004_organization_role_reviewer_delegations.sql` adds an empty-by-default organization reviewer delegation table. Neither migration grants elevated roles or reviewer delegations. The Worker exposes self-service role requests, platform-group-gated review/grant/revocation, and exact-organization reviewer delegation managed by active organization owners/admins. Back up the target D1 database and verify the migration history before applying any remote migration.
+3. In Cloudflare Zero Trust, create an Access self-hosted application for the Worker API and protect `/api/v1/*`. Require authenticated users under the intended account policy; do not expose this path through a bypass policy.
+4. Set Worker variables `AUTH_ACCESS_TEAM_DOMAIN` (issuer origin, e.g. `https://your-team.cloudflareaccess.com`) and `AUTH_ACCESS_AUD` (the Access application's exact AUD tag). The Worker verifies the Access JWT signature using the team's published keys and checks issuer, audience, subject, email, expiry and not-before claims.
+5. Ensure the browser reaches the protected API through the Access application so Cloudflare supplies `Cf-Access-Jwt-Assertion`. A same-site custom domain for the website and API is recommended; cross-site Access cookie restrictions can otherwise interrupt browser sessions.
+6. Check `GET /api/health`; `accountServiceConfigured` reports whether the D1 binding and identity variables are present. This is a configuration check, not proof that an Access login or database query has succeeded.
+
+The first verified sign-in creates a user record using the identity provider's issuer and subject. The browser cannot choose the user ID. Profile and preference requests are scoped to that verified identity. Role and organization permissions are separate records and are never inferred from a sport or primary-field preference. The current API provides platform-group-gated review/grant/revocation and organization-scoped delegated review/grant/revocation. Active organization owners/admins can delegate capabilities for their organization; delegated reviewers cannot see or decide requests for other organizations or global requests. The `/api/v1/me` role summary only lists assignments with an unrevoked, unexpired scope. Revoking one organization/resource scope does not remove another scope for the same role; an approved request can reactivate the same exact scope. Organization administration, guardian verification and consent-management write endpoints remain outstanding. Role request submission requires active membership for organization-scoped requests; a request never grants access.
+
+### Current scope and production gates
+
+This is an initial account foundation, not a complete production identity platform. It uses Cloudflare Access as the identity assertion source; a dedicated consumer OIDC sign-in experience, account recovery, user-facing role requests, organization invitations, guardian verification, consent screens, account deletion/export and end-to-end browser session handling still need implementation and testing. Do not enable health, wearable or child-data features until their explicit consent, access and retention workflows are implemented. Apply edge rate limits to authenticated routes and test with a real Access application before launch.
+
+
+
+### Role review Access groups
+
+The reviewer endpoints require these Cloudflare Worker environment variables, set to Cloudflare Access group UUIDs:
+
+- `AUTH_ACCESS_ROLE_REVIEW_GROUP_ID`: platform group allowed to view the platform review queue and reject platform-scoped requests.
+- `AUTH_ACCESS_ROLE_GRANT_GROUP_ID`: separate group required in addition to the platform reviewer group to approve and grant a non-platform-admin role.
+
+Platform-level reviewer operations require the configured group IDs in the verified Access JWT `groups` claim. Platform approval additionally requires the separate grant group; platform revocation requires the separate revoke group. Never configure these values from client input. Organization-scoped review can instead be delegated by an active organization owner/admin through the scoped delegation endpoint; that capability is checked against the live D1 delegation record and its expiry/revocation state. `platform_admin` and `super_admin` role requests cannot be approved through this endpoint.
+
+
+- `AUTH_ACCESS_ROLE_REVOKE_GROUP_ID`: additional Access group required to revoke one exact assignment scope. Platform-level revocation requires both the reviewer group and this revoke group. An organization-scoped assignment may instead be revoked by a reviewer with an active `can_revoke` delegation for that exact organization. Global/resource revocations remain platform-only. Revocation does not delete historical assignment records or grant platform-admin privileges.
+
+
+### Reviewer console prototype
+
+The source prototype is `prototypes/role-review-console/index.html` and is deliberately excluded from the public GitHub Pages artifact. For a trial, host a controlled copy only behind the trusted Cloudflare Access application protecting the Worker API. The browser sends the existing Access session cookie (`credentials: include`); the page does not collect or persist bearer tokens. It is a UI only: all authorization is verified server-side using the configured platform Access groups or exact-organization delegation records. Validate same-site cookie and CORS behaviour in staging before use. Do not publish this page as an unrestricted administrative console.
+
+### Automated backend and Worker HTTP tests
+
+From the repository root, run:
+
+```bash
+python3 scripts/validate_backend.py
+node scripts/test_worker_http.mjs
+```
+
+The HTTP contract suite imports the actual `backend/worker.js` module and invokes its exported `fetch` handler with signed test Access JWTs. A deterministic D1 test double captures prepared statements and batch composition. The suite covers authentication failures, malformed request handling, review-queue routing, grant-group separation, approval/rejection responses and audit-statement inclusion, self-revocation prevention, privileged-role revocation blocking, self-delegation prevention, capability dependency validation and expired-delegation rejection.
+
+The D1 test double does not implement SQLite/D1 query execution, isolation, rollback or Cloudflare Access certificate infrastructure. Keep the existing SQLite migration/state-transition tests as complementary checks. Before production, add a D1-compatible integration environment (for example, a local Wrangler/D1 test database), exercise real migrations and multi-statement batch rollback behaviour, and run browser tests through a staging Cloudflare Access application.

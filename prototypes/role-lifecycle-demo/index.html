@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101d35">
+<title>SPORTS ONE — Role Lifecycle Demo</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#17243a;background:#f4f7fb;--navy:#101d35;--blue:#3568f5;--line:#e4eaf2;--muted:#6e7b91}
+*{box-sizing:border-box}body{margin:0}.top{background:var(--navy);color:#fff;padding:18px max(22px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;letter-spacing:1px}.brand span{color:#60dbe7}.wrap{max-width:1080px;margin:auto;padding:28px 20px}.hero{background:linear-gradient(115deg,#14284b,#245c78);color:#fff;padding:28px;border-radius:18px}.hero small{color:#a9c5ed;letter-spacing:1.5px;font-weight:800}.hero h1{margin:10px 0;font-size:30px}.hero p{color:#d6e2f0;max-width:650px}.notice{margin:18px 0;padding:12px 15px;background:#fff8e8;border:1px solid #f0dfb7;border-radius:10px;color:#77561a}.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}.panel h2{font-size:18px;margin:0 0 14px}label{display:block;font-weight:650;margin:12px 0 6px}select,input,textarea{width:100%;padding:11px;border:1px solid #ccd5e2;border-radius:8px;font:inherit;background:white}textarea{min-height:76px;resize:vertical}.btn{border:0;background:var(--blue);color:white;border-radius:8px;padding:11px 15px;font-weight:700;cursor:pointer;margin-top:14px}.btn.secondary{background:#edf2ff;color:#294fcb}.btn:focus,select:focus,input:focus,textarea:focus{outline:3px solid #a9c1ff}.status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:12px;font-weight:750;background:#fff1d8;color:#865a0a}.status.approved{background:#e5f7ed;color:#17643b}.status.rejected{background:#ffebeb;color:#a42b2b}.status.cancelled{background:#edf0f5;color:#536176}.request{border:1px solid var(--line);border-radius:10px;padding:13px;margin-top:10px}.request p{margin:7px 0;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{margin-top:8px}.empty{color:var(--muted);font-size:14px;padding:18px 0}.foot{color:var(--muted);font-size:12px;margin:20px 0}@media(max-width:720px){.layout{grid-template-columns:1fr}.hero h1{font-size:25px}}
+</style></head>
+<body>
+<header class="top"><div class="brand">SPORTS <span>ONE</span></div><div>Role & Access · Demo</div></header>
+<main class="wrap">
+<section class="hero"><small>SPORTS ONE ID</small><h1>Your roles. Your sports. Your world.</h1><p>Explore how an account can request multiple roles, and how a reviewer can approve or reject requests. Organization membership and verified permissions remain separate checks.</p></section>
+<div class="notice"><strong>Interactive prototype only:</strong> changes below stay in this browser session. No account, database, reviewer identity or real permissions are changed.</div>
+<div class="layout">
+<section class="panel"><h2>1. Request an additional role</h2>
+<label for="role">Choose role</label><select id="role"><option value="coach">Coach / trainer</option><option value="academy">Academy / school</option><option value="club_manager">Club / team manager</option><option value="event_organizer">Event / tournament organizer</option><option value="referee">Referee / match official</option><option value="facility_provider">Facility / service provider</option><option value="volunteer">Volunteer</option><option value="sports_professional">Sports professional / specialist</option><option value="marketplace_seller">Marketplace seller / business owner</option><option value="fan">Fan / supporter</option></select>
+<label for="scope">Request scope</label><select id="scope"><option value="global">Global role</option><option value="organization">For an organization</option></select>
+<div id="orgWrap" hidden><label for="org">Organization name (demo)</label><input id="org" maxlength="100" placeholder="e.g. Melbourne Cricket Club"></div>
+<label for="note">Why do you need this role?</label><textarea id="note" maxlength="500" placeholder="Briefly describe your role or experience…"></textarea>
+<button type="button" class="btn" id="submit">Submit role request</button><p class="foot">In production, sensitive roles require evidence, verification and an authorized reviewer.</p>
+</section>
+<section class="panel"><h2>2. Review queue (simulated)</h2><p class="foot">Demo reviewer controls only. Real approvals must enforce delegated reviewer permission and audit logging.</p><div id="queue" class="empty">No requests yet. Submit a request to see it here.</div></section>
+</div>
+<section class="panel" style="margin-top:16px"><h2>3. Your role request history</h2><div id="history" class="empty">No role requests submitted.</div></section>
+<p class="foot">SPORTS ONE ID – Your Field. Your Sports. Your World. · Role request lifecycle demo · Not a production service</p>
+</main>
+<script>
+const roleNames={coach:"Coach / trainer",academy:"Academy / school",club_manager:"Club / team manager",event_organizer:"Event / tournament organizer",referee:"Referee / match official",facility_provider:"Facility / service provider",volunteer:"Volunteer",sports_professional:"Sports professional / specialist",marketplace_seller:"Marketplace seller / business owner",fan:"Fan / supporter"};
+let requests=[];let nextId=1;
+const role=document.getElementById("role"),scope=document.getElementById("scope"),orgWrap=document.getElementById("orgWrap");
+scope.addEventListener("change",()=>orgWrap.hidden=scope.value!=="organization");
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+function setStatus(value){return el("span","status "+value,value[0].toUpperCase()+value.slice(1))}
+function render(){
+ const queue=document.getElementById("queue"),history=document.getElementById("history");queue.replaceChildren();history.replaceChildren();
+ const pending=requests.filter(r=>r.status==="pending");
+ if(!pending.length)queue.append(el("div","empty","No pending requests."));
+ pending.forEach(r=>{const card=el("article","request");card.append(el("strong","",roleNames[r.role]));card.append(setStatus(r.status));card.append(el("p","",r.scope==="organization"?"Organization: "+r.org:"Global scope"));card.append(el("p","",r.note||"No note provided"));const actions=el("div","actions");[["Approve","approved"],["Reject","rejected"]].forEach(([label,status])=>{const b=el("button","btn secondary",label);b.addEventListener("click",()=>{r.status=status;render()});actions.append(b)});card.append(actions);queue.append(card)});
+ if(!requests.length)history.append(el("div","empty","No role requests submitted."));
+ [...requests].reverse().forEach(r=>{const card=el("article","request");card.append(el("strong","",roleNames[r.role]));card.append(setStatus(r.status));card.append(el("p","",r.scope==="organization"?"Organization: "+r.org:"Global scope"));card.append(el("p","",r.note||"No note provided"));if(r.status==="pending"){const b=el("button","btn secondary","Cancel request");b.addEventListener("click",()=>{r.status="cancelled";render()});card.append(b)}history.append(card)});
+}
+document.getElementById("submit").addEventListener("click",()=>{const organization=document.getElementById("org").value.trim();if(scope.value==="organization"&&!organization){alert("Enter an organization name for this demo.");return}if(requests.some(r=>r.role===role.value&&r.scope===scope.value&&r.org===organization&&r.status==="pending")){alert("A matching pending request already exists.");return}requests.push({id:nextId++,role:role.value,scope:scope.value,org:scope.value==="organization"?organization:"",note:document.getElementById("note").value.trim(),status:"pending"});document.getElementById("note").value="";render()});
+render();
+</script></body></html>

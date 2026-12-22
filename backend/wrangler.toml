@@ -6,6 +6,11 @@ compatibility_date = "2026-12-21"
 # Comma-separated exact website origins. Add the deployed GitHub Pages origin.
 ALLOWED_ORIGINS = "https://smgstore215-prog.github.io"
 
+# Configure the Access identity assertion used by /api/v1/*.
+# Set these to your Cloudflare Access team issuer and application AUD.
+# AUTH_ACCESS_TEAM_DOMAIN = "https://your-team.cloudflareaccess.com"
+# AUTH_ACCESS_AUD = "REPLACE_WITH_ACCESS_APPLICATION_AUD"
+
 # Create a D1 database, then uncomment and replace these values:
 # [[d1_databases]]
 # binding = "DB"

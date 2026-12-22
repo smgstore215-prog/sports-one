@@ -15,14 +15,14 @@ Do not mark a feature complete until user journey, backend/API, persistence, aut
 | Existing area | Current evidence / boundary | Delivery state |
 |---|---|---|
 | Public homepage and responsive landing | Existing static homepage and navigation | Existing; regression-protect |
-| Sports directory | 51-category starter directory, search and filters | Existing starter; taxonomy completeness and localization to verify |
+| Sports directory | 140 searchable sport and discipline entries across 10 categories, search and filters | Existing starter; taxonomy completeness and localization to verify |
 | Football hub | League/competition catalogue and date-based events through TheSportsDB | Existing partial; provider coverage varies |
 | Cricket hub | Date-based schedule discovery through TheSportsDB | Existing partial; not guaranteed live |
 | Basketball hub | Date-based schedule discovery through TheSportsDB | Existing partial |
 | Tennis hub | Date-based schedule discovery through TheSportsDB | Existing partial |
 | Match centre | Event detail and optional timeline/statistics lookups | Existing partial; event coverage varies |
 | News/editorial cards | Starter content and story cards | Existing starter; editorial CMS/licensing/moderation not complete |
-| Australia clubs directory | 368 public-source starter listings across selected regions | Existing starter; not a complete national verified directory |
+| Australia clubs directory | 473 public-source starter listings across selected Australian regions | Existing starter; not a complete national verified directory |
 | Platform service catalogue | Cards for scores, fixtures, match centre, standings, profiles, news, favourites, alerts, media, tournaments and statistics | Existing catalogue; some entries are discovery-only or planned |
 | Cloudflare football API gateway | Health, live fixtures, date fixtures and fixture detail routes | Code exists; API key, plan, deployment and coverage require verification |
 | SPORTS ONE master scope and roadmap | Product requirements, 3 restored live features and 20 additional modules | Added on feature branch |
@@ -133,6 +133,31 @@ Each role requires a defined journey, profile, permission matrix, verification r
 - Analytics: privacy-respecting product analytics, feature adoption, funnel metrics and data quality.
 - Advertising: consent/targeting controls, ad labeling, brand safety, reporting and billing if monetization is enabled.
 
+## F2. Required platform foundations — add before scaling modules
+
+These foundations are product capabilities in their own right. A static card or placeholder does not satisfy acceptance.
+
+| ID | Foundation | Minimum acceptance criteria | Priority / delivery state |
+|---|---|---|---|
+| FOUND-01 | Unified Sports Data System | Canonical IDs for sports, disciplines, aliases, governing bodies, clubs, teams, athletes, venues, competitions and events; source-specific ID mapping; deduplication; merge/split audit; stable public identifiers. | P0; specification/schema design first |
+| FOUND-02 | Sports Data Quality & Coverage Dashboard | Per-record source/provenance, checked-at date, confidence, verification state and freshness; coverage by sport/state/territory/entity type; missing-field and stale-feed queues; exportable audit trail. | P0; build alongside FOUND-01 |
+| FOUND-03 | Unified Search Foundation | Search sports, clubs, teams, venues, governing bodies, events, competitions, coaches and athletes; aliases, filters, Australian geography, safe empty/error states and ranking transparency. | P1; Australia-only index initially |
+| FOUND-04 | Australian Location & Map Discovery | State/territory, council, suburb and distance filters; verified club/facility locations; accessible list alternative; approximate/private location controls; no exposure of junior/private addresses. | P1; after location provenance rules |
+| FOUND-05 | Customer Support & Complaints Centre | Help articles, contact/case intake, case IDs, status, ownership, response targets, attachments policy, escalation, complaint/appeal routes and audit. | P1; before paid transactions or public community scale |
+| FOUND-06 | Trust, Safety & Moderation Centre | Report/block/mute, moderation queues, evidence handling, appeals, verified organisation/adult workflows, safeguarding escalation, abuse/fraud controls and moderator audit. | P0; minimum safety workflows before community or junior interactions |
+| FOUND-07 | Data Privacy & Consent Centre | Clear purposes, granular consent, guardian/child consent where applicable, access/export/deletion requests, retention controls, connected-device permissions and consent history. | P0; before sensitive or account-linked data collection |
+| FOUND-08 | Finance Reconciliation & Ledger | Separate order, payment, refund, fee, tax, payout and entitlement ledgers; provider-event idempotency; reconciliation exceptions; close/report workflow and audit. | P1; mandatory before real payment launch |
+| FOUND-09 | Service Health & Operations Monitoring | API/provider health, stale-data alerts, job/queue failures, error rates, backup/restore evidence, incident ownership, status communication and runbooks. | P0; before production launch |
+| FOUND-10 | Accessibility & Localization System | WCAG 2.2 AA target, keyboard and screen-reader testing, captions, contrast, accessible forms, translation review, locale-aware dates/times/currency and language fallback. | P0; continuous from first release |
+
+### Foundation sequencing and dependency rules
+1. FOUND-01 establishes canonical identity and alias mapping; FOUND-02 measures source quality and coverage against those identities.
+2. FOUND-03 and FOUND-04 consume canonical records and verified geography; they must not invent or infer missing locations.
+3. FOUND-06 and FOUND-07 are prerequisites for community, junior experiences, public profiles, wearable connections and sensitive personal data.
+4. FOUND-05 is required before broad public participation and before any paid support obligation is offered.
+5. FOUND-08 is a hard gate for real payments, refunds and payouts; mock checkout must remain explicitly labelled.
+6. FOUND-09 and FOUND-10 are cross-cutting release requirements, not optional later modules.
+
 ## G. Release gate and no-omission rule
 
 For every row in sections B–F, maintain a linked issue/epic, owner, priority, acceptance criteria, dependency, target release and evidence. A row cannot be marked shipped based on a navigation card, static mock, placeholder, schema-only migration or unconfigured API. Every feature must pass:
@@ -144,4 +169,32 @@ For every row in sections B–F, maintain a linked issue/epic, owner, priority, 
 6. Privacy, safety, licensing and legal review where applicable.
 7. Documentation and support readiness.
 
+**Phasing rule:** later-phase classification changes sequencing only; it does not remove approved requirements. Safety, privacy, security, accessibility, data quality and operational monitoring remain foundation work.
+
 **No feature is intentionally removed by this register.** Any proposed scope change must be recorded explicitly with the reason, impact and approval; otherwise all listed capabilities remain in the product backlog.
+
+
+## E. Newly approved — Membership, Subscription Store and Payment Management
+
+Full requirements: [MEMBERSHIP-SUBSCRIPTION-PAYMENT-SPEC.md](MEMBERSHIP-SUBSCRIPTION-PAYMENT-SPEC.md). These are approved product requirements; implementation state remains planned until verified.
+
+| ID | Capability | Minimum acceptance scope | Delivery state |
+|---|---|---|---|
+| COM-01 | Product and plan catalogue | Versioned Free, PLUS, PRO, COACH, CLUB, ORGANISATION and FAMILY products, feature matrix and eligibility | Approved; planned |
+| COM-02 | Store and product detail | Categories, search/filter, product details, price, terms, trial and renewal disclosure | Approved; planned |
+| COM-03 | Pricing and promotions | Monthly/annual/custom/one-time, AUD first, GST display, coupons, trials, gifts and price-change rules | Approved; planned; prices unapproved hypotheses |
+| COM-04 | Purchase Dashboard | Overview, subscriptions, memberships, orders, benefits, payment history and receipts | Approved; planned |
+| COM-05 | Subscription lifecycle | Start, trial, renew, upgrade, downgrade, cancel, resume, expiry and restore | Approved; planned; provider dependent |
+| COM-06 | Payment management | Provider checkout, tokenized methods, transaction states, receipts and invoices | Approved; planned; provider selection required |
+| COM-07 | Refunds and disputes | Eligibility, approval, provider execution, status, chargebacks and entitlement adjustment | Approved; planned |
+| COM-08 | Entitlement engine | Server-authoritative, granular, scoped, expiring and revocable access grants | Approved; planned |
+| COM-09 | One-time purchases | Digital content, training, coaching, event/tournament passes, reports and certificates | Approved; planned |
+| COM-10 | Digital membership card | Secure identifier/QR, validity, status and privacy-safe verification | Approved; planned |
+| COM-11 | Family and gift membership | Guardian link, junior controls, gift redemption, family seats and privacy | Approved; planned; safeguarding gate |
+| COM-12 | Coach/Club/Organisation billing | Seats, organisation invoices, member fees, scoped billing roles and reconciliation | Approved; planned |
+| COM-13 | Admin and finance portal | Catalogue, prices, subscriptions, refunds, audit, support and reconciliation | Approved; planned |
+| COM-14 | Billing notifications and support | Renewal, failure, expiry, refunds, cases and user preferences | Approved; planned |
+| COM-15 | Security and compliance | Signed webhooks, idempotency, server verification, tax/privacy/consumer/platform review | Mandatory launch gate |
+| COM-16 | Analytics | Conversion, recurring revenue, churn, refunds, provider fees, taxes and net revenue | Approved; planned |
+
+**Payment launch gate:** do not enable real payments until provider selection/contracts, credentials, API contracts, verified signed webhooks, server-side verification, approved prices/terms, refund policy, tax/legal review and applicable Apple/Google purchase-policy review are complete. Test/mock checkout must be clearly labelled. A successful client callback alone never grants an entitlement.

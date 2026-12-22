@@ -38,3 +38,8 @@ jobs:
         run: python3 scripts/validate_backend.py
       - name: Validate HTML structure
         run: python3 scripts/validate_site.py
+      - name: Validate Australia sports and club directories
+        run: |
+          node scripts/test_sports_directory.mjs
+          node scripts/audit_clubs_directory.mjs
+          node scripts/test_club_quality_audit.mjs
