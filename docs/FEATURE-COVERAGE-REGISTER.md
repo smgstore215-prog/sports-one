@@ -133,6 +133,31 @@ Each role requires a defined journey, profile, permission matrix, verification r
 - Analytics: privacy-respecting product analytics, feature adoption, funnel metrics and data quality.
 - Advertising: consent/targeting controls, ad labeling, brand safety, reporting and billing if monetization is enabled.
 
+## F2. Required platform foundations — add before scaling modules
+
+These foundations are product capabilities in their own right. A static card or placeholder does not satisfy acceptance.
+
+| ID | Foundation | Minimum acceptance criteria | Priority / delivery state |
+|---|---|---|---|
+| FOUND-01 | Unified Sports Data System | Canonical IDs for sports, disciplines, aliases, governing bodies, clubs, teams, athletes, venues, competitions and events; source-specific ID mapping; deduplication; merge/split audit; stable public identifiers. | P0; specification/schema design first |
+| FOUND-02 | Sports Data Quality & Coverage Dashboard | Per-record source/provenance, checked-at date, confidence, verification state and freshness; coverage by sport/state/territory/entity type; missing-field and stale-feed queues; exportable audit trail. | P0; build alongside FOUND-01 |
+| FOUND-03 | Unified Search Foundation | Search sports, clubs, teams, venues, governing bodies, events, competitions, coaches and athletes; aliases, filters, Australian geography, safe empty/error states and ranking transparency. | P1; Australia-only index initially |
+| FOUND-04 | Australian Location & Map Discovery | State/territory, council, suburb and distance filters; verified club/facility locations; accessible list alternative; approximate/private location controls; no exposure of junior/private addresses. | P1; after location provenance rules |
+| FOUND-05 | Customer Support & Complaints Centre | Help articles, contact/case intake, case IDs, status, ownership, response targets, attachments policy, escalation, complaint/appeal routes and audit. | P1; before paid transactions or public community scale |
+| FOUND-06 | Trust, Safety & Moderation Centre | Report/block/mute, moderation queues, evidence handling, appeals, verified organisation/adult workflows, safeguarding escalation, abuse/fraud controls and moderator audit. | P0; minimum safety workflows before community or junior interactions |
+| FOUND-07 | Data Privacy & Consent Centre | Clear purposes, granular consent, guardian/child consent where applicable, access/export/deletion requests, retention controls, connected-device permissions and consent history. | P0; before sensitive or account-linked data collection |
+| FOUND-08 | Finance Reconciliation & Ledger | Separate order, payment, refund, fee, tax, payout and entitlement ledgers; provider-event idempotency; reconciliation exceptions; close/report workflow and audit. | P1; mandatory before real payment launch |
+| FOUND-09 | Service Health & Operations Monitoring | API/provider health, stale-data alerts, job/queue failures, error rates, backup/restore evidence, incident ownership, status communication and runbooks. | P0; before production launch |
+| FOUND-10 | Accessibility & Localization System | WCAG 2.2 AA target, keyboard and screen-reader testing, captions, contrast, accessible forms, translation review, locale-aware dates/times/currency and language fallback. | P0; continuous from first release |
+
+### Foundation sequencing and dependency rules
+1. FOUND-01 establishes canonical identity and alias mapping; FOUND-02 measures source quality and coverage against those identities.
+2. FOUND-03 and FOUND-04 consume canonical records and verified geography; they must not invent or infer missing locations.
+3. FOUND-06 and FOUND-07 are prerequisites for community, junior experiences, public profiles, wearable connections and sensitive personal data.
+4. FOUND-05 is required before broad public participation and before any paid support obligation is offered.
+5. FOUND-08 is a hard gate for real payments, refunds and payouts; mock checkout must remain explicitly labelled.
+6. FOUND-09 and FOUND-10 are cross-cutting release requirements, not optional later modules.
+
 ## G. Release gate and no-omission rule
 
 For every row in sections B–F, maintain a linked issue/epic, owner, priority, acceptance criteria, dependency, target release and evidence. A row cannot be marked shipped based on a navigation card, static mock, placeholder, schema-only migration or unconfigured API. Every feature must pass:
@@ -143,6 +168,8 @@ For every row in sections B–F, maintain a linked issue/epic, owner, priority, 
 5. Monitoring, operational runbook and failure-state handling.
 6. Privacy, safety, licensing and legal review where applicable.
 7. Documentation and support readiness.
+
+**Phasing rule:** later-phase classification changes sequencing only; it does not remove approved requirements. Safety, privacy, security, accessibility, data quality and operational monitoring remain foundation work.
 
 **No feature is intentionally removed by this register.** Any proposed scope change must be recorded explicitly with the reason, impact and approval; otherwise all listed capabilities remain in the product backlog.
 
