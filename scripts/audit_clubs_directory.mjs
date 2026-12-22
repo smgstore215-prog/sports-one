@@ -73,7 +73,31 @@ for (let index = 0; index < listings.length; index++) {
   const stateMatch = addressText.match(statePattern);
   const state = stateMatch ? stateMatch[1].toUpperCase() : (regionStateMap[region] || "State not confirmed");
   stateCoverage[state] = (stateCoverage[state] || 0) + 1;
-  recordQuality.push({ name: label, sport: String(item.sport || "").trim(), organisation_type: String(item.type || "").trim(), area: String(item.area || "").trim(), region, state_or_territory: state, source_url: String(item.source || "").trim() || null, field_presence: Object.fromEntries(Object.keys(missing).map(field => [field, Boolean(String(item[field] || "").trim())])), verification_state: item.source ? "source_recorded_unverified" : "source_missing" });
+  const checkedAt = String(item.source_checked_at || item.checked_at || "").trim() || null;
+  const sourceName = String(item.source_organisation || item.source_name || "").trim() || null;
+  const confidenceRaw = item.source_confidence;
+  const confidenceScore = confidenceRaw !== undefined && confidenceRaw !== null && String(confidenceRaw).trim() !== "" && Number.isFinite(Number(confidenceRaw)) ? Number(confidenceRaw) : null;
+  const fieldEvidence = item.field_evidence && typeof item.field_evidence === "object" && !Array.isArray(item.field_evidence) ? item.field_evidence : {};
+  recordQuality.push({
+    name: label,
+    sport: String(item.sport || "").trim(),
+    organisation_type: String(item.type || "").trim(),
+    area: String(item.area || "").trim(),
+    region,
+    state_or_territory: state,
+    source_evidence: {
+      source_name: sourceName,
+      source_url: String(item.source || "").trim() || null,
+      observed_at: String(item.source_observed_at || item.observed_at || "").trim() || null,
+      checked_at: checkedAt,
+      rights_status: String(item.source_rights_status || "unknown").trim(),
+      confidence_score: confidenceScore,
+      freshness_state: checkedAt ? "checked_date_recorded" : "not_assessed",
+      field_evidence: fieldEvidence
+    },
+    field_presence: Object.fromEntries(Object.keys(missing).map(field => [field, Boolean(String(item[field] || "").trim())])),
+    verification_state: item.source ? "source_recorded_unverified" : "source_missing"
+  });
 
   for (const field of ["url", "source"]) {
     if (item[field]) {
@@ -99,11 +123,19 @@ for (let index = 0; index < listings.length; index++) {
 }
 
 const duplicateGroups = [...duplicates.values()].filter(group => group.length > 1);
+const provenanceCoverage = {
+  source_name_present: recordQuality.filter(record => record.source_evidence.source_name).length,
+  source_url_present: recordQuality.filter(record => record.source_evidence.source_url).length,
+  checked_at_present: recordQuality.filter(record => record.source_evidence.checked_at).length,
+  known_rights_status: recordQuality.filter(record => record.source_evidence.rights_status !== "unknown").length,
+  field_evidence_recorded: recordQuality.filter(record => Object.keys(record.source_evidence.field_evidence).length > 0).length,
+  verification_state_counts: Object.fromEntries([...new Set(recordQuality.map(record => record.verification_state))].map(state => [state, recordQuality.filter(record => record.verification_state === state).length]))
+};
 const report = {
-  schema_version: "1.0.0",
+  schema_version: "1.1.0",
   report_type: "sports_one_australia_club_directory_quality",
   record_count: listings.length,
-  summary: { missing_fields: missing, state_territory_coverage_unverified: stateCoverage, region_coverage: regionCoverage, potential_duplicate_groups: duplicateGroups.length, warning_count: warnings.length + duplicateGroups.length, structural_problem_count: problems.length },
+  summary: { missing_fields: missing, state_territory_coverage_unverified: stateCoverage, region_coverage: regionCoverage, provenance_coverage: provenanceCoverage, potential_duplicate_groups: duplicateGroups.length, warning_count: warnings.length + duplicateGroups.length, structural_problem_count: problems.length },
   records: recordQuality,
   duplicate_groups: duplicateGroups.map(group => [...new Set(group)]),
   warnings,
