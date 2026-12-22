@@ -606,6 +606,10 @@ export default {
       if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors || {});
       return handleRoleReviewApi(request, env, cors || {}, url);
     }
+    if (/^\/api\/admin\/organizations\/[A-Za-z0-9_-]{2,80}\/role-reviewers$/.test(url.pathname)) {
+      if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors || {});
+      return handleRoleReviewApi(request, env, cors || {}, url);
+    }
     if (url.pathname === "/api/admin/role-requests" || /^\/api\/admin\/role-requests\/[0-9a-f-]{36}\/review$/i.test(url.pathname)) {
       if (request.method !== "GET" && request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors || {});
       return handleRoleReviewApi(request, env, cors || {}, url);
