@@ -251,7 +251,7 @@ async function handleRoleReviewApi(request, env, cors, url) {
     }
     const active = body.active !== false;
     if (active && !body.canReview) return json({ error: "An active delegation must include review permission." }, 400, cors);
-    const expiresAt = body.expiresAt || null;
+    const expiresAt = body.expiresAt ? new Date(body.expiresAt).toISOString() : null;
     const now = new Date().toISOString();
     if (expiresAt && expiresAt <= now) return json({ error: "Delegation expiry must be in the future." }, 400, cors);
     try {
