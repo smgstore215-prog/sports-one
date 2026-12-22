@@ -29,6 +29,9 @@ const problems = [];
 const warnings = [];
 const missing = { phone: 0, email: 0, url: 0, address: 0, region: 0, source: 0 };
 const duplicates = new Map();
+const stateCoverage = Object.create(null);
+const regionCoverage = Object.create(null);
+const statePattern = /\\b(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\\b/i;
 
 listings.forEach((item, index) => {
   const label = item && item.name ? String(item.name) : "Unnamed listing #" + (index + 1);
@@ -41,6 +44,12 @@ listings.forEach((item, index) => {
   }
   if (item.type && !allowedTypes.has(item.type)) problems.push(label + ": unknown organisation type " + item.type);
   for (const field of Object.keys(missing)) if (!String(item[field] || "").trim()) missing[field]++;
+  const region = String(item.region || "").trim() || "Region not specified";
+  regionCoverage[region] = (regionCoverage[region] || 0) + 1;
+  const addressText = String(item.address || "");
+  const stateMatch = addressText.match(statePattern);
+  const state = stateMatch ? stateMatch[1].toUpperCase() : "State not confirmed";
+  stateCoverage[state] = (stateCoverage[state] || 0) + 1;
 
   for (const field of ["url", "source"]) {
     if (item[field]) {
@@ -69,6 +78,8 @@ const duplicateGroups = [...duplicates.values()].filter(group => group.length > 
 console.log("SPORTS ONE Australia directory quality audit");
 console.log("Listings:", listings.length);
 console.log("Missing contact/location metadata:", JSON.stringify(missing));
+console.log("State/territory coverage (based on address text; not independently verified):", JSON.stringify(stateCoverage));
+console.log("Region coverage:", JSON.stringify(regionCoverage));
 console.log("Potential exact duplicates:", duplicateGroups.length);
 for (const group of duplicateGroups.slice(0, 20)) console.log("  DUPLICATE:", [...new Set(group)].join(" / "));
 console.log("Data-quality warnings:", warnings.length + duplicateGroups.length);
