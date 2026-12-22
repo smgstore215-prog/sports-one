@@ -54,7 +54,7 @@ Relationships are first-class records with relationship_id, from_entity_id, to_e
 The existing clubs.html data remains unchanged as the source baseline. During migration: create provisional import candidates, map existing name/type/sport/area/region/source/address fields, record field presence and missing-data warnings, resolve exact and near-duplicates through review, add canonical IDs only after identity is accepted, and preserve source links/audit every update.
 
 ## 8. Quality-report contract
-The read-only scripts/audit_clubs_directory.mjs --json report exposes schema version and record count; missing-field counts; state/territory and region counts explicitly marked unverified where inferred; per-record field-presence flags and source URL; a verification-state placeholder derived only from source presence; potential duplicate groups, warnings and structural problems.
+The read-only scripts/audit_clubs_directory.mjs --json report (schema 1.1.0) exposes schema version and record count; missing-field counts; state/territory and region counts explicitly marked unverified where inferred; per-record field-presence flags; source name/URL, observed and checked dates, rights status, confidence, freshness state and optional field-evidence map; provenance coverage counts; a verification-state placeholder derived only from source presence; potential duplicate groups, warnings and structural problems. Missing source metadata remains null/unknown and is never invented.
 source_recorded_unverified is not a verification claim. JSON output is an audit artifact for CI and later dashboards; it is not a public API or live monitoring service.
 
 ## 9. Implemented schema foundation (migration 0005)
