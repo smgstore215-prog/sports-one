@@ -198,3 +198,12 @@ Full requirements: [MEMBERSHIP-SUBSCRIPTION-PAYMENT-SPEC.md](MEMBERSHIP-SUBSCRIP
 | COM-16 | Analytics | Conversion, recurring revenue, churn, refunds, provider fees, taxes and net revenue | Approved; planned |
 
 **Payment launch gate:** do not enable real payments until provider selection/contracts, credentials, API contracts, verified signed webhooks, server-side verification, approved prices/terms, refund policy, tax/legal review and applicable Apple/Google purchase-policy review are complete. Test/mock checkout must be clearly labelled. A successful client callback alone never grants an entitlement.
+
+
+## F. Sports data stewardship dashboard — prototype added
+
+| ID | Capability | Evidence | Delivery state |
+|---|---|---|---|
+| FOUND-01-UI | Restricted sports-data steward console | `sports-data-steward.html` reads aggregate quality metrics, verification queue and duplicate-review queue through the existing Worker APIs; supports recording verification and non-destructive duplicate decisions | Static UI prototype added; Worker/D1/Cloudflare Access configuration, staging browser tests, source-rights queue UI and operational deployment remain outstanding |
+
+**Security boundary:** the page is not an authorization layer. Each API request is checked by Worker-side Access JWT and separate group membership. It is not production-ready until deployed behind the intended Cloudflare Access application and tested with real role-separated accounts. It deliberately does not perform entity merges or expose personal data.

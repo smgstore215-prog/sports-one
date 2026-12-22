@@ -156,3 +156,14 @@ The following capabilities remain approved product scope. They are scheduled aft
 ## J. Release gates
 
 A feature is production-complete only after its UX, API, data source/provider rights, persistence, authorization, error/offline behaviour, automated and browser tests, accessibility, security/privacy review, monitoring, documentation, support and deployment are verified. Record evidence and date before checking an item complete.
+
+
+## K. Sports data stewardship console — current state
+
+- [x] Add a restricted static UI prototype at `sports-data-steward.html` for aggregate quality metrics, verification queue review and non-destructive duplicate-review decisions.
+- [x] Use the existing Worker APIs and rely on server-side Access JWT/group checks; do not treat the page as an authorization boundary.
+- [ ] Configure the Worker URL, D1 binding/migrations, Access application, issuer/audience, allowed origins and distinct steward/import/rights-review/verification/merge-review groups in an isolated staging environment.
+- [ ] Add a source-rights review queue read endpoint and UI; current rights decisions are API-only.
+- [ ] Add browser integration tests using separate role accounts, including 401/403 and cross-role denial cases.
+- [ ] Validate same-site Access cookie, CORS and allowed-origin behaviour in staging before operational use.
+- [ ] Keep the dashboard inaccessible to the public; no production deployment is authorized by this work.
