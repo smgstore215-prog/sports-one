@@ -79,7 +79,6 @@ All national references below are candidate matches to be verified. Rows with a 
 | Sporting Clays Western Australia Inc | Sporting clays | Shooting Australia / relevant national discipline body — unresolved | Verify discipline-specific national governance |
 | Western Australian Ice Racing | Ice racing | Australian Ice Racing Inc | Candidate alignment; verify whether the WA group is a club/association or state body |
 
-| Australian Sailing — WA Branch | Sailing | Australian Sailing | WA branch is explicitly named; capture branch evidence and do not create a separate national duplicate |
 
 ## Classification rules
 
