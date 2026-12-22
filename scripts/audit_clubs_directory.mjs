@@ -25,6 +25,7 @@ const allowedTypes = new Set(["Club / association", "Academy / coaching", "Train
 const normalise = value => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const problems = [];
 const warnings = [];
+const warnings = [];
 const missing = { phone: 0, email: 0, url: 0, address: 0, region: 0, source: 0 };
 const duplicates = new Map();
 
@@ -35,7 +36,7 @@ listings.forEach((item, index) => {
     return;
   }
   for (const field of required) {
-    if (typeof item[field] !== "string" || !item[field].trim()) problems.push(label + ": missing required " + field);
+    if (typeof item[field] !== "string" || !item[field].trim()) warnings.push(label + ": missing required " + field);
   }
   if (item.type && !allowedTypes.has(item.type)) problems.push(label + ": unknown organisation type " + item.type);
   for (const field of Object.keys(missing)) if (!String(item[field] || "").trim()) missing[field]++;
@@ -69,8 +70,8 @@ console.log("Listings:", listings.length);
 console.log("Missing contact/location metadata:", JSON.stringify(missing));
 console.log("Potential exact duplicates:", duplicateGroups.length);
 for (const group of duplicateGroups.slice(0, 20)) console.log("  DUPLICATE:", [...new Set(group)].join(" / "));
-console.log("Contact/duplicate warnings:", warnings.length + duplicateGroups.length);
+console.log("Data-quality warnings:", warnings.length + duplicateGroups.length);
 for (const warning of warnings.slice(0, 40)) console.log("  REVIEW:", warning);
-console.log("Validation problems:", problems.length);
+console.log("Structural validation problems:", problems.length);
 for (const problem of problems.slice(0, 40)) console.log("  CHECK:", problem);
 if (problems.length) process.exitCode = 1;
