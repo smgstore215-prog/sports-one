@@ -109,7 +109,7 @@ const report = {
   structural_problems: problems,
 };
 if (jsonOutput) {
-  process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+  process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 } else {
   console.log("SPORTS ONE Australia directory quality audit");
   console.log("Listings:", listings.length);
