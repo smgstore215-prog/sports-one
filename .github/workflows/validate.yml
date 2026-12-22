@@ -39,3 +39,5 @@ jobs:
           node-version: "20"
       - name: Run backend and onboarding validators
         run: python3 scripts/validate_backend.py
+      - name: Run Worker HTTP contract tests
+        run: node scripts/test_worker_http.mjs
