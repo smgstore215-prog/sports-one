@@ -545,6 +545,7 @@ try:
     # organization and capability granted by the active delegation.
     delegated_decision_sql = (
         "SELECT 1 FROM organization_role_reviewer_delegations delegation "
+        "JOIN organizations delegated_org ON delegated_org.id=delegation.organization_id AND delegated_org.status='verified' "
         "WHERE delegation.organization_id=? AND delegation.reviewer_user_id=? "
         "AND delegation.can_review=1 AND (?='rejected' OR delegation.can_grant=1) "
         "AND delegation.revoked_at IS NULL "
@@ -617,6 +618,13 @@ try:
     ).fetchone()
     if cannot_revoke_other_org is not None:
         raise AssertionError("organization delegate could revoke a role in another organization")
+    connection.execute("UPDATE organizations SET status='suspended' WHERE id='org-1'")
+    cannot_revoke_suspended_org = connection.execute(
+        delegated_revoke_sql, ("org-1", "user-2", "2026-06-10")
+    ).fetchone()
+    if cannot_revoke_suspended_org is not None:
+        raise AssertionError("delegated reviewer could revoke a role while organization was suspended")
+    connection.execute("UPDATE organizations SET status='verified' WHERE id='org-1'")
     try:
         connection.execute(
             "INSERT INTO organization_role_reviewer_delegations "
