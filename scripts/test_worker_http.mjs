@@ -170,7 +170,8 @@ await check("reviewer with separate grant group can complete approval transactio
   assert.equal(DB.batchCalls[0].length, 4);
   assert.match(DB.batchCalls[0][1].sql, /INSERT OR IGNORE INTO user_role_assignments/);
   assert.match(DB.batchCalls[0][2].sql, /INSERT INTO role_assignment_scopes/);
-  assert.match(DB.batchCalls[0][3].sql, /role\.request\.approved/);
+  assert.match(DB.batchCalls[0][3].sql, /security_audit_events/);
+  assert.ok(DB.batchCalls[0][3].values.includes("role.request.approved"));
 });
 await check("rejection records decision and audit in one D1 batch", async () => {
   const DB = new TestD1({ batchChanges: 1 });
