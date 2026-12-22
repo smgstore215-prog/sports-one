@@ -412,10 +412,45 @@ try:
         ("user-1", "coach", "user-1", "2026-01-06")
     )
     connection.execute(
+        "INSERT INTO role_assignment_scopes (user_id, role_id, scope_type, granted_at) "
+        "VALUES (?, ?, 'global', ?)",
+        ("user-1", "coach", "2026-01-06")
+    )
+    try:
+        connection.execute(
+            "INSERT INTO role_assignment_scopes (user_id, role_id, scope_type, granted_at) "
+            "VALUES (?, ?, 'global', ?)",
+            ("user-1", "coach", "2026-01-07")
+        )
+    except sqlite3.IntegrityError:
+        pass
+    else:
+        raise AssertionError("duplicate global role scope was accepted")
+    try:
+        connection.execute(
+            "INSERT INTO role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at) "
+            "VALUES (?, ?, 'organization', '', ?)",
+            ("user-1", "coach", "2026-01-06")
+        )
+    except sqlite3.IntegrityError:
+        pass
+    else:
+        raise AssertionError("organization role scope without a scope_id was accepted")
+    connection.execute(
         "INSERT INTO role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at, expires_at) "
         "VALUES (?, ?, 'organization', ?, ?, ?)",
         ("user-1", "coach", "org-1", "2026-01-06", "2027-01-06")
     )
+    try:
+        connection.execute(
+            "INSERT INTO role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at, revoked_at) "
+            "VALUES (?, ?, 'organization', ?, ?, ?)",
+            ("user-1", "coach", "org-revoked-invalid", "2026-01-06", "2026-01-05")
+        )
+    except sqlite3.IntegrityError:
+        pass
+    else:
+        raise AssertionError("role scope revoked before grant time was accepted")
     try:
         connection.execute(
             "INSERT INTO role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at, expires_at) "
