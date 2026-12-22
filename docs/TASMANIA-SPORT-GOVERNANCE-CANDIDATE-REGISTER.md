@@ -99,10 +99,58 @@ Record these independently:
 
 The 2027–28 fund eligibility page says eligibility is assessed at application time. A successful award is strong evidence of a program-specific funding relationship, but it must not be converted into an unqualified permanent recognition label.
 
+
+## Preliminary national-body reference crosswalk — not an affiliation determination
+
+**Reference checked:** [ASC Australian Sports Directory](https://www.ausport.gov.au/australian_sports_directory), checked 22 December 2026. The ASC directory identifies recognised national sporting organisations (NSOs) and national sporting organisations for people with disability (NSODs). The directory is a national recognition reference; it does not itself prove that a particular Tasmania funding recipient is a current affiliated state member, branch, subsidiary or unitary national operation.
+
+The table below is a **sport-level candidate crosswalk only**. It identifies a plausible national reference to investigate where the sport name aligns. It is not evidence of a formal affiliation or state recognition decision.
+
+| Tasmania funding-list entry | Potential ASC national directory reference | Verification status |
+|---|---|---|
+| Athletics Tasmania & Little Athletics Tasmania | Australian Athletics | Sport-level match only; combined recipient requires separate identity and affiliation checks for both components |
+| AusCycling | AusCycling | Same-name national directory entry; state operating relationship still to verify |
+| Australian Karate Federation Tas. | Australian Karate Federation | Sport-level and name-family match; Tasmania branch status to verify |
+| Australian Sailing | Australian Sailing | Same-name national directory entry; Tasmania operating structure to verify |
+| AusTriathlon | AusTriathlon | Same-name national directory entry; Tasmania operating structure to verify |
+| Badminton Tasmania | Badminton Australia | Sport-level match; state affiliation to verify |
+| Bowls Tasmania | Bowls Australia | Sport-level match; state affiliation to verify |
+| Equestrian Tasmania | Equestrian Australia | Sport-level match; state affiliation to verify |
+| Golf Tasmania | Golf Australia | Sport-level match; state affiliation to verify |
+| Gymnastics Tasmania | Gymnastics Australia Ltd | Sport-level match; state affiliation to verify |
+| Hockey Tasmania | Hockey Australia | Sport-level match; state affiliation to verify |
+| Motorcycling Tasmania | Motorcycling Australia Ltd | Sport-level match; state affiliation to verify |
+| Orienteering Tasmania | Orienteering Australia | Sport-level match; state affiliation to verify |
+| Paddle Tasmania | Paddle Australia | Sport-level match; state affiliation to verify |
+| Pony Club Tasmania | Pony Club Australia Ltd | Sport-level match; state affiliation to verify |
+| Rowing Tasmania | Rowing Australia Ltd | Sport-level match; state affiliation to verify |
+| Special Olympics Australia | Special Olympics Australia | Same-name national NSOD directory entry; Tasmania delivery/branch structure to verify |
+| Squash Tasmania | Squash Australia Ltd | Sport-level match; state affiliation to verify |
+| Surfing Tasmania | Surfing Australia | Sport-level match; state affiliation to verify |
+| Swimming Tasmania | Swimming Australia Ltd | Sport-level match; state affiliation to verify |
+| Table Tennis Tasmania | Table Tennis Australia | Sport-level match; state affiliation to verify |
+| Tasmanian Rugby Union | Rugby Australia | Sport-level match; state affiliation to verify |
+| Tasmanian Softball Council | Softball Australia | Sport-level match; state affiliation to verify |
+| Tennis Tasmania | Tennis Australia | Sport-level match; state affiliation to verify |
+| Tenpin Bowling Tasmania | Tenpin Bowling Australia Ltd | Sport-level match; state affiliation to verify |
+| Touch Football Australia | Touch Football Australia | Same-name national directory entry; Tasmania operating structure to verify |
+| Volleyball Tasmania | Volleyball Australia | Sport-level match; state affiliation to verify |
+
+**Do not infer a missing affiliation from absence in this preliminary table.** This first pass intentionally omits funding recipients whose role is not clearly a single-sport NSO match (for example service providers, inclusion organisations, Scouts and health/sector bodies), as well as recipients for which the name-level match needs further research. Absence is not a finding that no national relationship exists.
+
+### Crosswalk validation rules
+
+1. Confirm each Tasmania organisation's own legal/display identity and official website.
+2. Confirm the ASC national body entry and current recognition period in the ASC directory.
+3. Find direct evidence from both the Tasmania organisation and the national body for state affiliation, branch, subsidiary or unitary structure; record the exact relationship type and effective date.
+4. For combined applicants, verify each component separately and do not split the grant recipient record unless the official award documentation supports separate legal recipients.
+5. Keep Active Tasmania program class, funding award, ASC national recognition, state affiliation and local service coverage as separate fields.
+6. Do not create canonical entity IDs, merge candidates or source imports from this crosswalk alone; complete source-rights review first.
+
 ## Required next verification steps
 
 1. Cross-check each recipient's own official website and current legal/display name; resolve combined names and abbreviations without splitting or merging entities prematurely.
-2. Verify national affiliation against the ASC Australian Sports Directory; distinguish a state branch from a unitary national body.
+2. Use the preliminary sport-level crosswalk above to prioritise checks, then verify national affiliation against the ASC Australian Sports Directory and direct organisation sources; distinguish a state branch from a unitary national body.
 3. Identify disability sport, active recreation and sector service providers without forcing them into single-sport governing-body categories.
 4. Add state-wide coverage evidence and confirm North, North-West and South service reach where required by the program.
 5. Record source URL, publication date, checked date and page-level evidence for each name and amount.
