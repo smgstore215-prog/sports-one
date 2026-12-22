@@ -536,6 +536,8 @@ async function handleSportsDataAdmin(request, env, cors, url) {
   const stewardGroup = cleanText(env.AUTH_ACCESS_DATA_STEWARD_GROUP_ID || "", 128);
   const importGroup = cleanText(env.AUTH_ACCESS_DATA_IMPORT_GROUP_ID || "", 128);
   const rightsReviewGroup = cleanText(env.AUTH_ACCESS_DATA_RIGHTS_REVIEW_GROUP_ID || "", 128);
+  const verifyGroup = cleanText(env.AUTH_ACCESS_DATA_VERIFY_GROUP_ID || "", 128);
+  const mergeReviewGroup = cleanText(env.AUTH_ACCESS_DATA_MERGE_REVIEW_GROUP_ID || "", 128);
   if (!stewardGroup) return json({ error: "Sports data steward access is not configured." }, 503, cors);
   const identity = await verifyPlatformIdentity(request, env);
   if (!identity) return json({ error: "A valid signed-in account is required." }, 401, cors);
@@ -636,6 +638,137 @@ async function handleSportsDataAdmin(request, env, cors, url) {
       if (!results?.[0]?.meta || results.some(result => !result?.meta || result.meta.changes !== 1)) return json({ error: "Entity provisioning could not be confirmed." }, 503, cors);
       return json({ provisioned: true, entity: { entityId, entityType, canonicalName, countryCode: "AU", lifecycleStatus: "provisional" }, sourceRecord: { sourceRecordId, sourceId, verificationState: "source_recorded_unverified", sourceUrl: evidenceUrl } }, 201, cors);
     } catch { return json({ error: "Unable to provision entity. Check source ID and source-specific external ID uniqueness." }, 409, cors); }
+  }
+
+
+  if (request.method === "GET" && url.pathname === "/api/admin/sports-data/verification-queue") {
+    if (!verifyGroup || !identity.groups.includes(verifyGroup)) return json({ error: "Sports data verification reviewer permission is required." }, 403, cors);
+    const state = url.searchParams.get("state") || "source_recorded_unverified";
+    if (!["unreviewed","source_recorded_unverified","stale","conflicted","rejected","verified"].includes(state)) return json({ error: "Unsupported verification state." }, 400, cors);
+    try {
+      const result = await env.DB.prepare("SELECT record.source_record_id,record.entity_id,record.source_id,record.external_id,record.source_url,record.observed_at,record.checked_at,record.verification_state,record.confidence_score,entity.entity_type,entity.canonical_name,entity.country_code,source.source_name,source.rights_status FROM sports_source_records record JOIN sports_data_sources source ON source.source_id = record.source_id LEFT JOIN sports_entities entity ON entity.entity_id = record.entity_id WHERE record.verification_state = ? ORDER BY record.ingested_at ASC LIMIT 100")
+        .bind(state).all();
+      return json({ records: result?.results || [], state, countryCode: "AU" }, 200, cors);
+    } catch { return json({ error: "Unable to load sports data verification queue." }, 503, cors); }
+  }
+
+  const verificationMatch = url.pathname.match(/^\/api\/admin\/sports-data\/source-records\/([0-9a-f-]{36})\/verification$/i);
+  if (request.method === "POST" && verificationMatch) {
+    if (!verifyGroup || !identity.groups.includes(verifyGroup)) return json({ error: "Sports data verification reviewer permission is required." }, 403, cors);
+    const parsed = await readAdminDataBody(request, 8192);
+    if (parsed.error) return new Response(parsed.error.body, { status: parsed.error.status, headers: { ...Object.fromEntries(parsed.error.headers), ...cors } });
+    const body = parsed.body;
+    const decision = cleanText(body.decision, 30);
+    const note = cleanText(body.note, 1000);
+    const confidence = body.confidenceScore;
+    const fieldEvidence = body.fieldEvidence === undefined ? [] : body.fieldEvidence;
+    if (!["verified","stale","conflicted","rejected"].includes(decision) || note.length < 3 ||
+        (confidence !== undefined && (typeof confidence !== "number" || !Number.isFinite(confidence) || confidence < 0 || confidence > 1)) ||
+        (decision === "verified" && (typeof confidence !== "number" || !Array.isArray(fieldEvidence) || fieldEvidence.length < 1 || fieldEvidence.length > 20)) ||
+        !Array.isArray(fieldEvidence) || fieldEvidence.length > 20 ||
+        fieldEvidence.some(item => !item || typeof item !== "object" || Array.isArray(item) ||
+          !/^[a-z][a-z0-9_.-]{0,79}$/.test(item.fieldKey || "") ||
+          typeof item.evidenceNote !== "string" || item.evidenceNote.trim().length < 3 || item.evidenceNote.length > 1000)) {
+      return json({ error: "Provide a supported decision, review note, valid confidence score and field evidence for verified records." }, 400, cors);
+    }
+    const sourceRecordId = verificationMatch[1];
+    const now = new Date().toISOString();
+    try {
+      const record = await env.DB.prepare("SELECT record.source_record_id,record.entity_id,record.verification_state,source.rights_status FROM sports_source_records record JOIN sports_data_sources source ON source.source_id = record.source_id WHERE record.source_record_id = ?")
+        .bind(sourceRecordId).first();
+      if (!record) return json({ error: "Source record not found." }, 404, cors);
+      if (record.rights_status !== "approved") return json({ error: "Source reuse rights are not approved; verification is blocked." }, 403, cors);
+      if (record.verification_state === "rejected") return json({ error: "Rejected source records cannot be reopened through this endpoint." }, 409, cors);
+      if (decision === "verified" && !record.entity_id) return json({ error: "A source record must be linked to a canonical entity before verification." }, 409, cors);
+      const statements = [
+        env.DB.prepare("UPDATE sports_source_records SET verification_state = ?,checked_at = ?,confidence_score = ? WHERE source_record_id = ? AND verification_state <> 'rejected' AND EXISTS (SELECT 1 FROM sports_data_sources WHERE source_id = sports_source_records.source_id AND rights_status = 'approved')")
+          .bind(decision, now, confidence === undefined ? null : confidence, sourceRecordId)
+      ];
+      for (const item of fieldEvidence) {
+        statements.push(env.DB.prepare("INSERT INTO sports_entity_field_evidence (evidence_id,entity_id,field_key,source_record_id,evidence_note,verification_state,confidence_score,checked_at,created_at) VALUES (?,?,?,?,?,?,?,?,?)")
+          .bind(crypto.randomUUID(), record.entity_id, item.fieldKey, sourceRecordId, item.evidenceNote.trim(), decision, confidence === undefined ? null : confidence, now, now));
+      }
+      statements.push(env.DB.prepare("INSERT INTO security_audit_events (id,actor_user_id,action,target_type,target_id,outcome,occurred_at,metadata_json) SELECT ?,?,?,'sports_source_record',?,'success',?,? WHERE EXISTS (SELECT 1 FROM sports_source_records WHERE source_record_id = ? AND verification_state = ?)")
+        .bind(crypto.randomUUID(), actor.id, "sports_data.source_record_" + decision, sourceRecordId, now, JSON.stringify({ note, confidenceScore: confidence ?? null, fieldEvidenceCount: fieldEvidence.length }), sourceRecordId, decision));
+      const results = await env.DB.batch(statements);
+      if (!results || results.length !== statements.length || results.some(result => !result?.meta || result.meta.changes !== 1)) return json({ error: "Source record review could not be committed. No verification status is being reported." }, 409, cors);
+      return json({ reviewed: true, sourceRecordId, verificationState: decision, checkedAt: now, confidenceScore: confidence ?? null, fieldEvidenceCount: fieldEvidence.length }, 200, cors);
+    } catch { return json({ error: "Unable to record source verification decision." }, 503, cors); }
+  }
+
+  if (request.method === "GET" && url.pathname === "/api/admin/sports-data/merge-reviews") {
+    if (!mergeReviewGroup || !identity.groups.includes(mergeReviewGroup)) return json({ error: "Independent entity merge reviewer permission is required." }, 403, cors);
+    const status = url.searchParams.get("status") || "pending";
+    if (!["pending","approved","rejected","reversed"].includes(status)) return json({ error: "Unsupported merge review status." }, 400, cors);
+    try {
+      const result = await env.DB.prepare("SELECT review.merge_review_id,review.candidate_entity_id,review.survivor_entity_id,review.status,review.reason,review.evidence_source_record_id,review.created_at,candidate.canonical_name AS candidate_name,survivor.canonical_name AS survivor_name,candidate.entity_type,candidate.country_code FROM sports_entity_merge_reviews review JOIN sports_entities candidate ON candidate.entity_id = review.candidate_entity_id JOIN sports_entities survivor ON survivor.entity_id = review.survivor_entity_id WHERE review.status = ? ORDER BY review.created_at ASC LIMIT 100")
+        .bind(status).all();
+      return json({ reviews: result?.results || [], status, destructiveMerge: false }, 200, cors);
+    } catch { return json({ error: "Unable to load entity merge review queue." }, 503, cors); }
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/admin/sports-data/merge-reviews") {
+    if (!importGroup || !identity.groups.includes(importGroup)) return json({ error: "Separate sports data import permission is required to submit duplicate candidates." }, 403, cors);
+    const parsed = await readAdminDataBody(request, 4096);
+    if (parsed.error) return new Response(parsed.error.body, { status: parsed.error.status, headers: { ...Object.fromEntries(parsed.error.headers), ...cors } });
+    const body = parsed.body;
+    const candidateId = cleanText(body.candidateEntityId, 36);
+    const survivorId = cleanText(body.survivorEntityId, 36);
+    const reason = cleanText(body.reason, 2000);
+    const evidenceId = body.evidenceSourceRecordId ? cleanText(body.evidenceSourceRecordId, 36) : null;
+    if (!/^[0-9a-f-]{36}$/i.test(candidateId) || !/^[0-9a-f-]{36}$/i.test(survivorId) || candidateId === survivorId || reason.length < 3 ||
+        (evidenceId !== null && !/^[0-9a-f-]{36}$/i.test(evidenceId))) return json({ error: "Provide two distinct entity IDs, a reason and an optional source record ID." }, 400, cors);
+    const now = new Date().toISOString();
+    const reviewId = crypto.randomUUID();
+    try {
+      const entities = await env.DB.prepare("SELECT entity_id,entity_type,country_code,lifecycle_status FROM sports_entities WHERE entity_id IN (?,?)")
+        .bind(candidateId, survivorId).all();
+      if (!entities?.results || entities.results.length !== 2) return json({ error: "Both candidate entities must exist." }, 404, cors);
+      if (entities.results.some(entity => entity.country_code !== "AU") || entities.results[0].entity_type !== entities.results[1].entity_type) return json({ error: "Merge candidates must both be Australian entities of the same type." }, 400, cors);
+      if (evidenceId) {
+        const evidence = await env.DB.prepare("SELECT source_record_id FROM sports_source_records WHERE source_record_id = ? AND entity_id IN (?,?) AND verification_state = 'verified'")
+          .bind(evidenceId, candidateId, survivorId).first();
+        if (!evidence) return json({ error: "Optional merge evidence must be a verified source record linked to one of the candidates." }, 400, cors);
+      }
+      const duplicate = await env.DB.prepare("SELECT merge_review_id FROM sports_entity_merge_reviews WHERE status = 'pending' AND candidate_entity_id = ? AND survivor_entity_id = ? LIMIT 1")
+        .bind(candidateId, survivorId).first();
+      if (duplicate) return json({ error: "A pending review already exists for this candidate and survivor pair." }, 409, cors);
+      const results = await env.DB.batch([
+        env.DB.prepare("INSERT INTO sports_entity_merge_reviews (merge_review_id,candidate_entity_id,survivor_entity_id,status,reason,evidence_source_record_id,created_at) VALUES (?,?,?,'pending',?,?,?)")
+          .bind(reviewId, candidateId, survivorId, reason, evidenceId, now),
+        env.DB.prepare("INSERT INTO security_audit_events (id,actor_user_id,action,target_type,target_id,outcome,occurred_at,metadata_json) VALUES (?,?,'sports_data.merge_review_created','sports_merge_review',?,'success',?,?)")
+          .bind(crypto.randomUUID(), actor.id, reviewId, now, JSON.stringify({ candidateEntityId: candidateId, survivorEntityId: survivorId, evidenceSourceRecordId: evidenceId }))
+      ]);
+      if (!results || results.some(result => !result?.meta || result.meta.changes !== 1)) return json({ error: "Duplicate review could not be created." }, 409, cors);
+      return json({ created: true, reviewId, status: "pending", candidateEntityId: candidateId, survivorEntityId: survivorId, destructiveMerge: false }, 201, cors);
+    } catch { return json({ error: "Unable to create duplicate review." }, 409, cors); }
+  }
+
+  const mergeDecisionMatch = url.pathname.match(/^\/api\/admin\/sports-data\/merge-reviews\/([0-9a-f-]{36})\/decision$/i);
+  if (request.method === "POST" && mergeDecisionMatch) {
+    if (!mergeReviewGroup || !identity.groups.includes(mergeReviewGroup)) return json({ error: "Independent entity merge reviewer permission is required." }, 403, cors);
+    const parsed = await readAdminDataBody(request, 4096);
+    if (parsed.error) return new Response(parsed.error.body, { status: parsed.error.status, headers: { ...Object.fromEntries(parsed.error.headers), ...cors } });
+    const decision = cleanText(parsed.body.decision, 20);
+    const reason = cleanText(parsed.body.reason, 2000);
+    if (!["approved","rejected"].includes(decision) || reason.length < 3) return json({ error: "Decision must be approved or rejected with a review reason." }, 400, cors);
+    const reviewId = mergeDecisionMatch[1];
+    const now = new Date().toISOString();
+    try {
+      const review = await env.DB.prepare("SELECT review.merge_review_id,registration.actor_user_id AS submitted_by FROM sports_entity_merge_reviews review LEFT JOIN security_audit_events registration ON registration.target_type = 'sports_merge_review' AND registration.target_id = review.merge_review_id AND registration.action = 'sports_data.merge_review_created' WHERE review.merge_review_id = ? AND review.status = 'pending' ORDER BY registration.occurred_at ASC LIMIT 1")
+        .bind(reviewId).first();
+      if (!review) return json({ error: "Pending merge review not found." }, 404, cors);
+      if (!review.submitted_by) return json({ error: "Merge review submission audit evidence is missing; decision is blocked." }, 409, cors);
+      if (review.submitted_by === actor.id) return json({ error: "The person who submitted a duplicate candidate cannot review it." }, 403, cors);
+      const results = await env.DB.batch([
+        env.DB.prepare("UPDATE sports_entity_merge_reviews SET status = ?,reviewer_user_id = ?,reviewed_at = ? WHERE merge_review_id = ? AND status = 'pending' AND EXISTS (SELECT 1 FROM security_audit_events WHERE target_type = 'sports_merge_review' AND target_id = ? AND action = 'sports_data.merge_review_created' AND actor_user_id <> ?)")
+          .bind(decision, actor.id, now, reviewId, reviewId, actor.id),
+        env.DB.prepare("INSERT INTO security_audit_events (id,actor_user_id,action,target_type,target_id,outcome,occurred_at,metadata_json) SELECT ?,?,'sports_data.merge_review_decided','sports_merge_review',?,'success',?,? WHERE EXISTS (SELECT 1 FROM sports_entity_merge_reviews WHERE merge_review_id = ? AND status = ? AND reviewer_user_id = ?)")
+          .bind(crypto.randomUUID(), actor.id, reviewId, now, JSON.stringify({ decision, reason, destructiveMerge: false }), reviewId, decision, actor.id)
+      ]);
+      if (!results || results.some(result => !result?.meta || result.meta.changes !== 1)) return json({ error: "Merge review decision could not be committed." }, 409, cors);
+      return json({ reviewed: true, reviewId, status: decision, destructiveMerge: false, reviewedAt: now }, 200, cors);
+    } catch { return json({ error: "Unable to record merge review decision." }, 503, cors); }
   }
 
   const rightsReviewMatch = url.pathname.match(/^\/api\/admin\/sports-data\/sources\/([0-9a-f-]{36})\/rights-review$/i);
@@ -774,8 +907,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/admin/sports-data/")) {
       if (url.pathname === "/api/admin/sports-data/quality" && request.method === "GET") return handleSportsDataAdmin(request, env, cors || {}, url);
-      if ((url.pathname === "/api/admin/sports-data/sources" || url.pathname === "/api/admin/sports-data/entities" || /^\/api\/admin\/sports-data\/sources\/[0-9a-f-]{36}\/rights-review$/i.test(url.pathname)) && request.method === "POST") return handleSportsDataAdmin(request, env, cors || {}, url);
-      return json({ error: "Method not allowed." }, 405, cors || {});
+      return handleSportsDataAdmin(request, env, cors || {}, url);
     }
     if (url.pathname === "/api/admin/role-assignments/revoke") {
       if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors || {});
