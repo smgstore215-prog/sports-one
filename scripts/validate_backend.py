@@ -561,6 +561,13 @@ try:
     ).fetchone()
     if can_reject is None:
         raise AssertionError("review-only delegate could not reject an organization request")
+    connection.execute("UPDATE organizations SET status='suspended' WHERE id='org-1'")
+    suspended_org_capabilities = connection.execute(
+        delegated_decision_sql, ("org-1", "user-2", "rejected", "2026-06-10")
+    ).fetchone()
+    if suspended_org_capabilities is not None:
+        raise AssertionError("delegated reviewer authority remained active for a suspended organization")
+    connection.execute("UPDATE organizations SET status='verified' WHERE id='org-1'")
     cannot_approve = connection.execute(
         delegated_decision_sql, ("org-1", "user-2", "approved", "2026-06-10")
     ).fetchone()
