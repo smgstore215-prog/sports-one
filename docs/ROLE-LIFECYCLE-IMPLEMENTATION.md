@@ -1,6 +1,6 @@
 # SPORTS ONE — Role lifecycle implementation baseline
 
-**Status:** Migration `0003_role_lifecycle_and_permissions.sql`, self-service request API and group-gated reviewer decision API are implemented. Role revocation, reviewer UI and production IAM hardening remain outstanding.
+**Status:** Migrations `0003_role_lifecycle_and_permissions.sql` and `0004_organization_role_reviewer_delegations.sql`, self-service role requests, platform-group review/grant/revocation, organization-scoped reviewer delegation, and a restricted reviewer-console source prototype are implemented. Live Access/D1 staging validation and production IAM hardening remain outstanding.
 
 ## What this migration adds
 
@@ -27,7 +27,7 @@ A submitted or pending request grants no permission. The review and grant workfl
 
 ## Implemented reviewer API slice
 
-The Worker now exposes a group-gated review queue and decision endpoint:
+The Worker exposes a review queue and decision endpoint for platform reviewers and explicitly delegated organization reviewers:
 
 | Method | Route | Behaviour |
 |---|---|---|
