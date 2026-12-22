@@ -411,6 +411,24 @@ try:
         ("user-1", "https://team.example", "subject-1", "athlete@example.com", "Test Athlete", "2026-01-01", "2026-01-01")
     )
     connection.execute(
+        "INSERT INTO platform_users (id, identity_issuer, identity_subject, email_normalized, display_name, created_at, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        ("user-2", "https://team.example", "subject-2", "reviewer@example.com", "Test Reviewer", "2026-01-01", "2026-01-01")
+    )
+    connection.execute(
+        "INSERT INTO organizations (id, organization_type, name, status, created_by, created_at, updated_at) "
+        "VALUES (?, 'club', ?, 'verified', ?, ?, ?)",
+        ("org-1", "Test Club", "user-1", "2026-01-01", "2026-01-01")
+    )
+    connection.execute(
+        "INSERT INTO organization_memberships (organization_id, user_id, membership_role, membership_status, created_at) "
+        "VALUES ('org-1', 'user-1', 'owner', 'active', '2026-01-01')"
+    )
+    connection.execute(
+        "INSERT INTO organization_memberships (organization_id, user_id, membership_role, membership_status, created_at) "
+        "VALUES ('org-1', 'user-2', 'staff', 'active', '2026-01-01')"
+    )
+    connection.execute(
         "INSERT INTO user_preferences (user_id, primary_field, sports_json, skill_level, goals_json, updated_at) "
         "VALUES (?, ?, ?, ?, ?, ?)",
         ("user-1", "Athlete", '["Cricket","Football"]', "beginner", '["fitness"]', "2026-01-01")
@@ -438,6 +456,41 @@ try:
     required_role_tables = {"role_requests", "platform_permissions", "role_permission_grants", "role_assignment_scopes", "organization_role_reviewer_delegations"}
     if not required_role_tables.issubset(role_tables):
         raise AssertionError("missing role lifecycle tables: " + ", ".join(sorted(required_role_tables - role_tables)))
+    connection.execute(
+        "INSERT INTO organization_role_reviewer_delegations "
+        "(id, organization_id, reviewer_user_id, delegated_by_user_id, can_review, can_grant, can_revoke, created_at, expires_at) "
+        "VALUES (?, ?, ?, ?, 1, 1, 0, ?, ?)",
+        ("delegation-1", "org-1", "user-2", "user-1", "2026-01-01", "2027-01-01")
+    )
+    active_delegation = connection.execute(
+        "SELECT can_review, can_grant, can_revoke FROM organization_role_reviewer_delegations "
+        "WHERE organization_id=? AND reviewer_user_id=? AND revoked_at IS NULL AND expires_at > ?",
+        ("org-1", "user-2", "2026-06-01")
+    ).fetchone()
+    if active_delegation != (1, 1, 0):
+        raise AssertionError("active organization reviewer delegation did not preserve its scoped capabilities")
+    connection.execute(
+        "UPDATE organization_role_reviewer_delegations SET revoked_at=? WHERE id=?",
+        ("2026-06-02", "delegation-1")
+    )
+    revoked_delegation = connection.execute(
+        "SELECT COUNT(*) FROM organization_role_reviewer_delegations "
+        "WHERE id=? AND revoked_at IS NULL",
+        ("delegation-1",)
+    ).fetchone()[0]
+    if revoked_delegation:
+        raise AssertionError("revoked organization reviewer delegation remained active")
+    try:
+        connection.execute(
+            "INSERT INTO organization_role_reviewer_delegations "
+            "(id, organization_id, reviewer_user_id, delegated_by_user_id, can_review, can_grant, can_revoke, created_at) "
+            "VALUES (?, ?, ?, ?, 0, 1, 0, ?)",
+            ("delegation-invalid", "org-1", "user-2", "user-1", "2026-01-01")
+        )
+    except sqlite3.IntegrityError:
+        pass
+    else:
+        raise AssertionError("delegation granted without review capability was accepted")
     role_count = connection.execute("SELECT COUNT(*) FROM platform_roles").fetchone()[0]
     if role_count != 17:
         raise AssertionError(f"expected 17 canonical role definitions, found {role_count}")
