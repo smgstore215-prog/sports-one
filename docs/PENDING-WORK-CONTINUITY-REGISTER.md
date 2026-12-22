@@ -3,7 +3,7 @@
 **Purpose:** Preserve unfinished work across development sessions. This is a living checklist; do not delete an item because a new feature is approved. Update status only with repository evidence, tests or an explicit decision.
 
 **Operating rules**
-- Continue on `feature/sports-one-master-scope-ui-v1`; PR #4 remains draft/open until explicit merge approval.
+- Continue on `feature/sports-one-master-scope-ui-v1`; PR #4 may be merged only after the user's explicit approval (now granted), review and required CI checks pass. Do not deploy to production without separate approval.
 - Keep Discover Sports Australia-only until Australian coverage review and acceptance. No international discovery rollout before that gate.
 - Do not claim a prototype, document, schema or unconfigured Worker is production-ready.
 - Do not connect undocumented or unlicensed sports/payment endpoints.
@@ -18,6 +18,7 @@
 - [x] Label illustrative homepage stories and scores as sample previews; homepage story cards now state sample preview and the scoreboard is already labelled illustrative, not live.
 
 - [ ] Confirm CI workflow runs for current PR head and record actual results; previous checkpoints had pending/no confirmed runs.
+- [x] Investigate the latest Site Quality CI failure: the clubs listings array contained one accidental empty slot (a doubled comma) before Dodges Ferry Horse Riding Club, so the array length was 473 while the audit skipped the sparse slot and emitted 472 records. Removed the extra comma and changed the audit iteration to visit every index so future sparse entries are detected as structural problems. Fix commits: `d33524b9a65bc13e4fef2a447969a15400987297` and `e795062b4877c2f50b64d35d1ed1575f07e675fe`. CI rerun is still required.
 - [ ] Run the complete repository validation suite on the latest feature head; fix regressions without removing existing coverage.
 - [ ] Review PR #4 changed files, security boundaries, README accuracy and deployment instructions.
 - [ ] Keep PR #4 draft and unmerged until user explicitly authorises merge.
