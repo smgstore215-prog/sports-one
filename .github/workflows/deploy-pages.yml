@@ -26,10 +26,14 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Prepare public Pages artifact
+        run: |
+          mkdir -p /tmp/sports-one-pages
+          rsync -a --exclude='prototypes/role-review-console/' ./ /tmp/sports-one-pages/
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: /tmp/sports-one-pages
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
