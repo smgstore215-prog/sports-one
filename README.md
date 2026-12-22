@@ -23,7 +23,7 @@ The integrated preview is in [demo/index.html](demo/index.html), with the search
 - Individual match centre pages with event details, available score/result data, and on-demand timeline/statistics sections
 - Featured story and editorial story cards
 - Mobile navigation menu
-- Multi-sport directory with category filters and search across team, racquet, combat, motorsport, outdoor and digital sports\n- Australia sports clubs directory with 368 public-source starter listings across selected regions of Victoria, New South Wales, Queensland, South Australia, Western Australia, Tasmania, the ACT and Northern Territory, with search, region/suburb/sport/type filters, contact details where published, and source links; selected Brisbane listings have also had official club websites/contact details cross-checked
+- Multi-sport directory with category filters and search across team, racquet, combat, motorsport, outdoor and digital sports\n- Australia sports clubs directory with 436 public-source starter listings across selected regions of Victoria, New South Wales, Queensland, South Australia, Western Australia, Tasmania, the ACT and Northern Territory, with search, region/suburb/sport/type filters, contact details where published, and source links; listings without a confirmed region are explicitly labelled rather than assigned to a city by assumption; selected Brisbane listings have also had official club websites/contact details cross-checked
 - Platform services catalogue covering live scores, fixtures, match centre, standings, profiles, news, favourites, alerts, media, tournaments and statistics
 - Clear labels distinguishing available features, provider-dependent coverage and planned services
 - No framework or build tools required
