@@ -195,3 +195,12 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] South Australia national sport reference crosswalk prepared on branch research/south-australia-national-affiliation-crosswalk-v1; candidate matches remain unverified and are not affiliation evidence.
 - [ ] After SA review, continue Western Australia governance/source mapping and identity-level affiliation verification.
 - Production Pages, Worker and D1 remain undeployed; no live-feed or payment provider has been activated.
+
+
+## Session continuation update — 22 December 2026
+
+- [x] PR #19 merged: preliminary South Australia national sport reference crosswalk. Merge commit: f08bc8f6a9dde20aeb2996a591a9f78ec4cb5b52. Site Quality, Secret Scanning and CodeQL passed on head 7c3db1f9df1362e07ec8390830b0e61c57072a57.
+- [ ] PR #20 Western Australia governance candidate register is open for review. Its latest head adds further state-directory candidates for dragon boat, gridiron, handball, hiking, marching, disability sport and discipline-specific shooting; require Site Quality, Secret Scanning and CodeQL on the final head before merge.
+- [ ] Queensland national sport affiliation candidate crosswalk prepared on branch research/queensland-national-affiliation-crosswalk-v1. All matches remain provisional; funding, Play On! provider status, QSport membership and ASC recognition are kept as separate source relationships.
+- [ ] After WA and Queensland documentation checks, continue NSW identity-level affiliation verification and state/regional association mapping.
+- Production Pages, Worker and D1 remain undeployed; no live-feed or payment provider has been activated.
