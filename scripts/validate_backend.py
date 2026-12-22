@@ -67,6 +67,7 @@ required_auth_checks = [
     "role.assignment.revoked",
     "role_assignment_scopes SET revoked_at = ?",
     "scope.revoked_at IS NULL AND (scope.expires_at IS NULL OR scope.expires_at > ?)",
+    "JOIN role_assignment_scopes scope ON scope.user_id = assignment.user_id AND scope.role_id = assignment.role_id WHERE assignment.user_id = ? AND scope.revoked_at IS NULL",
     "ON CONFLICT(user_id, role_id, scope_type, scope_id) DO UPDATE SET granted_at = excluded.granted_at",
     "Reviewers cannot revoke their own assignments",
     "async function handleRoleReviewApi(request, env, cors, url)",
