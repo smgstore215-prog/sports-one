@@ -4,7 +4,7 @@
 
 **Operating rules**
 - PR #4 was merged into `main` as `8cbb3608eb77a01bde9c49f6da20e2b88807718c`.
-- PR #7 (Unified Sports Data Foundation) was merged into `main` as `03b7feaf4257417a2f3a9d182ff0ab1f8cff2528` after Site Quality, Backend validation, CodeQL and Secret Scan passed. Cloudflare Worker deployment workflow completed with deploy steps skipped because required secrets were unavailable. No Pages deployment or production data import occurred.
+- PR #7 (Unified Sports Data Foundation) was merged into `main` as `03b7feaf4257417a2f3a9d182ff0ab1f8cff2528` after required checks passed. PR #8 (sports-data verification and duplicate-review APIs) was merged as `3d11f79d528215efece277360b58f9e28650b6d6` after Site Quality, backend validation, Secret Scanning and CodeQL passed on its head. The post-merge Worker workflow completed but the Worker deploy step was skipped because required secrets were unavailable. No Pages deployment, Cloudflare Worker deployment or production data import occurred.
 - Continue new work on a dedicated feature branch and open a fresh PR after validation. Do not deploy to production without separate approval.
 - Keep Discover Sports Australia-only until Australian coverage review and acceptance. No international discovery rollout before that gate.
 - Do not claim a prototype, document, schema or unconfigured Worker is production-ready.
@@ -32,9 +32,11 @@
 - [x] Add SQLite migration contract test `scripts/test_unified_sports_data.py` and include it in Site Quality CI. Real D1 staging verification remains pending.
 - [x] Add a guarded Worker API slice for aggregate quality metrics, source registration and AU-only provisional entity provisioning (`GET /api/admin/sports-data/quality`, `POST /api/admin/sports-data/sources`, `POST /api/admin/sports-data/entities`). Source rights are forced to review-pending; entity creation requires a separately configured import group and an approved source. No existing club rows are imported.
 - [x] Add migration 0006 and an independent source-rights review API. A third Cloudflare Access group is required; the source registrant cannot approve their own source; approved/restricted/prohibited decisions are retained in an append-only review table and security audit log. Staging configuration and real D1 verification remain pending.
-- [x] Add feature-branch source-record verification queue and decisions with rights-approved gate, checked timestamp, confidence and field-level evidence.
-- [x] Add feature-branch duplicate-candidate submission, separate reviewer queue and independent decision audit; decisions never perform destructive merges.
+- [x] Merge source-record verification queue and decisions with rights-approved gate, checked timestamp, confidence and field-level evidence (PR #8; not deployed).
+- [x] Merge duplicate-candidate submission, separate reviewer queue and independent decision audit; decisions never perform destructive merges (PR #8; not deployed).
 - [ ] Add rollback/reversal API and explicit field-evidence correction workflow; do not auto-merge canonical records.
+- [x] Add D1 staging migration/recovery runbook, offline migration safety test and immutable source-rights audit migration 0007 on `feature/d1-staging-migration-safety-v1`.
+- [ ] Merge the D1 staging safety branch after all required CI checks pass.
 - [ ] Deploy to isolated Cloudflare staging D1 and validate real migrations, transactions, Access group membership and audit records before production use.
 - [ ] Build frontend steward dashboard and human-operable source, verification and duplicate-review workflows.
 - [x] Add machine-readable JSON output to the read-only clubs quality audit and a contract test; CI execution is pending confirmation.
@@ -90,7 +92,7 @@
 - [ ] Complete verified guardian linking, child consent and age-aware controls.
 - [ ] Complete consent UI, account export/deletion and privacy workflows.
 - [ ] Configure isolated Cloudflare staging Access application and separate D1 database.
-- [ ] Apply migrations and run real D1 batch rollback/isolation tests.
+- [ ] Apply migrations and run real D1 batch rollback/isolation tests using the staging-only procedure in `docs/D1-STAGING-MIGRATION-RECOVERY-RUNBOOK.md`.
 - [ ] Run browser-level Access JWT and authorization checks; deterministic D1 test doubles do not replace real staging tests.
 - [ ] Confirm least-privilege platform/organisation reviewer, grant, revoke and break-glass controls.
 - [ ] Deploy nothing to production until staging and security gates pass.
