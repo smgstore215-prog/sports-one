@@ -29,6 +29,29 @@ A first batch of 36 Melbourne Metro records was added to `clubs.html` from the M
 
 The source directory is recorded on every imported record. Contact fields not published in the council source are left blank rather than inferred. Two tennis records intentionally have no club URL because the council source did not provide a direct club website URL; the council source remains available as the source link.
 
+
+## Cardinia Shire source review — December 2026
+
+**Primary source:** [Cardinia Shire Council — Sporting Clubs](https://www.cardinia.vic.gov.au/things-to-do/sports-and-recreation/sporting-clubs). The council groups its directory by sport and invites clubs to request listing updates through its recreation team. The category index currently exposes angling/fishing, athletics, aviation, baseball, basketball, bowls, calisthenics, cricket, equestrian/horse riding, floorball, football, golf, gymnastics, hockey, martial arts, motor sports, netball, pigeon racing, rugby, sailing, shooting, soccer, swimming, tennis and touch football.
+
+### Sample records identified for a later import pass
+
+- **Cricket (15):** Beaconsfield Cricket Club; Cardinia Cricket Club; Catani Cricket Club; Edenbrook Avengers Cricket Club; Emerald Cricket Club; Garfield-Tynong Cricket Club; Gembrook Cricket Club; Iona Cricket Club; Koo Wee Rup Cricket Club; Lang Lang Cricket Club; Nar Nar Goon-Maryknoll Cricket Club; Officer Cricket Club; Pakenham Cricket Club; Pakenham Upper Toomuc Cricket Club; Upper Beaconsfield Cricket Club.
+- **Basketball (4):** Beacy Bandits Basketball Club; Bunyip Bulls Basketball Club; Emerald Lakers Basketball Club; Pakenham and District Basketball Association.
+- **Equestrian / horse riding (22):** Bunyip and District Pony Club; Cannibal Creek Pony Club; Cockatoo and District Pony Club; Diamond Park Riding Academy; Gembrook Riding Club; Gippsland Pleasure Harness Society; Koo Wee Rup Horse Riders Club; Lillico and District Pony Club; Lindawarra Equestrian Centre; Nar Nar Goon Pony Club; Nar Nar Goon Riding Club; Officer Equestrian Club; Officer Pony Club; Pakenham Pony Club; Pakenham Racing Club; Pakenham Upper Riding Club; Port Phillip Showjumping Club; Upper Beaconsfield Pony Club; Upper Beaconsfield Riding Club; Victorian Equestrian Centre; West Gippsland Australian Stock Horse Branch; West Gippsland Quarter Horse Association.
+- **Golf (3):** Beaconhills Golf Club; Garfield Golf Club; Lang Lang Golf Club.
+- **Calisthenics (3):** Tooradin Calisthenics Club; Aria Calisthenics; Lotus Calisthenics.
+
+The council's cricket, basketball and equestrian pages expose the named clubs directly. Some category lists may include facilities, associations or organisations outside the strict Cardinia Shire boundary (for example, the equestrian page includes West Gippsland and Port Phillip named entities); verify locality and organisation type before importing. This sample is a research queue, **not an imported or deduplicated batch**. No street addresses, phone numbers, emails or club URLs should be inferred from a name-only council listing.
+
+### Import safeguards
+
+1. Cross-check every candidate against existing clubs.html records by exact name and likely alias before insertion.
+2. Use region: Melbourne Metro only where the organisation's actual location is within the defined Melbourne Metro region; otherwise assign an evidence-backed regional label or leave region blank pending review.
+3. Verify each organisation's location and current official contact details from its own site or a second official source.
+4. Keep council category-page URL as the discovery source; preserve separate club contact URL only when actually published.
+5. Do not count this research queue in the public listing total until records are imported and the directory audit passes.
+
 ## Data-entry rules
 
 - Do not invent phone numbers, email addresses, street addresses, club URLs, operating status or membership availability.
