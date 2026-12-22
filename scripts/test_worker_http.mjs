@@ -45,8 +45,9 @@ async function makeToken(groups = []) {
 }
 
 class TestD1 {
-  constructor({ batchChanges = 1 } = {}) {
+  constructor({ batchChanges = 1, sourceRights = "approved" } = {}) {
     this.batchChanges = batchChanges;
+    this.sourceRights = sourceRights;
     this.batchCalls = [];
     this.sqlCalls = [];
   }
@@ -63,6 +64,8 @@ class TestD1 {
         }
         if (sql.includes("FROM organization_memberships")) return { allowed: 1 };
         if (sql.includes("FROM platform_users WHERE id =")) return { active: 1 };
+        if (sql.includes("FROM sports_data_sources WHERE source_id = ?")) return { source_id: "123e4567-e89b-42d3-a456-426614174000", rights_status: db.sourceRights, source_url: "https://sport.example.au/source" };
+        if (sql.includes("FROM sports_data_sources WHERE lower(source_name)")) return null;
         return null;
       },
       async all() {
@@ -88,7 +91,10 @@ const envFor = (DB, groups = []) => ({
   AUTH_ACCESS_AUD: "sports-one-test-audience",
   AUTH_ACCESS_ROLE_REVIEW_GROUP_ID: "review-group",
   AUTH_ACCESS_ROLE_GRANT_GROUP_ID: "grant-group",
-  AUTH_ACCESS_ROLE_REVOKE_GROUP_ID: "revoke-group"
+  AUTH_ACCESS_ROLE_REVOKE_GROUP_ID: "revoke-group",
+  AUTH_ACCESS_DATA_STEWARD_GROUP_ID: "data-steward-group",
+  AUTH_ACCESS_DATA_IMPORT_GROUP_ID: "data-import-group",
+  ALLOWED_ORIGINS: "http://localhost:8000"
 });
 
 globalThis.fetch = async url => {
@@ -105,9 +111,10 @@ async function check(name, fn) {
   passed += 1;
   process.stdout.write("PASS " + name + "\n");
 }
-async function call(path, { token, method = "GET", body, contentType = "application/json", DB = new TestD1(), groups = [] } = {}) {
+async function call(path, { token, method = "GET", body, contentType = "application/json", DB = new TestD1(), groups = [], origin } = {}) {
   const headers = {};
   if (token) headers["Cf-Access-Jwt-Assertion"] = token;
+  if (origin) headers.Origin = origin;
   if (body !== undefined) {
     headers["Content-Type"] = contentType;
   }
@@ -124,6 +131,8 @@ const reviewerToken = await makeToken(["review-group"]);
 const grantToken = await makeToken(["review-group", "grant-group"]);
 const fullPrivilegeToken = await makeToken(["review-group", "grant-group", "revoke-group"]);
 const noGroupsToken = await makeToken([]);
+const dataStewardToken = await makeToken(["data-steward-group"]);
+const dataImportToken = await makeToken(["data-steward-group", "data-import-group"]);
 
 await check("unauthenticated reviewer queue is rejected", async () => {
   const result = await call("/api/admin/role-requests");
@@ -264,6 +273,78 @@ await check("expired organization delegation is rejected before database writes"
   const result = await call("/api/admin/organizations/org-1/role-reviewers", {
     token: grantToken, method: "POST",
     body: { reviewerUserId: "reviewer-2", canReview: true, canGrant: false, canRevoke: false, expiresAt: "2000-01-01T00:00:00.000Z" }, DB
+  });
+  assert.equal(result.response.status, 400);
+  assert.equal(DB.batchCalls.length, 0);
+});
+
+
+await check("sports data quality metrics require a signed-in data steward", async () => {
+  const denied = await call("/api/admin/sports-data/quality", { token: noGroupsToken });
+  assert.equal(denied.response.status, 403);
+  const allowed = await call("/api/admin/sports-data/quality", { token: dataStewardToken });
+  assert.equal(allowed.response.status, 200);
+  assert.equal(allowed.payload.quality.discoveryCountry, "AU");
+  assert.equal(allowed.payload.quality.importPolicy, "approved_source_rights_required");
+});
+await check("source registration requires a trusted origin and cannot self-approve rights", async () => {
+  const missingOrigin = await call("/api/admin/sports-data/sources", {
+    token: dataStewardToken, method: "POST",
+    body: { sourceName: "Example State Sport Body", sourceType: "government", sourceUrl: "https://sport.example.au" }
+  });
+  assert.equal(missingOrigin.response.status, 403);
+  const selfApproved = await call("/api/admin/sports-data/sources", {
+    token: dataStewardToken, method: "POST", origin: "http://localhost:8000",
+    body: { sourceName: "Example State Sport Body", sourceType: "government", sourceUrl: "https://sport.example.au", rightsStatus: "approved" }
+  });
+  assert.equal(selfApproved.response.status, 400);
+});
+await check("data steward can register a source only in rights-review pending state", async () => {
+  const DB = new TestD1();
+  const result = await call("/api/admin/sports-data/sources", {
+    token: dataStewardToken, method: "POST", origin: "http://localhost:8000", DB,
+    body: { sourceName: "Example State Sport Body", sourceType: "government", sourceUrl: "https://sport.example.au", notes: "Awaiting licence review" }
+  });
+  assert.equal(result.response.status, 201);
+  assert.equal(result.payload.source.rightsStatus, "review_pending");
+  assert.equal(DB.batchCalls.length, 1);
+  assert.equal(DB.batchCalls[0].length, 2);
+  assert.match(DB.batchCalls[0][0].sql, /rights_status/);
+  assert.match(DB.batchCalls[0][1].sql, /security_audit_events/);
+});
+await check("entity import requires separate import group and approved source rights", async () => {
+  const noImport = await call("/api/admin/sports-data/entities", {
+    token: dataStewardToken, method: "POST", origin: "http://localhost:8000",
+    body: { entityType: "club", canonicalName: "Example Cricket Club", countryCode: "AU", sourceId: "123e4567-e89b-42d3-a456-426614174000" }
+  });
+  assert.equal(noImport.response.status, 403);
+  const rightsPending = await call("/api/admin/sports-data/entities", {
+    token: dataImportToken, method: "POST", origin: "http://localhost:8000", DB: new TestD1({ sourceRights: "review_pending" }),
+    body: { entityType: "club", canonicalName: "Example Cricket Club", countryCode: "AU", sourceId: "123e4567-e89b-42d3-a456-426614174000" }
+  });
+  assert.equal(rightsPending.response.status, 403);
+});
+await check("approved-source entity provisioning is AU-only and creates provisional audited records", async () => {
+  const DB = new TestD1();
+  const result = await call("/api/admin/sports-data/entities", {
+    token: dataImportToken, method: "POST", origin: "http://localhost:8000", DB,
+    body: { entityType: "club", canonicalName: "Example Cricket Club", countryCode: "AU", sourceId: "123e4567-e89b-42d3-a456-426614174000", externalId: "example-01", observedAt: "2026-12-22T00:00:00.000Z" }
+  });
+  assert.equal(result.response.status, 201);
+  assert.equal(result.payload.entity.lifecycleStatus, "provisional");
+  assert.equal(result.payload.entity.countryCode, "AU");
+  assert.equal(result.payload.sourceRecord.verificationState, "source_recorded_unverified");
+  assert.equal(DB.batchCalls.length, 1);
+  assert.equal(DB.batchCalls[0].length, 3);
+  assert.match(DB.batchCalls[0][0].sql, /INSERT INTO sports_entities/);
+  assert.match(DB.batchCalls[0][1].sql, /INSERT INTO sports_source_records/);
+  assert.match(DB.batchCalls[0][2].sql, /security_audit_events/);
+});
+await check("entity provisioning rejects non-Australian records before database writes", async () => {
+  const DB = new TestD1();
+  const result = await call("/api/admin/sports-data/entities", {
+    token: dataImportToken, method: "POST", origin: "http://localhost:8000", DB,
+    body: { entityType: "club", canonicalName: "Example Cricket Club", countryCode: "NZ", sourceId: "123e4567-e89b-42d3-a456-426614174000" }
   });
   assert.equal(result.response.status, 400);
   assert.equal(DB.batchCalls.length, 0);
