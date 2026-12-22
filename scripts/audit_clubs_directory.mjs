@@ -83,7 +83,7 @@ listings.forEach((item, index) => {
   if (item.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(item.email.trim())) {
     warnings.push(label + ": malformed email value");
   }
-  if (item.phone && !/^[+()0-9 .-]{6,}$/.test(item.phone.trim())) {
+  if (item.phone && !/^[+()0-9 .\/-]{6,}$/.test(item.phone.trim())) {
     warnings.push(label + ": suspicious phone value");
   }
   const key = [normalise(item.name), normalise(item.sport), normalise(item.area), normalise(item.region)].join("|");
