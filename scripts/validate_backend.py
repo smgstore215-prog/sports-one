@@ -99,6 +99,9 @@ required_auth_checks = [
     "delegation.can_revoke = 1",
     "Only an active organization owner or admin can manage reviewer delegations",
     "delegator_membership.membership_role IN ('owner','admin')",
+    "organization.status = 'verified'",
+    "delegated_org.status = 'verified'",
+    "approval_org.status = 'verified'",
 ]
 admin_handler_start = worker_source.find("async function handleAdminEnquiries(request, env, cors, url)")
 admin_origin_guard = worker_source.find("if (missingAdminWriteOrigin(request))", admin_handler_start)
@@ -509,6 +512,7 @@ try:
         "SELECT can_review, can_grant, can_revoke FROM organization_role_reviewer_delegations delegation "
         "WHERE delegation.organization_id=? AND delegation.reviewer_user_id=? "
         "AND delegation.revoked_at IS NULL AND (delegation.expires_at IS NULL OR delegation.expires_at > ?) "
+        "AND EXISTS (SELECT 1 FROM organizations organization WHERE organization.id=delegation.organization_id AND organization.status='verified') "
         "AND EXISTS (SELECT 1 FROM organization_memberships membership "
         "WHERE membership.organization_id=delegation.organization_id "
         "AND membership.user_id=delegation.delegated_by_user_id "
@@ -545,6 +549,7 @@ try:
         "AND delegation.can_review=1 AND (?='rejected' OR delegation.can_grant=1) "
         "AND delegation.revoked_at IS NULL "
         "AND (delegation.expires_at IS NULL OR delegation.expires_at > ?) "
+        "AND EXISTS (SELECT 1 FROM organizations organization WHERE organization.id=delegation.organization_id AND organization.status='verified') "
         "AND EXISTS (SELECT 1 FROM organization_memberships owner_membership "
         "WHERE owner_membership.organization_id=delegation.organization_id "
         "AND owner_membership.user_id=delegation.delegated_by_user_id "
