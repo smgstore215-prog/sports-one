@@ -774,7 +774,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/admin/sports-data/")) {
       if (url.pathname === "/api/admin/sports-data/quality" && request.method === "GET") return handleSportsDataAdmin(request, env, cors || {}, url);
-      if ((url.pathname === "/api/admin/sports-data/sources" || url.pathname === "/api/admin/sports-data/entities") && request.method === "POST") return handleSportsDataAdmin(request, env, cors || {}, url);
+      if ((url.pathname === "/api/admin/sports-data/sources" || url.pathname === "/api/admin/sports-data/entities" || /^\/api\/admin\/sports-data\/sources\/[0-9a-f-]{36}\/rights-review$/i.test(url.pathname)) && request.method === "POST") return handleSportsDataAdmin(request, env, cors || {}, url);
       return json({ error: "Method not allowed." }, 405, cors || {});
     }
     if (url.pathname === "/api/admin/role-assignments/revoke") {
