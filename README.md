@@ -2,7 +2,7 @@
 
 > **App design preview:** [Open the responsive SPORTS ONE mobile app layouts](prototypes/app-design/index.html) — Home, Live & Match Centre, Discover, Training and Athlete Profile. [Integrated demo hub](demo/index.html).\n>\n> **Integrated demo:** [Open the SPORTS ONE product demo](demo/index.html) — existing homepage, sport hubs, clubs directory, account prototypes and project scope documents in one place. [Explore all 3 restored live-sports capabilities and 20 approved modules](demo/features.html). When GitHub Pages deployment is enabled, the public demo URL is `https://smgstore215-prog.github.io/sports-one/demo/`.
 
-A responsive first-step homepage for **SPORTS ONE — Global Sports Super App**.
+A responsive first-step homepage for **SPORTS ONE — Australia-first sports discovery, built on a global-ready product architecture**.
 
 ## GitHub Pages demo deployment
 
@@ -27,6 +27,15 @@ The integrated preview is in [demo/index.html](demo/index.html), with the search
 - Platform services catalogue covering live scores, fixtures, match centre, standings, profiles, news, favourites, alerts, media, tournaments and statistics
 - Clear labels distinguishing available features, provider-dependent coverage and planned services
 - No framework or build tools required
+
+## Product scope, phased delivery and platform foundations
+
+- [Complete feature and service coverage register](docs/FEATURE-COVERAGE-REGISTER.md) — preserves the full approved scope, including all 20 additional sports modules and three restored live-sports services.
+- [Phased modules and platform foundations](docs/PHASED-MODULES-AND-PLATFORM-FOUNDATIONS.md) — separates later-phase capabilities from the foundations required first; no approved module is cancelled.
+- [Unified Sports Data Model](docs/UNIFIED-SPORTS-DATA-MODEL.md) — canonical identity, aliases, provenance, geography and deduplication design.
+- [Master pending-work continuity register](docs/PENDING-WORK-CONTINUITY-REGISTER.md) — carries all unfinished work across sessions.
+- Discover Sports is Australia-only until Australian coverage is reviewed and explicitly accepted. International discovery is not enabled by the homepage country selector.
+- The club quality audit supports human-readable output and a machine-readable JSON report: `node scripts/audit_clubs_directory.mjs --json`. Contract test: `node scripts/test_club_quality_audit.mjs`.
 
 ## Run locally
 
