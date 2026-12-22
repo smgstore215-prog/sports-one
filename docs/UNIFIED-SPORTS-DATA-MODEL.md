@@ -63,7 +63,7 @@ source_recorded_unverified is not a verification claim. JSON output is an audit 
 - `sports_entities` for canonical entity identity, immutable IDs, entity type, country code and provisional/active/retired lifecycle.
 - `sports_source_records` with source-namespaced external IDs, source URL, observed/checked timestamps, raw JSON, confidence and verification state.
 - `sports_entity_aliases`, `sports_entity_field_evidence` and `sports_entity_relationships` for searchable aliases, field-level provenance and evidenced relationships.
-- `sports_entity_merge_reviews` for human review only. Approval is a recorded decision; it does not automatically delete, rewrite or merge entity records.
+- `sports_entity_merge_reviews` for human review only. Approval is a recorded decision; it does not automatically delete, rewrite or merge entity records. Migration 0006 adds `sports_data_source_rights_reviews` as an append-only audit trail for independent source reuse-rights decisions.
 
 The migration seeds no entities and imports no rows from `clubs.html`. No canonical IDs have been assigned to the existing 473 club listings. Source IDs are unique within a source namespace, not globally. `scripts/test_unified_sports_data.py` applies migrations 0001–0005 to SQLite and checks constraints, foreign keys, immutable IDs, source-ID namespacing and non-destructive merge-review behaviour. This is a schema contract test, not proof of a deployed D1 instance or production API integration.
 
@@ -72,14 +72,16 @@ The Worker now includes a small steward-only API slice (feature branch only; no 
 - `GET /api/admin/sports-data/quality`: returns aggregate source/entity/record/unverified/stale/pending-duplicate counts and explicitly identifies AU discovery scope.
 - `POST /api/admin/sports-data/sources`: registers a source with rights forced to `review_pending`; a steward cannot self-approve data reuse rights.
 - `POST /api/admin/sports-data/entities`: requires both the data-steward and separate data-import Cloudflare Access groups, a registered source whose rights status is `approved`, and `countryCode: "AU"`. It issues a UUID canonical ID in `provisional` state and stores a source record as `source_recorded_unverified`. It does not mark data verified or activate public discovery.
+- `POST /api/admin/sports-data/sources/{sourceId}/rights-review`: requires a third, independent rights-review group. The reviewer cannot be the original source registrant; the decision (approved/restricted/prohibited), notes and reviewer are recorded in migration 0006 and the platform security audit log.
 - Writes require a trusted allowed Origin, signed Cloudflare Access JWT, D1, configured group IDs, bounded JSON and an audit event. Source/entity and audit rows are submitted in a D1 batch.
 
 Worker configuration required:
 - `AUTH_ACCESS_DATA_STEWARD_GROUP_ID`: Cloudflare Access group permitted to inspect quality and register sources.
 - `AUTH_ACCESS_DATA_IMPORT_GROUP_ID`: separate, narrower group required in addition to steward membership to provision entities.
+- `AUTH_ACCESS_DATA_RIGHTS_REVIEW_GROUP_ID`: separate rights-review group; source registrants cannot approve their own submissions.
 - Existing `AUTH_ACCESS_TEAM_DOMAIN`, `AUTH_ACCESS_AUD`, `ALLOWED_ORIGINS` and D1 binding must also be configured.
 
-The HTTP contract tests use signed test JWTs and a deterministic D1 test double. They validate access gates and expected D1 statements, but do not prove real D1 transaction semantics or Cloudflare Access deployment. No frontend admin dashboard, source-rights approval workflow or real import has been deployed yet.
+The HTTP contract tests use signed test JWTs and a deterministic D1 test double. They validate access gates and expected D1 statements, but do not prove real D1 transaction semantics or Cloudflare Access deployment. No frontend admin dashboard or real D1/Access deployment has been completed. The independent source-rights decision API is implemented on the feature branch; it is not configured or deployed.
 
 ## 11. Acceptance criteria
 - Existing club records are not deleted or silently rewritten.
