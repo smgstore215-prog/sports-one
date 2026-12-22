@@ -52,9 +52,9 @@ The request body identifies `targetUserId`, `roleKey`, `scopeType`, the exact `s
 
 ### Reviewer console prototype
 
-The static page at `prototypes/role-review-console/index.html` provides a restricted browser console for the implemented reviewer endpoints. It can load pending/approved/rejected requests, submit approval/rejection with a reviewer note, and revoke one exact role scope. The integrated demo hub links to it.
+The source prototype at `prototypes/role-review-console/index.html` provides a restricted browser console for the implemented reviewer endpoints. It can load pending/approved/rejected requests, submit approval/rejection with a reviewer note, and revoke one exact role scope. It is deliberately excluded from the public GitHub Pages artifact and public demo navigation.
 
-The page uses browser credentials for the protected API session, does not ask for or store an Access token, and keeps no application state in local storage. It is only an interface: all reviewer, grant and revoke authorization remains enforced by the Worker using verified Access JWT group claims. Host it only behind the same trusted Cloudflare Access application as the API; do not publish it as an unrestricted admin tool. It has not been validated against a live Access/D1 staging environment.
+The page uses browser credentials for the protected API session, does not ask for or store an Access token, and keeps no application state in local storage. It is only an interface: all reviewer, grant and revoke authorization remains enforced by the Worker using verified Access JWT group claims. To trial it, host a controlled copy behind the same trusted Cloudflare Access application as the API; do not publish it as an unrestricted admin tool. It has not been validated against a live Access/D1 staging environment.
 
 ## Required API lifecycle (next implementation slice)
 
