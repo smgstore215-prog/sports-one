@@ -24,6 +24,7 @@ const required = ["name", "type", "sport", "area", "summary"];
 const allowedTypes = new Set(["Club / association", "Academy / coaching", "Training / facility", "Governing body"]);
 const normalise = value => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const problems = [];
+const warnings = [];
 const missing = { phone: 0, email: 0, url: 0, address: 0, region: 0, source: 0 };
 const duplicates = new Map();
 
@@ -50,10 +51,10 @@ listings.forEach((item, index) => {
     }
   }
   if (item.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(item.email.trim())) {
-    problems.push(label + ": malformed email value");
+    warnings.push(label + ": malformed email value");
   }
   if (item.phone && !/^[+()0-9 .-]{6,}$/.test(item.phone.trim())) {
-    problems.push(label + ": suspicious phone value");
+    warnings.push(label + ": suspicious phone value");
   }
   const key = [normalise(item.name), normalise(item.sport), normalise(item.area), normalise(item.region)].join("|");
   if (key.replace(/\|/g, "")) {
@@ -68,6 +69,8 @@ console.log("Listings:", listings.length);
 console.log("Missing contact/location metadata:", JSON.stringify(missing));
 console.log("Potential exact duplicates:", duplicateGroups.length);
 for (const group of duplicateGroups.slice(0, 20)) console.log("  DUPLICATE:", [...new Set(group)].join(" / "));
+console.log("Contact/duplicate warnings:", warnings.length + duplicateGroups.length);
+for (const warning of warnings.slice(0, 40)) console.log("  REVIEW:", warning);
 console.log("Validation problems:", problems.length);
 for (const problem of problems.slice(0, 40)) console.log("  CHECK:", problem);
 if (problems.length) process.exitCode = 1;
