@@ -80,6 +80,40 @@ All national references below are candidate matches to be verified. Rows with a 
 | Western Australian Ice Racing | Ice racing | Australian Ice Racing Inc | Candidate alignment; verify whether the WA group is a club/association or state body |
 
 
+| Dragon Boating WA Inc | Dragon boat | Australian Dragon Boat Federation | Candidate alignment; verify current state body identity and affiliation evidence |
+| West Australian Eight Ball Federation Inc | Eight ball / pool | Australian Eight Ball Federation | Candidate alignment; preserve pool/eight-ball discipline identity |
+| Gridiron West Inc | Gridiron / American football | American Football Australia | Candidate alignment; verify state association role and national affiliation |
+| Handball West | Handball | Handball Australia | Candidate alignment; verify legal identity and national affiliation |
+| Hang Gliding and Paragliding Association of Western Australia Inc | Hang gliding / paragliding | No direct ASC national reference confirmed in this crosswalk | Recreation / aviation sport association; verify relevant national governance separately |
+| HikeWest Incorporated | Hiking / bushwalking | No direct ASC national reference confirmed in this crosswalk | Participation / peak body; do not infer recognised SSO status |
+| Drill Dance WA Inc (trading as Marching WA) | Marching / drill dance | No direct ASC national reference confirmed in this crosswalk | Preserve trading name and legal identity; verify national structure separately |
+| Rebound WA | Disability / inclusive sport and recreation | Disability Sports Australia (NSOD) — possible pathway only | Service / participation organisation; verify programme-specific relationship, not assumed affiliation |
+| Australian Deaf Sports Federation — WA contact | Deaf sport | Deaf Sports Australia (NSOD) | National organisation contact appears in WA directory; verify WA branch or representative status |
+| Riding for the Disabled Association of WA Inc (trading as HorsePower Australia) | Adaptive equestrian | Riding for the Disabled Association of Australia (NSOD) | Candidate pathway; confirm current national membership and WA entity status |
+| Equestrian Western Australia Incorporated | Equestrian | Equestrian Australia | Candidate alignment; verify state association affiliation |
+| Drill Dance WA Inc (trading as Marching WA) | Marching | No direct ASC national reference confirmed in this crosswalk | Potential overlap with dance; keep distinct pending discipline evidence |
+| Western Australia Speedway Commission Inc | Speedway / motor sport | Australian Ice Racing Inc — no; Motorsport Australia / Motorcycling Australia only if discipline remit supports | Speedway governance candidate; do not force a national mapping until official affiliation is evidenced |
+| West Australian Rifle Association Inc | Rifle shooting | Shooting Australia — possible sport reference only | Discipline association; verify recognised national governing relationship |
+| West Australian Pistol Association Inc | Pistol shooting | Shooting Australia — possible sport reference only | Discipline association; verify recognised national governing relationship |
+| International Practical Shooting Confederation WA Inc | Practical shooting | No direct ASC national reference confirmed in this crosswalk | Discipline federation / section; verify Australian legal entity and national structure |
+| Western Australian Clay Target Association Inc | Clay target shooting | Shooting Australia — possible sport reference only | Discipline association; verify recognised national governing relationship |
+| Sporting Clays Western Australia Inc | Sporting clays | Shooting Australia — possible sport reference only | Discipline association; verify recognised national governing relationship |
+| West Australian Smallbore Rifle Association Inc | Smallbore rifle | Shooting Australia — possible sport reference only | Discipline association; verify recognised national governing relationship |
+| WA Kendo Renmei | Kendo | Australian Kendo Renmei | Candidate alignment; confirm exact national organisation and membership |
+| Judo Western Australia Inc | Judo | Judo Australia | Candidate alignment; verify state association affiliation |
+| Australian Karate Federation Western Australia Inc | Karate | Australian Karate Federation | State body / national federation branch candidate; verify legal and affiliation details |
+| Karting WA Inc | Karting | Motorsport Australia / relevant national karting body — unresolved | Verify national discipline structure and current state role before linking |
+| Motorcycling Western Australia Inc | Motorcycling | Motorcycling Australia Ltd | Candidate alignment; verify state association affiliation |
+| Netball WA Inc | Netball | Netball Australia | Candidate alignment; verify state association affiliation |
+| Softball Western Australia Inc | Softball | Softball Australia | Candidate alignment; verify state association affiliation |
+| Sport Climbing Western Australia Inc | Sport climbing | Sport Climbing Australia | Candidate alignment; verify state association affiliation |
+| Squash WA | Squash | Squash Australia | Candidate alignment; verify state association affiliation |
+| Surf Life Saving Western Australia Inc | Surf lifesaving | Surf Life Saving Australia | Candidate alignment; preserve lifesaving sport and public-safety roles distinctly |
+| Surfing Western Australia Inc | Surfing | Surfing Australia | Candidate alignment; verify state association affiliation |
+| Swimming WA | Swimming | Swimming Australia | Candidate alignment; verify state association affiliation |
+| Table Tennis Western Australia Inc | Table tennis | Table Tennis Australia | Candidate alignment; verify state association affiliation |
+| Softball Western Australia Inc | Softball | Softball Australia | Candidate alignment; verify state association affiliation |
+
 ## Classification rules
 
 - **WA Government directory-listed association:** preserve the source's exact label and checked date. Do not silently translate listing into current funding or exclusive recognition.
