@@ -598,6 +598,7 @@ try:
         raise AssertionError("organization delegate could review a different organization")
     delegated_revoke_sql = (
         "SELECT 1 FROM organization_role_reviewer_delegations delegation "
+        "JOIN organizations delegated_org ON delegated_org.id=delegation.organization_id AND delegated_org.status='verified' "
         "WHERE delegation.organization_id=? AND delegation.reviewer_user_id=? "
         "AND delegation.can_review=1 AND delegation.can_revoke=1 "
         "AND delegation.revoked_at IS NULL "
