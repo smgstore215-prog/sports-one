@@ -128,5 +128,21 @@ CREATE TABLE IF NOT EXISTS sports_entity_merge_reviews (
   CHECK((status='pending' AND reviewed_at IS NULL) OR (status<>'pending' AND reviewed_at IS NOT NULL))
 );
 
+CREATE TRIGGER IF NOT EXISTS trg_sports_merge_same_entity_type_insert
+BEFORE INSERT ON sports_entity_merge_reviews
+WHEN (SELECT entity_type FROM sports_entities WHERE entity_id=NEW.candidate_entity_id)
+     IS NOT (SELECT entity_type FROM sports_entities WHERE entity_id=NEW.survivor_entity_id)
+BEGIN
+  SELECT RAISE(ABORT,'merge candidates must have the same entity type');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_sports_merge_same_entity_type_update
+BEFORE UPDATE OF candidate_entity_id,survivor_entity_id ON sports_entity_merge_reviews
+WHEN (SELECT entity_type FROM sports_entities WHERE entity_id=NEW.candidate_entity_id)
+     IS NOT (SELECT entity_type FROM sports_entities WHERE entity_id=NEW.survivor_entity_id)
+BEGIN
+  SELECT RAISE(ABORT,'merge candidates must have the same entity type');
+END;
+
 CREATE INDEX IF NOT EXISTS idx_sports_merge_review_queue
  ON sports_entity_merge_reviews(status,created_at);
