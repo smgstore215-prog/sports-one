@@ -67,6 +67,8 @@ required_auth_checks = [
     "/api/admin/role-assignments/revoke",
     "role.assignment.revoked",
     "role_assignment_scopes SET revoked_at = ?",
+    "scope.revoked_at IS NULL AND (scope.expires_at IS NULL OR scope.expires_at > ?)",
+    "ON CONFLICT(user_id, role_id, scope_type, scope_id) DO UPDATE SET granted_at = excluded.granted_at",
     "Reviewers cannot revoke their own assignments",
     "async function handleRoleReviewApi(request, env, cors, url)",
     'url.pathname === "/api/admin/role-requests"',
@@ -565,6 +567,28 @@ try:
         pass
     else:
         raise AssertionError("global role scope with a scope_id was accepted")
+    connection.execute(
+        "UPDATE role_assignment_scopes SET revoked_at=? WHERE user_id=? AND role_id=? AND scope_type='global' AND scope_id='' AND revoked_at IS NULL",
+        ("2026-01-07", "user-1", "coach")
+    )
+    active_global = connection.execute(
+        "SELECT COUNT(*) FROM role_assignment_scopes WHERE user_id=? AND role_id=? AND scope_type='global' AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?)",
+        ("user-1", "coach", "2026-01-08")
+    ).fetchone()[0]
+    if active_global != 0:
+        raise AssertionError("revoked role scope remained active")
+    connection.execute(
+        "INSERT INTO role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at, expires_at, revoked_at) "
+        "VALUES (?, ?, 'global', '', ?, NULL, NULL) "
+        "ON CONFLICT(user_id, role_id, scope_type, scope_id) DO UPDATE SET granted_at=excluded.granted_at, expires_at=NULL, revoked_at=NULL",
+        ("user-1", "coach", "2026-01-08")
+    )
+    regranted = connection.execute(
+        "SELECT granted_at, revoked_at FROM role_assignment_scopes WHERE user_id=? AND role_id=? AND scope_type='global' AND scope_id=''",
+        ("user-1", "coach")
+    ).fetchone()
+    if regranted != ("2026-01-08", None):
+        raise AssertionError("regrant did not reactivate the exact revoked scope")
     print("Validated D1 migrations, identity/JWT guards, role lifecycle transitions, scoped assignments and least-privilege seeds.")
 except (sqlite3.Error, AssertionError) as exc:
     print("ERROR: D1 migration validation failed:", exc)
