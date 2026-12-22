@@ -179,3 +179,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - Next governance task: verify the legal/display names, national affiliations and service coverage of all 36 Tasmania funding recipients; then refresh NSW/Victoria/Queensland/WA against current official sources. Preserve source category (recognised SSO/SSOD, broad participation directory, funding cohort, peak body or service provider) and do not treat these as equivalent.
 - Next platform task: configure a non-production Cloudflare D1 staging environment only after secrets, Access groups, backup destination and rollback/restore test plan are reviewed. No remote D1 work has occurred.
 - No production deployment was requested. Worker deployment remains blocked by unavailable repository deployment secrets/configuration; do not describe it as deployed.
+
+## Session continuation update — 22 December 2026
+
+- [x] PR #16 merged: Tasmania Sport Governance Candidate Register. Merge commit: aa3678e7b31f1701be184370b2effc34724e8829.
+- [x] PR #17 merged: preliminary Tasmania national sport affiliation crosswalk. Merge commit: da0f71ab43865e8c58df6952b603e1c3bde7e8be. Its three required checks (Site Quality, Secret Scanning, CodeQL) passed on head ab3d1e7618f4fba86aa2c6def20831a7ae26307d.
+- [ ] Victoria national sport crosswalk is being prepared on branch research/victoria-national-affiliation-crosswalk-v1; candidate matches are not affiliation evidence. Require Site Quality, Secret Scanning and CodeQL before merge.
+- [ ] Continue identity-level evidence review for Victoria, then regional association and local-club source mapping. Do not convert candidate sport matches into canonical organisation relationships.
+- Production Pages, Worker and D1 remain undeployed; no live-feed or payment provider has been activated.
