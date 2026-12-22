@@ -18,8 +18,8 @@ CREATE TABLE IF NOT EXISTS role_requests (
  updated_at TEXT NOT NULL,
  CHECK((requested_scope = 'global' AND organization_id IS NULL) OR
        (requested_scope = 'organization' AND organization_id IS NOT NULL)),
- CHECK((status = 'pending' AND reviewed_at IS NULL) OR
-       (status <> 'pending'))
+ CHECK((status = 'pending' AND reviewed_at IS NULL AND reviewed_by IS NULL) OR
+       (status <> 'pending' AND reviewed_at IS NOT NULL))
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_role_requests_one_pending
