@@ -1,6 +1,6 @@
 # SPORTS ONE — Role lifecycle implementation baseline
 
-**Status:** Migration `0003_role_lifecycle_and_permissions.sql` and a limited self-service request API are implemented. Reviewer decisions, role grants/revocation and production authorization gates are not implemented.
+**Status:** Migration `0003_role_lifecycle_and_permissions.sql`, self-service request API and group-gated reviewer decision API are implemented. Role revocation, reviewer UI and production IAM hardening remain outstanding.
 
 ## What this migration adds
 
@@ -24,6 +24,21 @@ All routes require the verified Cloudflare Access identity and derive the user I
 The create body accepts `roleKey`, `scope` (`global` or `organization`), optional `organizationId`, `evidenceReference` and `applicantNote`. Organization-scoped requests require an active membership in that organization. Requests for already-assigned roles are rejected. Create and cancellation actions write audit events. Cancellation sets the terminal status and review timestamp required by the schema; it does not assign or remove any role.
 
 **Important limits:** There is no reviewer queue or approve/reject endpoint, no delegated reviewer authorization, and no role assignment/revocation API. A submitted or pending request grants no permission. The self-service endpoints are a request-intake slice only and must not be treated as a complete authorization system.
+
+## Implemented reviewer API slice
+
+The Worker now exposes a group-gated review queue and decision endpoint:
+
+| Method | Route | Behaviour |
+|---|---|---|
+| GET | `/api/admin/role-requests?status=pending` | List up to 100 requests for review; supported statuses are pending, approved and rejected |
+| POST | `/api/admin/role-requests/{requestId}/review` | Approve or reject one pending request with an optional reviewer note |
+
+Both routes require a verified Cloudflare Access JWT whose `groups` claim contains `AUTH_ACCESS_ROLE_REVIEW_GROUP_ID`. Approval additionally requires membership in the separately configured `AUTH_ACCESS_ROLE_GRANT_GROUP_ID`. Configure these as Cloudflare Access group UUIDs in Worker environment variables; never accept group IDs from request bodies.
+
+Approval and rejection are performed in a single D1 batch. Approval rechecks that the applicant account is active, that an organization-scoped applicant still has active membership, and that the role has not already been assigned. It writes the role assignment, corresponding global/organization scope and audit event. Self-service approval is explicitly blocked for `platform_admin` and `super_admin`; those roles require a separately controlled break-glass process. Rejection writes the decision and audit event without assigning a role. Only pending requests can be decided.
+
+This is a first reviewer workflow slice, not a complete production IAM system. Before production, configure and test Access groups, enforce reviewer separation-of-duties policy, add reviewer UI, test D1 batch rollback/duplicate races against a staging D1 database, and implement role revocation and delegated organization-level reviewer policies. Do not apply migrations or deploy the Worker until an authorized release review.
 
 ## Required API lifecycle (next implementation slice)
 
