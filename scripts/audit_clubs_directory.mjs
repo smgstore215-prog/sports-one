@@ -34,6 +34,7 @@ const regionCoverage = Object.create(null);
 const statePattern = /\b(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b/i;
 const regionStateMap = {
   "Sydney Metro": "NSW",
+  "Melbourne Metro": "VIC",
   "Ballarat & Central Highlands": "VIC",
   "Greater Geelong & Bellarine": "VIC",
   "Gippsland & Latrobe Valley": "VIC",
