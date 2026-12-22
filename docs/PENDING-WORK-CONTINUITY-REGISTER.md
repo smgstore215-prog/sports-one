@@ -230,3 +230,13 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] Review and merge the ASC name-validation follow-up only after all required checks pass.
 - [ ] Continue direct identity/affiliation evidence collection for unresolved NSW bodies and local/regional club-source coverage.
 - Discover Sports remains Australia-only. No production Pages/Worker deployment, remote D1 migration, real payments or live-feed activation occurred.
+
+
+## Session continuation update — 22 December 2026
+
+- [x] PR #24 merged: NSW national sport affiliation candidate crosswalk; merge commit 4d9f808cb48b469d6b8fbb6b6797c3283b13219e.
+- [x] PR #25 merged: ASC directory name-validation pass for NSW national references; merge commit e90976001bd78b950997abe1144ad7b39b23bc87. CodeQL, Site Quality, JavaScript Analysis and Secret Scanning passed.
+- [x] NSW local-club source research expanded with official directories from Blacktown, Inner West, Canterbury-Bankstown, Parramatta, Sutherland Shire and Richmond Valley, plus the NSW council index. This is discovery-source documentation only; no club records imported and no public count changed.
+- [ ] Review and merge the refreshed NSW local-club source-register PR after required checks pass.
+- [ ] Continue identity-level evidence verification and regional NSW club candidate extraction only after source-by-source deduplication.
+- Discover Sports remains Australia-only. No production deployment, remote D1 migration, real payments or live-feed activation occurred.
