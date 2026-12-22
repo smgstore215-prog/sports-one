@@ -26,6 +26,7 @@ def main():
             "0003_role_lifecycle_and_permissions.sql",
             "0004_organization_role_reviewer_delegations.sql",
             "0005_unified_sports_data.sql",
+            "0006_sports_data_source_rights_reviews.sql",
         ):
             path = MIGRATIONS / filename
             if not path.is_file():
@@ -35,7 +36,7 @@ def main():
         required = {
             "sports_data_sources", "sports_entities", "sports_source_records",
             "sports_entity_aliases", "sports_entity_field_evidence",
-            "sports_entity_relationships", "sports_entity_merge_reviews",
+            "sports_entity_relationships", "sports_entity_merge_reviews", "sports_data_source_rights_reviews",
         }
         tables = {row[0] for row in connection.execute(
             "SELECT name FROM sqlite_master WHERE type='table'"
@@ -50,6 +51,19 @@ def main():
         connection.execute(
             "INSERT INTO sports_data_sources(source_id,source_name,source_type,created_at,updated_at) "
             "VALUES('src-state','State sport directory','government','2026-12-22','2026-12-22')"
+        )
+        connection.execute(
+            "INSERT INTO platform_users(id,identity_issuer,identity_subject,email_normalized,display_name,preferred_language,account_status,created_at,updated_at) "
+            "VALUES('reviewer-user','https://issuer.example','subject-reviewer','reviewer@example.test','Rights Reviewer','en','active','2026-12-22','2026-12-22')"
+        )
+        connection.execute(
+            "INSERT INTO sports_data_source_rights_reviews(review_id,source_id,reviewer_user_id,decision,notes,created_at) "
+            "VALUES('rights-review-1','src-asc','reviewer-user','approved','Licence checked by independent reviewer','2026-12-22')"
+        )
+        expect_integrity_error(
+            connection,
+            "INSERT INTO sports_data_source_rights_reviews(review_id,source_id,reviewer_user_id,decision,created_at) "
+            "VALUES('rights-review-bad','src-asc','reviewer-user','unknown','2026-12-22')"
         )
         connection.execute(
             "INSERT INTO sports_entities(entity_id,entity_type,canonical_name,country_code,lifecycle_status,created_at,updated_at) "
