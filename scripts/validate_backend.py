@@ -51,6 +51,15 @@ required_auth_checks = [
     "env.DB.batch([",
     "preferences.updated",
     'url.pathname.startsWith("/api/v1/me/")',
+    'url.pathname === "/api/v1/me/role-requests"',
+    "role_requests request JOIN platform_roles role",
+    "request.user_id = ? ORDER BY request.created_at DESC LIMIT 100",
+    'request.method === "POST"',
+    "membership_status = 'active'",
+    "role.requested",
+    "role.request.cancelled",
+    "status = 'pending'",
+    "reviewed_at = ? AND updated_at = ?",
 ]
 admin_handler_start = worker_source.find("async function handleAdminEnquiries(request, env, cors, url)")
 admin_origin_guard = worker_source.find("if (missingAdminWriteOrigin(request))", admin_handler_start)
@@ -65,6 +74,35 @@ identity_verify_call = worker_source.find("const identity = await verifyPlatform
 user_resolve_call = worker_source.find("resolvePlatformUser(identity, env)", identity_verify_call)
 if platform_identity_start < 0 or identity_verify_call < 0 or user_resolve_call < 0 or identity_verify_call > user_resolve_call:
     print("ERROR: platform user must be resolved only after verified Access identity")
+    sys.exit(1)
+
+# Role-request routes must be behind verified account identity and allow only the
+# intended HTTP methods. Pending requests must never create a role assignment.
+role_api_start = worker_source.find('if (url.pathname === "/api/v1/me/role-requests" && request.method === "POST")')
+role_cancel_start = worker_source.find('if (cancelMatch && request.method === "POST")')
+dispatcher_start = worker_source.find('const roleRequestRoute = url.pathname === "/api/v1/me/role-requests"')
+if role_api_start < 0 or role_cancel_start < 0 or dispatcher_start < 0:
+    print("ERROR: self-service role-request API routes or method gate are missing")
+    sys.exit(1)
+role_create_handler = worker_source[role_api_start:role_cancel_start]
+if "INSERT INTO user_role_assignments" in role_create_handler or "INSERT INTO role_assignment_scopes" in role_create_handler:
+    print("ERROR: submitting a role request must not grant a role or scope")
+    sys.exit(1)
+if "membership_status = 'active'" not in role_create_handler or "role.requested" not in role_create_handler:
+    print("ERROR: organization membership or role request audit guard is missing")
+    sys.exit(1)
+role_cancel_handler = worker_source[role_cancel_start:worker_source.find('return json({ error: "Route not found." }, 404, cors);', role_cancel_start)]
+if "WHERE id = ? AND user_id = ? AND status = 'pending'" not in role_cancel_handler:
+    print("ERROR: role request cancellation must be limited to caller's pending request")
+    sys.exit(1)
+if "INSERT INTO security_audit_events" not in role_cancel_handler or "WHERE EXISTS" not in role_cancel_handler:
+    print("ERROR: role cancellation audit must be conditional on a successful state transition")
+    sys.exit(1)
+if "env.DB.batch([" not in role_cancel_handler:
+    print("ERROR: role cancellation state change and audit must be atomic")
+    sys.exit(1)
+if 'roleRequestRoute && request.method === "POST"' not in worker_source:
+    print("ERROR: role request routes must be explicitly POST-gated in the Worker dispatcher")
     sys.exit(1)
 
 missing_auth_checks = [check for check in required_auth_checks if check not in worker_source]
