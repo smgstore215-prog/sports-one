@@ -221,3 +221,12 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] NSW national sport affiliation candidate crosswalk prepared on branch research/nsw-national-affiliation-crosswalk-v2. All pairings remain provisional pending direct identity and affiliation evidence.
 - [ ] Continue identity-level verification of NSW entities with ambiguous legal names, aliases, overlapping discipline bodies and cross-jurisdiction remits; then improve regional and local club source coverage.
 - Production Pages, Worker and D1 remain undeployed; no live-feed or payment provider has been activated.
+
+
+## Session continuation update — 22 December 2026
+
+- [x] PR #24 merged: NSW national sport affiliation candidate crosswalk. Merge commit: 4d9f808cb48b469d6b8fbb6b6797c3283b13219e. CodeQL, Analyze JavaScript, Site Quality and Secret Scanning passed.
+- [x] Follow-up ASC directory name-validation pass completed for the NSW crosswalk. 49 national-reference rows now use the ASC directory's published national organisation names where an exact sport match was available; NSO/NSOD distinctions and unresolved identities are retained. This validates national names and sport scope only, not state-to-national affiliation.
+- [ ] Review and merge the ASC name-validation follow-up only after all required checks pass.
+- [ ] Continue direct identity/affiliation evidence collection for unresolved NSW bodies and local/regional club-source coverage.
+- Discover Sports remains Australia-only. No production Pages/Worker deployment, remote D1 migration, real payments or live-feed activation occurred.
