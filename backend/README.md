@@ -170,3 +170,16 @@ Platform-level reviewer operations require the configured group IDs in the verif
 ### Reviewer console prototype
 
 The source prototype is `prototypes/role-review-console/index.html` and is deliberately excluded from the public GitHub Pages artifact. For a trial, host a controlled copy only behind the trusted Cloudflare Access application protecting the Worker API. The browser sends the existing Access session cookie (`credentials: include`); the page does not collect or persist bearer tokens. It is a UI only: all authorization is verified server-side using the configured platform Access groups or exact-organization delegation records. Validate same-site cookie and CORS behaviour in staging before use. Do not publish this page as an unrestricted administrative console.
+
+### Automated backend and Worker HTTP tests
+
+From the repository root, run:
+
+```bash
+python3 scripts/validate_backend.py
+node scripts/test_worker_http.mjs
+```
+
+The HTTP contract suite imports the actual `backend/worker.js` module and invokes its exported `fetch` handler with signed test Access JWTs. A deterministic D1 test double captures prepared statements and batch composition. The suite covers authentication failures, malformed request handling, review-queue routing, grant-group separation, approval/rejection responses and audit-statement inclusion.
+
+The D1 test double does not implement SQLite/D1 query execution, isolation, rollback or Cloudflare Access certificate infrastructure. Keep the existing SQLite migration/state-transition tests as complementary checks. Before production, add a D1-compatible integration environment (for example, a local Wrangler/D1 test database), exercise real migrations and multi-statement batch rollback behaviour, and run browser tests through a staging Cloudflare Access application.
