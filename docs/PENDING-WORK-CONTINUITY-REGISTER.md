@@ -29,8 +29,8 @@
 - [x] Add D1 migration `0005_unified_sports_data.sql` for canonical entities, namespaced external IDs, source records/rights state, aliases, field evidence, relationships and non-destructive merge-review records. No production data imported; deployment remains pending.
 - [x] Add SQLite migration contract test `scripts/test_unified_sports_data.py` and include it in Site Quality CI. Real D1 staging verification remains pending.
 - [x] Add a guarded Worker API slice for aggregate quality metrics, source registration and AU-only provisional entity provisioning (`GET /api/admin/sports-data/quality`, `POST /api/admin/sports-data/sources`, `POST /api/admin/sports-data/entities`). Source rights are forced to review-pending; entity creation requires a separately configured import group and an approved source. No existing club rows are imported.
-- [ ] Add a separate source-rights approval workflow with dual-control/reviewer audit; source registration alone cannot approve reuse rights.
-- [ ] Build authenticated entity/source record review, merge-decision and rollback APIs; do not auto-merge canonical records.
+- [x] Add migration 0006 and an independent source-rights review API. A third Cloudflare Access group is required; the source registrant cannot approve their own source; approved/restricted/prohibited decisions are retained in an append-only review table and security audit log. Staging configuration and real D1 verification remain pending.
+- [ ] Build authenticated entity/source record field review, merge-decision and rollback APIs; do not auto-merge canonical records.
 - [ ] Deploy to isolated Cloudflare staging D1 and validate real migrations, transactions, Access group membership and audit records before production use.
 - [x] Add machine-readable JSON output to the read-only clubs quality audit and a contract test; CI execution is pending confirmation.
 - [ ] Extend the quality report with explicit field-level source evidence, freshness dates and reviewed verification states as source data is enriched.
