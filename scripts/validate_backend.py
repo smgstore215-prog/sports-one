@@ -392,7 +392,51 @@ try:
         pass
     else:
         raise AssertionError("approved role request without reviewed_at was accepted")
-    print("Validated D1 migrations, identity/JWT guards, role lifecycle constraints and least-privilege seeds.")
+    connection.execute(
+        "UPDATE role_requests SET status='cancelled', reviewed_at=?, updated_at=? WHERE id='request-1'",
+        ("2026-01-04", "2026-01-04")
+    )
+    connection.execute(
+        "INSERT INTO role_requests (id, user_id, role_id, requested_scope, created_at, updated_at) "
+        "VALUES (?, ?, ?, 'global', ?, ?)",
+        ("request-after-cancel", "user-1", "coach", "2026-01-05", "2026-01-05")
+    )
+    connection.execute(
+        "UPDATE role_requests SET status='approved', reviewed_at=?, reviewed_by=?, updated_at=? "
+        "WHERE id='request-after-cancel'",
+        ("2026-01-06", "user-1", "2026-01-06")
+    )
+    connection.execute(
+        "INSERT INTO user_role_assignments (user_id, role_id, granted_by, granted_at) "
+        "VALUES (?, ?, ?, ?)",
+        ("user-1", "coach", "user-1", "2026-01-06")
+    )
+    connection.execute(
+        "INSERT INTO role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at, expires_at) "
+        "VALUES (?, ?, 'organization', ?, ?, ?)",
+        ("user-1", "coach", "org-1", "2026-01-06", "2027-01-06")
+    )
+    try:
+        connection.execute(
+            "INSERT INTO role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at, expires_at) "
+            "VALUES (?, ?, 'organization', ?, ?, ?)",
+            ("user-1", "coach", "org-2", "2026-01-06", "2026-01-05")
+        )
+    except sqlite3.IntegrityError:
+        pass
+    else:
+        raise AssertionError("role scope with expiry before grant time was accepted")
+    try:
+        connection.execute(
+            "INSERT INTO role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at) "
+            "VALUES (?, ?, 'global', 'not-null', ?)",
+            ("user-1", "coach", "2026-01-06")
+        )
+    except sqlite3.IntegrityError:
+        pass
+    else:
+        raise AssertionError("global role scope with a scope_id was accepted")
+    print("Validated D1 migrations, identity/JWT guards, role lifecycle transitions, scoped assignments and least-privilege seeds.")
 except (sqlite3.Error, AssertionError) as exc:
     print("ERROR: D1 migration validation failed:", exc)
     sys.exit(1)
