@@ -4,10 +4,12 @@
  * Missing contact fields are reported, not treated as invalid: many community
  * organisations publish only one contact channel. This script never edits data.
  */
-const fs = require("node:fs");
-const vm = require("node:vm");
-const path = require("node:path");
+import fs from "node:fs";
+import vm from "node:vm";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const file = path.join(__dirname, "..", "clubs.html");
 const html = fs.readFileSync(file, "utf8");
 const marker = "const listings=";
