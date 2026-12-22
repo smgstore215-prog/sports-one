@@ -54,3 +54,7 @@ PR #38's Canada Bay entity findings remain relevant: Concord Bowlo is a successo
 ## Data safety and scope
 
 Audit/documentation only. No listing was edited, deleted, imported or re-keyed. No public count changed; no canonical IDs or affiliation edges created. Australia-only discovery preserved. No production deployment or remote D1 activation.
+
+## README count reconciliation
+
+The README previously described the club directory as containing 473 listings in three places. The structured scan of the current `clubs.html` listing array identifies 472 top-level listing objects. This PR updates those three README references to 472 so the summary matches the audited directory snapshot. This is a documentation count correction only; it does not change the directory data.
