@@ -337,7 +337,62 @@ try:
         pass
     else:
         raise AssertionError("skill-level CHECK constraint did not reject an invalid value")
-    print("Validated D1 migrations, platform identity schema and Worker Access JWT guards.")
+    role_migration = ROOT / "backend/migrations/0003_role_lifecycle_and_permissions.sql"
+    if not role_migration.is_file():
+        raise AssertionError("missing role lifecycle migration: backend/migrations/0003_role_lifecycle_and_permissions.sql")
+    connection.executescript(role_migration.read_text(encoding="utf-8"))
+    role_tables = {row[0] for row in connection.execute(
+        "SELECT name FROM sqlite_master WHERE type='table'"
+    )}
+    required_role_tables = {"role_requests", "platform_permissions", "role_permission_grants", "role_assignment_scopes"}
+    if not required_role_tables.issubset(role_tables):
+        raise AssertionError("missing role lifecycle tables: " + ", ".join(sorted(required_role_tables - role_tables)))
+    role_count = connection.execute("SELECT COUNT(*) FROM platform_roles").fetchone()[0]
+    if role_count != 17:
+        raise AssertionError(f"expected 17 canonical role definitions, found {role_count}")
+    if connection.execute("SELECT COUNT(*) FROM user_role_assignments").fetchone()[0] != 0:
+        raise AssertionError("role catalogue migration must not grant roles to existing users")
+    restricted_grants = connection.execute(
+        "SELECT COUNT(*) FROM role_permission_grants grant_row "
+        "JOIN platform_permissions permission ON permission.permission_key = grant_row.permission_key "
+        "WHERE permission.sensitivity = 'restricted'"
+    ).fetchone()[0]
+    if restricted_grants:
+        raise AssertionError("restricted permissions must not be included in baseline role grants")
+    connection.execute(
+        "INSERT INTO role_requests (id, user_id, role_id, requested_scope, created_at, updated_at) "
+        "VALUES (?, ?, ?, 'global', ?, ?)",
+        ("request-1", "user-1", "coach", "2026-01-01", "2026-01-01")
+    )
+    try:
+        connection.execute(
+            "INSERT INTO role_requests (id, user_id, role_id, requested_scope, created_at, updated_at) "
+            "VALUES (?, ?, ?, 'global', ?, ?)",
+            ("request-duplicate", "user-1", "coach", "2026-01-02", "2026-01-02")
+        )
+    except sqlite3.IntegrityError:
+        pass
+    else:
+        raise AssertionError("duplicate pending role request was not rejected")
+    try:
+        connection.execute(
+            "INSERT INTO role_requests (id, user_id, role_id, requested_scope, organization_id, created_at, updated_at) "
+            "VALUES (?, ?, ?, 'organization', NULL, ?, ?)",
+            ("request-invalid-scope", "user-1", "coach", "2026-01-03", "2026-01-03")
+        )
+    except sqlite3.IntegrityError:
+        pass
+    else:
+        raise AssertionError("organization role request without organization_id was accepted")
+    try:
+        connection.execute(
+            "UPDATE role_requests SET status='approved' WHERE id='request-1'"
+        )
+    except sqlite3.IntegrityError:
+        pass
+    else:
+        raise AssertionError("approved role request without reviewed_at was accepted")
+    print("Validated D1 migrations, identity/JWT guards, role lifecycle constraints and least-privilege seeds.")
 except (sqlite3.Error, AssertionError) as exc:
     print("ERROR: D1 migration validation failed:", exc)
     sys.exit(1)
