@@ -63,6 +63,11 @@ required_auth_checks = [
     "claims.groups",
     "AUTH_ACCESS_ROLE_REVIEW_GROUP_ID",
     "AUTH_ACCESS_ROLE_GRANT_GROUP_ID",
+    "AUTH_ACCESS_ROLE_REVOKE_GROUP_ID",
+    "/api/admin/role-assignments/revoke",
+    "role.assignment.revoked",
+    "role_assignment_scopes SET revoked_at = ?",
+    "Reviewers cannot revoke their own assignments",
     "async function handleRoleReviewApi(request, env, cors, url)",
     'url.pathname === "/api/admin/role-requests"',
     "role.request.approved",
@@ -130,6 +135,12 @@ for guard in ("identity.groups.includes(reviewerGroup)", "identity.groups.includ
         sys.exit(1)
 if 'return handleRoleReviewApi(request, env, cors || {}, url);' not in worker_source:
     print("ERROR: role review dispatcher is missing")
+    sys.exit(1)
+if 'url.pathname === "/api/admin/role-assignments/revoke"' not in worker_source:
+    print("ERROR: scoped role revocation route is missing")
+    sys.exit(1)
+if "AUTH_ACCESS_ROLE_REVOKE_GROUP_ID" not in review_source or "role.assignment.revoked" not in review_source:
+    print("ERROR: separately gated scoped role revocation or audit is missing")
     sys.exit(1)
 
 missing_auth_checks = [check for check in required_auth_checks if check not in worker_source]
