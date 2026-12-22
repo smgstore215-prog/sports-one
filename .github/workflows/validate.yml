@@ -11,6 +11,7 @@ on:
       - "backend/**"
       - "scripts/**"
       - "prototypes/account-onboarding/**"
+      - "prototypes/role-review-console/**"
       - ".github/workflows/validate.yml"
 
 permissions:
