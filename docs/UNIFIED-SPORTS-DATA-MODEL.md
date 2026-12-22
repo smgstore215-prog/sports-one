@@ -1,6 +1,6 @@
 # SPORTS ONE — Unified Sports Data Model (Foundation Design)
 
-**Status:** Initial D1 schema migration and SQLite contract test added on `feature/unified-sports-data-foundation-v1`; not deployed to Cloudflare D1 and no production records imported. It defines the canonical data contract for Australia-first discovery and future provider integrations.
+**Status:** D1 schema migrations 0005/0006, SQLite contract tests, guarded steward/source-rights APIs and initial verification/duplicate-review APIs are implemented in repository history. The latest verification/duplicate-review API slice is on `feature/sports-data-verification-review-v1`; it is not yet merged or deployed to Cloudflare D1, and no production records have been imported. It defines the canonical data contract for Australia-first discovery and future provider integrations.
 
 ## 1. Design principles
 - Separate canonical SPORTS ONE identity from external provider/source identifiers.
@@ -81,9 +81,20 @@ Worker configuration required:
 - `AUTH_ACCESS_DATA_RIGHTS_REVIEW_GROUP_ID`: separate rights-review group; source registrants cannot approve their own submissions.
 - Existing `AUTH_ACCESS_TEAM_DOMAIN`, `AUTH_ACCESS_AUD`, `ALLOWED_ORIGINS` and D1 binding must also be configured.
 
-The HTTP contract tests use signed test JWTs and a deterministic D1 test double. They validate access gates and expected D1 statements, but do not prove real D1 transaction semantics or Cloudflare Access deployment. No frontend admin dashboard or real D1/Access deployment has been completed. The independent source-rights decision API is implemented on the feature branch; it is not configured or deployed.
+The HTTP contract tests use signed test JWTs and a deterministic D1 test double. They validate access gates and expected D1 statements, but do not prove real D1 transaction semantics or Cloudflare Access deployment. No frontend admin dashboard or real D1/Access deployment has been completed. The independent source-rights decision, source-record verification and non-destructive duplicate-review APIs are implemented in repository history but are not configured or deployed.
 
-## 11. Acceptance criteria
+## 11. Verification and duplicate-review API slice
+The next feature branch adds:
+- A bounded verification queue, restricted to a dedicated verifier Access group.
+- Source-record decisions (`verified`, `stale`, `conflicted`, `rejected`) with server-recorded `checked_at`, confidence and review note. Verification is blocked unless source reuse rights are approved; `verified` requires at least one field-level evidence item and an attached canonical entity.
+- Field-level evidence rows carry the source record, field key, evidence note, state, confidence and checked timestamp.
+- Potential duplicate submission is restricted to the import group; both candidate entities must be Australian and of the same entity type. Optional evidence must be a verified source record linked to one candidate.
+- Duplicate decisions are restricted to a separate reviewer group. The submitter cannot review their own candidate. `approved` records a review decision only: it does not merge, delete, retire or rewrite either entity.
+- Queue reads are capped at 100 rows. All writes include security audit events and are performed in a D1 batch.
+
+Required additional Cloudflare Access groups: `AUTH_ACCESS_DATA_VERIFY_GROUP_ID` and `AUTH_ACCESS_DATA_MERGE_REVIEW_GROUP_ID`. These APIs are feature-branch code only and need contract tests, CI, isolated D1 validation and a frontend steward workflow before operational use.
+
+## 12. Acceptance criteria
 - Existing club records are not deleted or silently rewritten.
 - Human-readable audit output remains backward compatible.
 - JSON output parses and contains stable documented keys.
