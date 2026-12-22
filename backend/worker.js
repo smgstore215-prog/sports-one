@@ -685,11 +685,11 @@ async function handleSportsDataAdmin(request, env, cors, url) {
           .bind(decision, now, confidence === undefined ? null : confidence, sourceRecordId)
       ];
       for (const item of fieldEvidence) {
-        statements.push(env.DB.prepare("INSERT INTO sports_entity_field_evidence (evidence_id,entity_id,field_key,source_record_id,evidence_note,verification_state,created_at) VALUES (?,?,?,?,?,?,?)")
-          .bind(crypto.randomUUID(), record.entity_id, item.fieldKey, sourceRecordId, item.evidenceNote.trim(), decision, now));
+        statements.push(env.DB.prepare("INSERT INTO sports_entity_field_evidence (evidence_id,entity_id,field_key,source_record_id,evidence_note,verification_state,confidence_score,checked_at,created_at) VALUES (?,?,?,?,?,?,?,?,?)")
+          .bind(crypto.randomUUID(), record.entity_id, item.fieldKey, sourceRecordId, item.evidenceNote.trim(), decision, confidence === undefined ? null : confidence, now, now));
       }
-      statements.push(env.DB.prepare("INSERT INTO security_audit_events (id,actor_user_id,action,target_type,target_id,outcome,occurred_at,metadata_json) SELECT ?,?,?,'sports_source_record','" + sourceRecordId + "','success',?,? WHERE EXISTS (SELECT 1 FROM sports_source_records WHERE source_record_id = ? AND verification_state = ?)")
-        .bind(crypto.randomUUID(), actor.id, "sports_data.source_record_" + decision, now, JSON.stringify({ note, confidenceScore: confidence ?? null, fieldEvidenceCount: fieldEvidence.length }), sourceRecordId, decision));
+      statements.push(env.DB.prepare("INSERT INTO security_audit_events (id,actor_user_id,action,target_type,target_id,outcome,occurred_at,metadata_json) SELECT ?,?,?,'sports_source_record',?,'success',?,? WHERE EXISTS (SELECT 1 FROM sports_source_records WHERE source_record_id = ? AND verification_state = ?)")
+        .bind(crypto.randomUUID(), actor.id, "sports_data.source_record_" + decision, sourceRecordId, now, JSON.stringify({ note, confidenceScore: confidence ?? null, fieldEvidenceCount: fieldEvidence.length }), sourceRecordId, decision));
       const results = await env.DB.batch(statements);
       if (!results || results.length !== statements.length || results.some(result => !result?.meta || result.meta.changes !== 1)) return json({ error: "Source record review could not be committed. No verification status is being reported." }, 409, cors);
       return json({ reviewed: true, sourceRecordId, verificationState: decision, checkedAt: now, confidenceScore: confidence ?? null, fieldEvidenceCount: fieldEvidence.length }, 200, cors);
