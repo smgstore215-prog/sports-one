@@ -3,7 +3,9 @@
 **Purpose:** Preserve unfinished work across development sessions. This is a living checklist; do not delete an item because a new feature is approved. Update status only with repository evidence, tests or an explicit decision.
 
 **Operating rules**
-- PR #4 was merged into `main` as `8cbb3608eb77a01bde9c49f6da20e2b88807718c`. Continue new work on a dedicated feature branch and open a fresh PR after validation. Do not deploy to production without separate approval.
+- PR #4 was merged into `main` as `8cbb3608eb77a01bde9c49f6da20e2b88807718c`.
+- PR #7 (Unified Sports Data Foundation) was merged into `main` as `03b7feaf4257417a2f3a9d182ff0ab1f8cff2528` after Site Quality, Backend validation, CodeQL and Secret Scan passed. Cloudflare Worker deployment workflow completed with deploy steps skipped because required secrets were unavailable. No Pages deployment or production data import occurred.
+- Continue new work on a dedicated feature branch and open a fresh PR after validation. Do not deploy to production without separate approval.
 - Keep Discover Sports Australia-only until Australian coverage review and acceptance. No international discovery rollout before that gate.
 - Do not claim a prototype, document, schema or unconfigured Worker is production-ready.
 - Do not connect undocumented or unlicensed sports/payment endpoints.
@@ -30,8 +32,11 @@
 - [x] Add SQLite migration contract test `scripts/test_unified_sports_data.py` and include it in Site Quality CI. Real D1 staging verification remains pending.
 - [x] Add a guarded Worker API slice for aggregate quality metrics, source registration and AU-only provisional entity provisioning (`GET /api/admin/sports-data/quality`, `POST /api/admin/sports-data/sources`, `POST /api/admin/sports-data/entities`). Source rights are forced to review-pending; entity creation requires a separately configured import group and an approved source. No existing club rows are imported.
 - [x] Add migration 0006 and an independent source-rights review API. A third Cloudflare Access group is required; the source registrant cannot approve their own source; approved/restricted/prohibited decisions are retained in an append-only review table and security audit log. Staging configuration and real D1 verification remain pending.
-- [ ] Build authenticated entity/source record field review, merge-decision and rollback APIs; do not auto-merge canonical records.
+- [x] Add feature-branch source-record verification queue and decisions with rights-approved gate, checked timestamp, confidence and field-level evidence.
+- [x] Add feature-branch duplicate-candidate submission, separate reviewer queue and independent decision audit; decisions never perform destructive merges.
+- [ ] Add rollback/reversal API and explicit field-evidence correction workflow; do not auto-merge canonical records.
 - [ ] Deploy to isolated Cloudflare staging D1 and validate real migrations, transactions, Access group membership and audit records before production use.
+- [ ] Build frontend steward dashboard and human-operable source, verification and duplicate-review workflows.
 - [x] Add machine-readable JSON output to the read-only clubs quality audit and a contract test; CI execution is pending confirmation.
 - [ ] Extend the quality report with explicit field-level source evidence, freshness dates and reviewed verification states as source data is enriched.
 - [x] Design and implement canonical alias/source-ID mapping schema without assigning IDs before identity review.
