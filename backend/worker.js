@@ -229,12 +229,12 @@ async function handleRoleReviewApi(request, env, cors, url) {
   catch { return json({ error: "Unable to load reviewer account." }, 503, cors); }
   if (!reviewer) return json({ error: "Reviewer account is unavailable." }, 403, cors);
 
-  const delegationMatch = url.pathname.match(/^\\/api\\/admin\\/organizations\\/([A-Za-z0-9_-]{2,80})\\/role-reviewers$/);
+  const delegationMatch = url.pathname.match(/^\/api\\/admin\\/organizations\\/([A-Za-z0-9_-]{2,80})\\/role-reviewers$/);
   if (delegationMatch && request.method === "POST") {
     const organizationId = delegationMatch[1];
     if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
     const declaredLength = request.headers.get("Content-Length");
-    if (declaredLength && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) return json({ error: "Request is too large." }, 413, cors);
+    if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) return json({ error: "Request is too large." }, 413, cors);
     let raw;
     try { raw = await readLimitedBody(request, 4096); } catch { return json({ error: "A valid UTF-8 request body is required." }, 400, cors); }
     if (raw === null) return json({ error: "Request is too large." }, 413, cors);
@@ -438,7 +438,7 @@ async function handlePlatformApi(request, env, cors, url) {
   if (url.pathname === "/api/v1/me/role-requests" && request.method === "POST") {
     if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
     const declaredLength = request.headers.get("Content-Length");
-    if (declaredLength && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) return json({ error: "Request is too large." }, 413, cors);
+    if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) return json({ error: "Request is too large." }, 413, cors);
     let raw;
     try { raw = await readLimitedBody(request, 4096); } catch { return json({ error: "A valid UTF-8 request body is required." }, 400, cors); }
     if (raw === null) return json({ error: "Request is too large." }, 413, cors);
