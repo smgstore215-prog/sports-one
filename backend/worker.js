@@ -230,6 +230,43 @@ async function handleRoleReviewApi(request, env, cors, url) {
   catch { return json({ error: "Unable to load reviewer account." }, 503, cors); }
   if (!reviewer) return json({ error: "Reviewer account is unavailable." }, 403, cors);
 
+  if (url.pathname === "/api/admin/role-assignments/revoke" && request.method === "POST") {
+    const revokeGroup = cleanText(env.AUTH_ACCESS_ROLE_REVOKE_GROUP_ID || "", 128);
+    if (!revokeGroup || !identity.groups.includes(revokeGroup)) {
+      return json({ error: "Role revocation access is not authorized." }, 403, cors);
+    }
+    if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
+    const declaredLength = request.headers.get("Content-Length");
+    if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) return json({ error: "Request is too large." }, 413, cors);
+    let raw;
+    try { raw = await readLimitedBody(request, 4096); } catch { return json({ error: "A valid UTF-8 request body is required." }, 400, cors); }
+    if (raw === null) return json({ error: "Request is too large." }, 413, cors);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        typeof body.targetUserId !== "string" || !body.targetUserId.trim() || body.targetUserId.length > 128 ||
+        typeof body.roleKey !== "string" || !/^[a-z][a-z0-9_]{1,79}$/.test(body.roleKey) ||
+        !["global", "organization", "resource"].includes(body.scopeType) ||
+        (body.scopeType === "global" ? body.scopeId !== "" : typeof body.scopeId !== "string" || !body.scopeId.trim() || body.scopeId.length > 180) ||
+        (body.reason !== undefined && typeof body.reason !== "string")) {
+      return json({ error: "Provide targetUserId, roleKey, exact scopeType/scopeId and an optional text reason." }, 400, cors);
+    }
+    if (body.targetUserId === reviewer.id) return json({ error: "Reviewers cannot revoke their own assignments through this endpoint." }, 403, cors);
+    if (["platform_admin", "super_admin"].includes(body.roleKey)) return json({ error: "Privileged platform roles require the separate break-glass process." }, 403, cors);
+    const reason = cleanText(body.reason || "", 1000);
+    const now = new Date().toISOString();
+    try {
+      const results = await env.DB.batch([
+        env.DB.prepare("UPDATE role_assignment_scopes SET revoked_at = ? WHERE user_id = ? AND scope_type = ? AND scope_id = ? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?) AND role_id = (SELECT id FROM platform_roles WHERE role_key = ?) AND EXISTS (SELECT 1 FROM user_role_assignments assignment JOIN platform_users target ON target.id = assignment.user_id WHERE assignment.user_id = role_assignment_scopes.user_id AND assignment.role_id = role_assignment_scopes.role_id AND target.account_status = 'active')")
+          .bind(now, body.targetUserId, body.scopeType, body.scopeId, now, body.roleKey),
+        env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) SELECT ?, ?, 'role.assignment.revoked', 'user_role_assignment', ?, 'success', ?, ? WHERE EXISTS (SELECT 1 FROM role_assignment_scopes scope JOIN platform_roles role ON role.id = scope.role_id WHERE scope.user_id = ? AND role.role_key = ? AND scope.scope_type = ? AND scope.scope_id = ? AND scope.revoked_at = ?)")
+          .bind(crypto.randomUUID(), reviewer.id, body.targetUserId, now, JSON.stringify({ roleKey: body.roleKey, scopeType: body.scopeType, scopeId: body.scopeId, reason }), body.targetUserId, body.roleKey, body.scopeType, body.scopeId, now)
+      ]);
+      if (!results[0]?.meta || results[0].meta.changes === 0) return json({ error: "No matching active role scope was found." }, 409, cors);
+      return json({ revoked: true, targetUserId: body.targetUserId, roleKey: body.roleKey, scopeType: body.scopeType, scopeId: body.scopeId }, 200, cors);
+    } catch { return json({ error: "Unable to revoke this role scope." }, 503, cors); }
+  }
+
   if (url.pathname === "/api/admin/role-requests" && request.method === "GET") {
     const status = url.searchParams.get("status") || "pending";
     if (!["pending", "approved", "rejected"].includes(status)) return json({ error: "Invalid queue status." }, 400, cors);
@@ -528,6 +565,10 @@ export default {
       }});
     }
     const url = new URL(request.url);
+    if (url.pathname === "/api/admin/role-assignments/revoke") {
+      if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors || {});
+      return handleRoleReviewApi(request, env, cors || {}, url);
+    }
     if (url.pathname === "/api/admin/role-requests" || /^\/api\/admin\/role-requests\/[0-9a-f-]{36}\/review$/i.test(url.pathname)) {
       if (request.method !== "GET" && request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors || {});
       return handleRoleReviewApi(request, env, cors || {}, url);
