@@ -36,6 +36,8 @@ jobs:
           done
       - name: Validate Cloudflare D1 migration
         run: python3 scripts/validate_backend.py
+      - name: Validate unified sports data schema
+        run: python3 scripts/test_unified_sports_data.py
       - name: Validate HTML structure
         run: python3 scripts/validate_site.py
       - name: Validate Australia sports and club directories
