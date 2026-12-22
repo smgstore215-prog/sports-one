@@ -49,3 +49,5 @@ jobs:
         run: node scripts/audit_clubs_directory.mjs
       - name: Test Smart Hybrid Auto-Update client
         run: node scripts/test_smart_updates.mjs
+      - name: Audit Australia-first sports directory taxonomy
+        run: node scripts/test_sports_directory.mjs
