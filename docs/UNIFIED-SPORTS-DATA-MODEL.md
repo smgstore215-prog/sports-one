@@ -1,6 +1,6 @@
 # SPORTS ONE — Unified Sports Data Model (Foundation Design)
 
-**Status:** Initial design baseline; not a deployed database schema. It defines the canonical data contract for Australia-first discovery and future provider integrations.
+**Status:** Initial D1 schema migration and SQLite contract test added on `feature/unified-sports-data-foundation-v1`; not deployed to Cloudflare D1 and no production records imported. It defines the canonical data contract for Australia-first discovery and future provider integrations.
 
 ## 1. Design principles
 - Separate canonical SPORTS ONE identity from external provider/source identifiers.
@@ -54,14 +54,40 @@ Relationships are first-class records with relationship_id, from_entity_id, to_e
 The existing clubs.html data remains unchanged as the source baseline. During migration: create provisional import candidates, map existing name/type/sport/area/region/source/address fields, record field presence and missing-data warnings, resolve exact and near-duplicates through review, add canonical IDs only after identity is accepted, and preserve source links/audit every update.
 
 ## 8. Quality-report contract
-The read-only scripts/audit_clubs_directory.mjs --json report exposes schema version and record count; missing-field counts; state/territory and region counts explicitly marked unverified where inferred; per-record field-presence flags and source URL; a verification-state placeholder derived only from source presence; potential duplicate groups, warnings and structural problems.
+The read-only scripts/audit_clubs_directory.mjs --json report (schema 1.1.0) exposes schema version and record count; missing-field counts; state/territory and region counts explicitly marked unverified where inferred; per-record field-presence flags; source name/URL, observed and checked dates, rights status, confidence, freshness state and optional field-evidence map; provenance coverage counts; a verification-state placeholder derived only from source presence; potential duplicate groups, warnings and structural problems. Missing source metadata remains null/unknown and is never invented.
 source_recorded_unverified is not a verification claim. JSON output is an audit artifact for CI and later dashboards; it is not a public API or live monitoring service.
 
-## 9. Acceptance criteria
+## 9. Implemented schema foundation (migration 0005)
+`backend/migrations/0005_unified_sports_data.sql` adds:
+- `sports_data_sources` with source type and rights-review state; unknown rights remain unknown until reviewed.
+- `sports_entities` for canonical entity identity, immutable IDs, entity type, country code and provisional/active/retired lifecycle.
+- `sports_source_records` with source-namespaced external IDs, source URL, observed/checked timestamps, raw JSON, confidence and verification state.
+- `sports_entity_aliases`, `sports_entity_field_evidence` and `sports_entity_relationships` for searchable aliases, field-level provenance and evidenced relationships.
+- `sports_entity_merge_reviews` for human review only. Approval is a recorded decision; it does not automatically delete, rewrite or merge entity records. Migration 0006 adds `sports_data_source_rights_reviews` as an append-only audit trail for independent source reuse-rights decisions.
+
+The migration seeds no entities and imports no rows from `clubs.html`. No canonical IDs have been assigned to the existing 473 club listings. Source IDs are unique within a source namespace, not globally. `scripts/test_unified_sports_data.py` applies migrations 0001–0005 to SQLite and checks constraints, foreign keys, immutable IDs, source-ID namespacing and non-destructive merge-review behaviour. This is a schema contract test, not proof of a deployed D1 instance or production API integration.
+
+## 10. Initial guarded Worker API slice
+The Worker now includes a small steward-only API slice (feature branch only; no production deployment):
+- `GET /api/admin/sports-data/quality`: returns aggregate source/entity/record/unverified/stale/pending-duplicate counts and explicitly identifies AU discovery scope.
+- `POST /api/admin/sports-data/sources`: registers a source with rights forced to `review_pending`; a steward cannot self-approve data reuse rights.
+- `POST /api/admin/sports-data/entities`: requires both the data-steward and separate data-import Cloudflare Access groups, a registered source whose rights status is `approved`, and `countryCode: "AU"`. It issues a UUID canonical ID in `provisional` state and stores a source record as `source_recorded_unverified`. It does not mark data verified or activate public discovery.
+- `POST /api/admin/sports-data/sources/{sourceId}/rights-review`: requires a third, independent rights-review group. The reviewer cannot be the original source registrant; the decision (approved/restricted/prohibited), notes and reviewer are recorded in migration 0006 and the platform security audit log.
+- Writes require a trusted allowed Origin, signed Cloudflare Access JWT, D1, configured group IDs, bounded JSON and an audit event. Source/entity and audit rows are submitted in a D1 batch.
+
+Worker configuration required:
+- `AUTH_ACCESS_DATA_STEWARD_GROUP_ID`: Cloudflare Access group permitted to inspect quality and register sources.
+- `AUTH_ACCESS_DATA_IMPORT_GROUP_ID`: separate, narrower group required in addition to steward membership to provision entities.
+- `AUTH_ACCESS_DATA_RIGHTS_REVIEW_GROUP_ID`: separate rights-review group; source registrants cannot approve their own submissions.
+- Existing `AUTH_ACCESS_TEAM_DOMAIN`, `AUTH_ACCESS_AUD`, `ALLOWED_ORIGINS` and D1 binding must also be configured.
+
+The HTTP contract tests use signed test JWTs and a deterministic D1 test double. They validate access gates and expected D1 statements, but do not prove real D1 transaction semantics or Cloudflare Access deployment. No frontend admin dashboard or real D1/Access deployment has been completed. The independent source-rights decision API is implemented on the feature branch; it is not configured or deployed.
+
+## 11. Acceptance criteria
 - Existing club records are not deleted or silently rewritten.
 - Human-readable audit output remains backward compatible.
 - JSON output parses and contains stable documented keys.
 - Missing metadata remains a warning; structural invalidity remains a hard failure.
 - State/territory counts are not represented as independently verified coverage.
 - No canonical ID is assigned until entity identity and duplicate review are complete.
-- A future database migration must add uniqueness, foreign keys, provenance and merge/split audit tests before import.
+- A future database/API release must add authenticated import/review workflows, uniqueness, foreign keys, provenance and merge/split audit tests before import. The initial schema contract is now migration 0005; production import remains blocked until those workflows and real D1 staging tests pass.

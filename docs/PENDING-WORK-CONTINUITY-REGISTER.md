@@ -3,7 +3,7 @@
 **Purpose:** Preserve unfinished work across development sessions. This is a living checklist; do not delete an item because a new feature is approved. Update status only with repository evidence, tests or an explicit decision.
 
 **Operating rules**
-- Continue on `feature/sports-one-master-scope-ui-v1`; PR #4 may be merged only after the user's explicit approval (now granted), review and required CI checks pass. Do not deploy to production without separate approval.
+- PR #4 was merged into `main` as `8cbb3608eb77a01bde9c49f6da20e2b88807718c`. Continue new work on a dedicated feature branch and open a fresh PR after validation. Do not deploy to production without separate approval.
 - Keep Discover Sports Australia-only until Australian coverage review and acceptance. No international discovery rollout before that gate.
 - Do not claim a prototype, document, schema or unconfigured Worker is production-ready.
 - Do not connect undocumented or unlicensed sports/payment endpoints.
@@ -17,20 +17,26 @@
 - [x] Keep homepage Discover Sports Australia-only; removed active global/country switching from `index.html`. Continue to guard every Discover Sports entry point until Australian coverage is accepted.
 - [x] Label illustrative homepage stories and scores as sample previews; homepage story cards now state sample preview and the scoreboard is already labelled illustrative, not live.
 
-- [ ] Confirm CI workflow runs for current PR head and record actual results; previous checkpoints had pending/no confirmed runs.
+- [x] PR #4 latest-head Site Quality, backend/onboarding validation, CodeQL and secret-scan checks passed before merge; main now contains merge commit `8cbb3608eb77a01bde9c49f6da20e2b88807718c`.
 - [x] Investigate the latest Site Quality CI failure: the clubs listings array contained one accidental empty slot (a doubled comma) before Dodges Ferry Horse Riding Club, so the array length was 473 while the audit skipped the sparse slot and emitted 472 records. Removed the extra comma and changed the audit iteration to visit every index so future sparse entries are detected as structural problems. Fix commits: `d33524b9a65bc13e4fef2a447969a15400987297` and `e795062b4877c2f50b64d35d1ed1575f07e675fe`. CI rerun is still required.
-- [ ] Run the complete repository validation suite on the latest feature head; fix regressions without removing existing coverage.
-- [ ] Review PR #4 changed files, security boundaries, README accuracy and deployment instructions.
-- [ ] Keep PR #4 draft and unmerged until user explicitly authorises merge.
+- [ ] Run the complete repository validation suite on each new feature branch and record actual results before opening a PR.
 - [ ] Reconcile documentation counts and status claims against current source (sports categories, club records, feature modules); do not carry stale numbers forward.
 - [x] Guard the GitHub Pages workflow: pushes to the feature branch no longer deploy the public site; deployment now requires a manual workflow dispatch with `confirm_production_deploy=true`. This preserves the demo workflow while separating PR merge permission from public deployment approval.
 
 ## B. Australia-first Discover Sports — highest ongoing priority
 
-- [x] Add the initial canonical sports data model design and source-provenance contract; implementation/migration remains pending (`docs/UNIFIED-SPORTS-DATA-MODEL.md`).
+- [x] Add the initial canonical sports data model design and source-provenance contract (`docs/UNIFIED-SPORTS-DATA-MODEL.md`).
+- [x] Add D1 migration `0005_unified_sports_data.sql` for canonical entities, namespaced external IDs, source records/rights state, aliases, field evidence, relationships and non-destructive merge-review records. No production data imported; deployment remains pending.
+- [x] Add SQLite migration contract test `scripts/test_unified_sports_data.py` and include it in Site Quality CI. Real D1 staging verification remains pending.
+- [x] Add a guarded Worker API slice for aggregate quality metrics, source registration and AU-only provisional entity provisioning (`GET /api/admin/sports-data/quality`, `POST /api/admin/sports-data/sources`, `POST /api/admin/sports-data/entities`). Source rights are forced to review-pending; entity creation requires a separately configured import group and an approved source. No existing club rows are imported.
+- [x] Add migration 0006 and an independent source-rights review API. A third Cloudflare Access group is required; the source registrant cannot approve their own source; approved/restricted/prohibited decisions are retained in an append-only review table and security audit log. Staging configuration and real D1 verification remain pending.
+- [ ] Build authenticated entity/source record field review, merge-decision and rollback APIs; do not auto-merge canonical records.
+- [ ] Deploy to isolated Cloudflare staging D1 and validate real migrations, transactions, Access group membership and audit records before production use.
 - [x] Add machine-readable JSON output to the read-only clubs quality audit and a contract test; CI execution is pending confirmation.
 - [ ] Extend the quality report with explicit field-level source evidence, freshness dates and reviewed verification states as source data is enriched.
-- [ ] Design and implement canonical alias/source-ID mapping without assigning IDs before identity review.
+- [x] Design and implement canonical alias/source-ID mapping schema without assigning IDs before identity review.
+- [x] Implement initial controlled provisional ID issuance and source-record creation behind authenticated, AU-only import gates; production/staging configuration remains pending.
+- [ ] Implement alias lookup, field-evidence review and source record ingestion/update workflows behind authenticated review APIs.
 
 - [ ] Complete canonical taxonomy and alias/variant review across team, individual, Olympic, Paralympic, indoor, outdoor, aquatic, combat, motor, winter, traditional and adaptive/inclusive sports.
 - [ ] For every sport, record national body, state/territory body, recognition/relationship type and official source.
