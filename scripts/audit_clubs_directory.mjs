@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+/**
+ * Read-only quality audit for the Australia clubs directory.
+ * Missing contact fields are reported, not treated as invalid: many community
+ * organisations publish only one contact channel. This script never edits data.
+ */
+const fs = require("node:fs");
+const vm = require("node:vm");
+const path = require("node:path");
+
+const file = path.join(__dirname, "..", "clubs.html");
+const html = fs.readFileSync(file, "utf8");
+const marker = "const listings=";
+const start = html.indexOf(marker);
+if (start < 0) throw new Error("Could not find the clubs listings array.");
+const arrayStart = html.indexOf("[", start + marker.length - 1);
+const arrayEnd = html.indexOf("\n];", arrayStart);
+if (arrayStart < 0 || arrayEnd < 0) throw new Error("Could not locate the complete listings array.");
+
+const listings = vm.runInNewContext("(" + html.slice(arrayStart, arrayEnd + 2) + ")");
+if (!Array.isArray(listings) || listings.length === 0) throw new Error("Listings array is empty or invalid.");
+
+const required = ["name", "type", "sport", "area", "summary"];
+const allowedTypes = new Set(["Club / association", "Academy / coaching", "Training / facility", "Governing body"]);
+const normalise = value => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const problems = [];
+const missing = { phone: 0, email: 0, url: 0, address: 0, region: 0, source: 0 };
+const duplicates = new Map();
+
+listings.forEach((item, index) => {
+  const label = item && item.name ? String(item.name) : "Unnamed listing #" + (index + 1);
+  if (!item || typeof item !== "object" || Array.isArray(item)) {
+    problems.push(label + ": listing is not an object");
+    return;
+  }
+  for (const field of required) {
+    if (typeof item[field] !== "string" || !item[field].trim()) problems.push(label + ": missing required " + field);
+  }
+  if (item.type && !allowedTypes.has(item.type)) problems.push(label + ": unknown organisation type " + item.type);
+  for (const field of Object.keys(missing)) if (!String(item[field] || "").trim()) missing[field]++;
+
+  for (const field of ["url", "source"]) {
+    if (item[field]) {
+      try {
+        const parsed = new URL(item[field]);
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error("unsupported protocol");
+      } catch {
+        problems.push(label + ": invalid " + field + " URL");
+      }
+    }
+  }
+  if (item.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(item.email.trim())) {
+    problems.push(label + ": malformed email value");
+  }
+  if (item.phone && !/^[+()0-9 .-]{6,}$/.test(item.phone.trim())) {
+    problems.push(label + ": suspicious phone value");
+  }
+  const key = [normalise(item.name), normalise(item.sport), normalise(item.area), normalise(item.region)].join("|");
+  if (key.replace(/\|/g, "")) {
+    if (!duplicates.has(key)) duplicates.set(key, []);
+    duplicates.get(key).push(label);
+  }
+});
+
+const duplicateGroups = [...duplicates.values()].filter(group => group.length > 1);
+console.log("SPORTS ONE Australia directory quality audit");
+console.log("Listings:", listings.length);
+console.log("Missing contact/location metadata:", JSON.stringify(missing));
+console.log("Potential exact duplicates:", duplicateGroups.length);
+for (const group of duplicateGroups.slice(0, 20)) console.log("  DUPLICATE:", [...new Set(group)].join(" / "));
+console.log("Validation problems:", problems.length);
+for (const problem of problems.slice(0, 40)) console.log("  CHECK:", problem);
+if (problems.length) process.exitCode = 1;
