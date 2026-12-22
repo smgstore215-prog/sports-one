@@ -174,7 +174,7 @@ Each organisation record should support:
 | Jurisdiction | Status | Next source-led work |
 |---|---|---|
 | Victoria | Initial official SSA and sector-body register documented here | Verify destination URLs, add stable IDs, then map regional associations and club-finder sources. |
-| New South Wales | Not yet mapped in this register | Identify official state sporting organisation directory and disability / recreation body sources. |
+| New South Wales | Initial recognised SSO/SSOD register documented in [NSW state sport governance register](NSW-STATE-SPORT-GOVERNANCE-REGISTER.md) | Verify organisation identities and destination URLs; then map regional associations, clubs and competition sources. |
 | Queensland | Not yet mapped in this register | Identify state sport organisation register and regional association sources. |
 | South Australia | Not yet mapped in this register | Identify official state sport body register and local club pathways. |
 | Western Australia | Not yet mapped in this register | Identify official state sport association register and regional pathways. |
