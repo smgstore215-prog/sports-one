@@ -67,7 +67,7 @@ class TestD1 {
         if (sql.includes("FROM organization_memberships")) return { allowed: 1 };
         if (sql.includes("FROM platform_users WHERE id =")) return { active: 1 };
         if (sql.includes("FROM sports_entity_merge_reviews review LEFT JOIN security_audit_events")) return { merge_review_id: "123e4567-e89b-42d3-a456-426614174001", submitted_by: db.mergeSubmittedBy };
-        if (sql.includes("FROM sports_source_records record JOIN sports_data_sources source ON record.source_id = source.source_id WHERE record.source_record_id")) return { source_record_id: "123e4567-e89b-42d3-a456-426614174002", entity_id: "123e4567-e89b-42d3-a456-426614174003", verification_state: "source_recorded_unverified", rights_status: db.sourceRights };
+        if (sql.includes("FROM sports_source_records record JOIN sports_data_sources source ON source.source_id = record.source_id WHERE record.source_record_id")) return { source_record_id: "123e4567-e89b-42d3-a456-426614174002", entity_id: "123e4567-e89b-42d3-a456-426614174003", verification_state: "source_recorded_unverified", rights_status: db.sourceRights };
         if (sql.includes("FROM sports_source_records WHERE source_record_id = ? AND entity_id IN")) return { source_record_id: "123e4567-e89b-42d3-a456-426614174002" };
         if (sql.includes("FROM sports_entity_merge_reviews WHERE status = 'pending'")) return null;
         if (sql.includes("FROM sports_data_sources source LEFT JOIN security_audit_events")) return { source_id: "123e4567-e89b-42d3-a456-426614174000", rights_status: db.sourceRights, registered_by: db.registeredBy };
