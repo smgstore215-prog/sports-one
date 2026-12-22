@@ -45,9 +45,10 @@ async function makeToken(groups = []) {
 }
 
 class TestD1 {
-  constructor({ batchChanges = 1, sourceRights = "approved" } = {}) {
+  constructor({ batchChanges = 1, sourceRights = "approved", registeredBy = "creator-1" } = {}) {
     this.batchChanges = batchChanges;
     this.sourceRights = sourceRights;
+    this.registeredBy = registeredBy;
     this.batchCalls = [];
     this.sqlCalls = [];
   }
@@ -64,6 +65,7 @@ class TestD1 {
         }
         if (sql.includes("FROM organization_memberships")) return { allowed: 1 };
         if (sql.includes("FROM platform_users WHERE id =")) return { active: 1 };
+        if (sql.includes("FROM sports_data_sources source LEFT JOIN security_audit_events")) return { source_id: "123e4567-e89b-42d3-a456-426614174000", rights_status: db.sourceRights, registered_by: db.registeredBy };
         if (sql.includes("FROM sports_data_sources WHERE source_id = ?")) return { source_id: "123e4567-e89b-42d3-a456-426614174000", rights_status: db.sourceRights, source_url: "https://sport.example.au/source" };
         if (sql.includes("FROM sports_data_sources WHERE lower(source_name)")) return null;
         return null;
@@ -94,6 +96,7 @@ const envFor = (DB, groups = []) => ({
   AUTH_ACCESS_ROLE_REVOKE_GROUP_ID: "revoke-group",
   AUTH_ACCESS_DATA_STEWARD_GROUP_ID: "data-steward-group",
   AUTH_ACCESS_DATA_IMPORT_GROUP_ID: "data-import-group",
+  AUTH_ACCESS_DATA_RIGHTS_REVIEW_GROUP_ID: "data-rights-review-group",
   ALLOWED_ORIGINS: "http://localhost:8000"
 });
 
@@ -133,6 +136,7 @@ const fullPrivilegeToken = await makeToken(["review-group", "grant-group", "revo
 const noGroupsToken = await makeToken([]);
 const dataStewardToken = await makeToken(["data-steward-group"]);
 const dataImportToken = await makeToken(["data-steward-group", "data-import-group"]);
+const dataRightsReviewerToken = await makeToken(["data-steward-group", "data-rights-review-group"]);
 
 await check("unauthenticated reviewer queue is rejected", async () => {
   const result = await call("/api/admin/role-requests");
@@ -345,6 +349,48 @@ await check("entity provisioning rejects non-Australian records before database 
   const result = await call("/api/admin/sports-data/entities", {
     token: dataImportToken, method: "POST", origin: "http://localhost:8000", DB,
     body: { entityType: "club", canonicalName: "Example Cricket Club", countryCode: "NZ", sourceId: "123e4567-e89b-42d3-a456-426614174000" }
+  });
+  assert.equal(result.response.status, 400);
+  assert.equal(DB.batchCalls.length, 0);
+});
+
+
+await check("source registrant cannot approve their own source rights", async () => {
+  const DB = new TestD1({ registeredBy: "reviewer-1" });
+  const result = await call("/api/admin/sports-data/sources/123e4567-e89b-42d3-a456-426614174000/rights-review", {
+    token: dataRightsReviewerToken, method: "POST", origin: "http://localhost:8000", DB,
+    body: { decision: "approved", notes: "Self review attempt" }
+  });
+  assert.equal(result.response.status, 403);
+  assert.equal(DB.batchCalls.length, 0);
+});
+await check("source rights approval requires a separate reviewer group", async () => {
+  const result = await call("/api/admin/sports-data/sources/123e4567-e89b-42d3-a456-426614174000/rights-review", {
+    token: dataStewardToken, method: "POST", origin: "http://localhost:8000",
+    body: { decision: "approved" }
+  });
+  assert.equal(result.response.status, 403);
+});
+await check("independent rights reviewer records approval and audit in one D1 batch", async () => {
+  const DB = new TestD1({ registeredBy: "source-creator-user" });
+  const result = await call("/api/admin/sports-data/sources/123e4567-e89b-42d3-a456-426614174000/rights-review", {
+    token: dataRightsReviewerToken, method: "POST", origin: "http://localhost:8000", DB,
+    body: { decision: "approved", notes: "Official licence reviewed" }
+  });
+  assert.equal(result.response.status, 200);
+  assert.equal(result.payload.rightsStatus, "approved");
+  assert.equal(DB.batchCalls.length, 1);
+  assert.equal(DB.batchCalls[0].length, 3);
+  assert.match(DB.batchCalls[0][0].sql, /sports_data_source_rights_reviews/);
+  assert.match(DB.batchCalls[0][0].sql, /registration\.actor_user_id <> \?/);
+  assert.match(DB.batchCalls[0][1].sql, /UPDATE sports_data_sources SET rights_status/);
+  assert.match(DB.batchCalls[0][2].sql, /security_audit_events/);
+});
+await check("source rights reviewer cannot submit an unsupported decision", async () => {
+  const DB = new TestD1();
+  const result = await call("/api/admin/sports-data/sources/123e4567-e89b-42d3-a456-426614174000/rights-review", {
+    token: dataRightsReviewerToken, method: "POST", origin: "http://localhost:8000", DB,
+    body: { decision: "maybe" }
   });
   assert.equal(result.response.status, 400);
   assert.equal(DB.batchCalls.length, 0);
