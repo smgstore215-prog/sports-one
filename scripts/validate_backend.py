@@ -344,3 +344,18 @@ except (sqlite3.Error, AssertionError) as exc:
 finally:
     if "connection" in locals():
         connection.close()
+
+
+onboarding_validator = ROOT / "scripts/validate_onboarding.py"
+if not onboarding_validator.is_file():
+    print("ERROR: missing onboarding prototype validator")
+    sys.exit(1)
+onboarding_result = subprocess.run(
+    [sys.executable, str(onboarding_validator)],
+    cwd=ROOT, text=True, capture_output=True, check=False
+)
+if onboarding_result.returncode:
+    print("ERROR: onboarding prototype validation failed:")
+    print(onboarding_result.stderr or onboarding_result.stdout)
+    sys.exit(1)
+print(onboarding_result.stdout.strip())
