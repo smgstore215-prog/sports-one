@@ -272,3 +272,14 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [x] Reviewed official City of Parramatta and Sutherland Shire Council sport-club pages and documented source-listed candidate leads and entity-classification cautions.
 - [ ] Deduplicate all NSW council candidate leads against existing 473 starter listings and one another; verify each organisation's own current identity, locality and official contact route before import.
 - No club records imported or modified, no public count changed, and Australia-only discovery preserved. No production deployment or remote D1 activation.
+
+
+
+
+
+### NSW Canada Bay candidate research — 22 December 2026
+
+- [x] Reviewed City of Canada Bay's official Find a sports club directory and documented sport-grouped candidate leads, source locality context and entity-type cautions.
+- [ ] Deduplicate candidate leads across NSW councils and against the existing 473 starter listings; verify identity, locality, current status and official contact routes before import.
+- PR #31 Parramatta/Sutherland source-register work remains under CI review; no merge until all required checks pass.
+- No club records imported or modified, no public count changed, and Australia-only discovery preserved. No production deployment or remote D1 activation.
