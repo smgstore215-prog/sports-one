@@ -55,11 +55,12 @@ const regionStateMap = {
   "Northern Territory": "NT"
 };
 
-listings.forEach((item, index) => {
+for (let index = 0; index < listings.length; index++) {
+  const item = listings[index];
   const label = item && item.name ? String(item.name) : "Unnamed listing #" + (index + 1);
   if (!item || typeof item !== "object" || Array.isArray(item)) {
     problems.push(label + ": listing is not an object");
-    return;
+    continue;
   }
   for (const field of required) {
     if (typeof item[field] !== "string" || !item[field].trim()) warnings.push(label + ": missing required " + field);
@@ -95,7 +96,7 @@ listings.forEach((item, index) => {
     if (!duplicates.has(key)) duplicates.set(key, []);
     duplicates.get(key).push(label);
   }
-});
+}
 
 const duplicateGroups = [...duplicates.values()].filter(group => group.length > 1);
 const report = {
