@@ -495,6 +495,47 @@ try:
     ).fetchone()[0]
     if revoked_delegation:
         raise AssertionError("revoked organization reviewer delegation remained active")
+
+    # Exercise the same capability and delegator-membership predicates used by
+    # the review queue, approval path and scoped revocation endpoint.
+    connection.execute(
+        "INSERT INTO organization_role_reviewer_delegations "
+        "(id, organization_id, reviewer_user_id, delegated_by_user_id, can_review, can_grant, can_revoke, created_at, expires_at) "
+        "VALUES (?, ?, ?, ?, 1, 0, 1, ?, ?)",
+        ("delegation-2", "org-1", "user-2", "user-1", "2026-01-01", "2027-01-01")
+    )
+    delegation_access_sql = (
+        "SELECT can_review, can_grant, can_revoke FROM organization_role_reviewer_delegations delegation "
+        "WHERE delegation.organization_id=? AND delegation.reviewer_user_id=? "
+        "AND delegation.revoked_at IS NULL AND (delegation.expires_at IS NULL OR delegation.expires_at > ?) "
+        "AND EXISTS (SELECT 1 FROM organization_memberships membership "
+        "WHERE membership.organization_id=delegation.organization_id "
+        "AND membership.user_id=delegation.delegated_by_user_id "
+        "AND membership.membership_status='active' AND membership.membership_role IN ('owner','admin'))"
+    )
+    scoped_capabilities = connection.execute(
+        delegation_access_sql, ("org-1", "user-2", "2026-06-01")
+    ).fetchone()
+    if scoped_capabilities != (1, 0, 1):
+        raise AssertionError("delegated reviewer capabilities or active delegator membership were not enforced")
+    expired_capabilities = connection.execute(
+        delegation_access_sql, ("org-1", "user-2", "2028-01-01")
+    ).fetchone()
+    if expired_capabilities is not None:
+        raise AssertionError("expired organization reviewer delegation remained effective")
+    connection.execute(
+        "UPDATE organization_memberships SET membership_role='staff' "
+        "WHERE organization_id='org-1' AND user_id='user-1'"
+    )
+    demoted_capabilities = connection.execute(
+        delegation_access_sql, ("org-1", "user-2", "2026-06-01")
+    ).fetchone()
+    if demoted_capabilities is not None:
+        raise AssertionError("delegation remained effective after its owner/admin delegator was demoted")
+    connection.execute(
+        "UPDATE organization_memberships SET membership_role='owner' "
+        "WHERE organization_id='org-1' AND user_id='user-1'"
+    )
     try:
         connection.execute(
             "INSERT INTO organization_role_reviewer_delegations "
