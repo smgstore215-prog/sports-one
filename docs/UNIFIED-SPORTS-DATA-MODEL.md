@@ -1,6 +1,6 @@
 # SPORTS ONE — Unified Sports Data Model (Foundation Design)
 
-**Status:** D1 schema migrations 0005/0006, SQLite contract tests, guarded steward/source-rights APIs and initial verification/duplicate-review APIs are implemented in repository history. The latest verification/duplicate-review API slice is on `feature/sports-data-verification-review-v1`; it is not yet merged or deployed to Cloudflare D1, and no production records have been imported. It defines the canonical data contract for Australia-first discovery and future provider integrations.
+**Status:** D1 schema migrations 0005–0007, SQLite contract tests, guarded steward/source-rights APIs and verification/duplicate-review APIs are merged into `main` (PR #8 merge commit `3d11f79d528215efece277360b58f9e28650b6d6`). They are not deployed to Cloudflare D1. No production records have been imported. Migration 0007 prevents UPDATE/DELETE of source-rights review audit events; corrections must be recorded as new events.
 
 ## 1. Design principles
 - Separate canonical SPORTS ONE identity from external provider/source identifiers.
@@ -65,10 +65,10 @@ source_recorded_unverified is not a verification claim. JSON output is an audit 
 - `sports_entity_aliases`, `sports_entity_field_evidence` and `sports_entity_relationships` for searchable aliases, field-level provenance and evidenced relationships.
 - `sports_entity_merge_reviews` for human review only. Approval is a recorded decision; it does not automatically delete, rewrite or merge entity records. Migration 0006 adds `sports_data_source_rights_reviews` as an append-only audit trail for independent source reuse-rights decisions.
 
-The migration seeds no entities and imports no rows from `clubs.html`. No canonical IDs have been assigned to the existing 473 club listings. Source IDs are unique within a source namespace, not globally. `scripts/test_unified_sports_data.py` applies migrations 0001–0005 to SQLite and checks constraints, foreign keys, immutable IDs, source-ID namespacing and non-destructive merge-review behaviour. This is a schema contract test, not proof of a deployed D1 instance or production API integration.
+The migration seeds no entities and imports no rows from `clubs.html`. No canonical IDs have been assigned to the existing 473 club listings. Source IDs are unique within a source namespace, not globally. `scripts/test_unified_sports_data.py` applies migrations 0001–0007 to SQLite and checks constraints, foreign keys, immutable IDs, source-ID namespacing and non-destructive merge-review behaviour. `scripts/test_d1_migration_safety.py` checks migration ordering, SQLite integrity, foreign keys, no seeded sports entities, idempotent replay of migrations 0005–0007 and immutable source-rights audit history. These are offline contract tests, not proof of a deployed D1 instance or real D1 transaction behaviour.
 
 ## 10. Initial guarded Worker API slice
-The Worker now includes a small steward-only API slice (feature branch only; no production deployment):
+The Worker includes a steward-only API slice (merged into `main`; no production deployment):
 - `GET /api/admin/sports-data/quality`: returns aggregate source/entity/record/unverified/stale/pending-duplicate counts and explicitly identifies AU discovery scope.
 - `POST /api/admin/sports-data/sources`: registers a source with rights forced to `review_pending`; a steward cannot self-approve data reuse rights.
 - `POST /api/admin/sports-data/entities`: requires both the data-steward and separate data-import Cloudflare Access groups, a registered source whose rights status is `approved`, and `countryCode: "AU"`. It issues a UUID canonical ID in `provisional` state and stores a source record as `source_recorded_unverified`. It does not mark data verified or activate public discovery.
@@ -81,10 +81,10 @@ Worker configuration required:
 - `AUTH_ACCESS_DATA_RIGHTS_REVIEW_GROUP_ID`: separate rights-review group; source registrants cannot approve their own submissions.
 - Existing `AUTH_ACCESS_TEAM_DOMAIN`, `AUTH_ACCESS_AUD`, `ALLOWED_ORIGINS` and D1 binding must also be configured.
 
-The HTTP contract tests use signed test JWTs and a deterministic D1 test double. They validate access gates and expected D1 statements, but do not prove real D1 transaction semantics or Cloudflare Access deployment. No frontend admin dashboard or real D1/Access deployment has been completed. The independent source-rights decision, source-record verification and non-destructive duplicate-review APIs are implemented in repository history but are not configured or deployed.
+The HTTP contract tests use signed test JWTs and a deterministic D1 test double. They validate access gates and expected D1 statements, but do not prove real D1 transaction semantics or Cloudflare Access deployment. No frontend admin dashboard or real D1/Access deployment has been completed. The independent source-rights decision, source-record verification and non-destructive duplicate-review APIs are merged into `main` but are not configured or deployed.
 
 ## 11. Verification and duplicate-review API slice
-The next feature branch adds:
+The merged PR #8 API slice adds:
 - A bounded verification queue, restricted to a dedicated verifier Access group.
 - Source-record decisions (`verified`, `stale`, `conflicted`, `rejected`) with server-recorded `checked_at`, confidence and review note. Verification is blocked unless source reuse rights are approved; `verified` requires at least one field-level evidence item and an attached canonical entity.
 - Field-level evidence rows carry the source record, field key, evidence note, state, confidence and checked timestamp.
@@ -92,7 +92,7 @@ The next feature branch adds:
 - Duplicate decisions are restricted to a separate reviewer group. The submitter cannot review their own candidate. `approved` records a review decision only: it does not merge, delete, retire or rewrite either entity.
 - Queue reads are capped at 100 rows. All writes include security audit events and are performed in a D1 batch.
 
-Required additional Cloudflare Access groups: `AUTH_ACCESS_DATA_VERIFY_GROUP_ID` and `AUTH_ACCESS_DATA_MERGE_REVIEW_GROUP_ID`. These APIs are feature-branch code only and need contract tests, CI, isolated D1 validation and a frontend steward workflow before operational use.
+Required additional Cloudflare Access groups: `AUTH_ACCESS_DATA_VERIFY_GROUP_ID` and `AUTH_ACCESS_DATA_MERGE_REVIEW_GROUP_ID`. These APIs are merged and have contract tests/CI. They still need isolated real-D1 validation, Cloudflare Access configuration and a frontend steward workflow before operational use.
 
 ## 12. Acceptance criteria
 - Existing club records are not deleted or silently rewritten.
@@ -101,4 +101,4 @@ Required additional Cloudflare Access groups: `AUTH_ACCESS_DATA_VERIFY_GROUP_ID`
 - Missing metadata remains a warning; structural invalidity remains a hard failure.
 - State/territory counts are not represented as independently verified coverage.
 - No canonical ID is assigned until entity identity and duplicate review are complete.
-- A future database/API release must add authenticated import/review workflows, uniqueness, foreign keys, provenance and merge/split audit tests before import. The initial schema contract is now migration 0005; production import remains blocked until those workflows and real D1 staging tests pass.
+- A future database/API release must add authenticated import/review workflows, uniqueness, foreign keys, provenance and merge/split audit tests before import. The schema contract now includes migrations 0005–0007; production import remains blocked until the real D1 staging tests, review workflows and operational controls pass.

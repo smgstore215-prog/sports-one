@@ -13,7 +13,7 @@ This folder contains a Cloudflare Worker API gateway for API-FOOTBALL v3. It kee
 
 The gateway validates input, allows GET/OPTIONS only, applies an origin allowlist, returns consistent JSON errors, and caches successful provider responses using the Workers Cache API. It does not expose arbitrary upstream URLs or accept a provider key from the browser.
 
-## Steward-only sports data endpoints (feature branch; not deployed)
+## Steward-only sports data endpoints (merged into main; not deployed)
 | Route | Purpose | Access |
 |---|---|---|
 | `GET /api/admin/sports-data/quality` | Aggregate data-quality counts; no record-level PII | Signed Access JWT + data steward group |
@@ -28,7 +28,9 @@ The gateway validates input, allows GET/OPTIONS only, applies an origin allowlis
 
 Configure `AUTH_ACCESS_DATA_STEWARD_GROUP_ID`, `AUTH_ACCESS_DATA_IMPORT_GROUP_ID`, `AUTH_ACCESS_DATA_RIGHTS_REVIEW_GROUP_ID`, `AUTH_ACCESS_DATA_VERIFY_GROUP_ID` and `AUTH_ACCESS_DATA_MERGE_REVIEW_GROUP_ID` as separate Cloudflare Access group IDs. Import, rights review, record verification and duplicate review must be separately restricted. Existing Access issuer/audience, allowed origins and D1 binding are also required. A steward cannot set a source to approved through the registration endpoint; only the independent rights-review group can record a decision, and the source registrant cannot approve their own source. Entity creation is restricted to Australia and creates provisional/unverified records only. Every write includes a security audit event.
 
-The contract tests use a deterministic D1 test double. They are not proof of real D1 transaction behaviour or a configured Cloudflare Access environment. The source-rights, verification queue/decision and non-destructive duplicate-review APIs are implemented on the feature branch. No frontend dashboard or production import is implemented yet. Verification requires approved source reuse rights and field evidence; merge decisions are audit-only and never rewrite/delete canonical entities.
+The contract tests use a deterministic D1 test double. They are not proof of real D1 transaction behaviour or a configured Cloudflare Access environment. The source-rights, verification queue/decision and non-destructive duplicate-review APIs are merged into main but not deployed. Migration 0007 makes source-rights review audit events immutable; a new decision must be recorded as a new event. No frontend dashboard or production import is implemented yet. Verification requires approved source reuse rights and field evidence; merge decisions are audit-only and never rewrite/delete canonical entities.
+
+For staging-only migration preflight, validation and recovery requirements, see [D1-STAGING-MIGRATION-RECOVERY-RUNBOOK.md](../docs/D1-STAGING-MIGRATION-RECOVERY-RUNBOOK.md). Offline migration contract checks run in Site Quality CI via `scripts/test_d1_migration_safety.py`. They do not connect to remote D1.
 
 ## Deploy
 
