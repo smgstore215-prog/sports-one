@@ -157,6 +157,8 @@ await check("reviewer without grant capability cannot approve", async () => {
   assert.equal(DB.batchCalls[0].length, 4);
   assert.match(DB.batchCalls[0][0].sql, /status = 'pending'/);
   assert.match(DB.batchCalls[0][0].sql, /protected_role\.role_key IN \('platform_admin','super_admin'\)/);
+  assert.match(DB.batchCalls[0][0].sql, /approval_org\.status = 'verified'/);
+  assert.match(DB.batchCalls[0][0].sql, /delegated_org\.status = 'verified'/);
   assert.match(DB.batchCalls[0][1].sql, /protected_role\.role_key IN \('platform_admin','super_admin'\)/);
   assert.match(DB.batchCalls[0][3].sql, /security_audit_events/);
 });
@@ -170,6 +172,7 @@ await check("reviewer with separate grant group can complete approval transactio
   assert.equal(DB.batchCalls.length, 1);
   assert.equal(DB.batchCalls[0].length, 4);
   assert.match(DB.batchCalls[0][1].sql, /INSERT OR IGNORE INTO user_role_assignments/);
+  assert.match(DB.batchCalls[0][1].sql, /approval_org\.status = 'verified'/);
   assert.match(DB.batchCalls[0][2].sql, /INSERT INTO role_assignment_scopes/);
   assert.match(DB.batchCalls[0][3].sql, /security_audit_events/);
   assert.ok(DB.batchCalls[0][3].values.includes("role.request.approved"));
