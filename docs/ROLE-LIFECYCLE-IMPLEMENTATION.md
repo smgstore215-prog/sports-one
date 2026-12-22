@@ -8,7 +8,7 @@
 - A role request queue with global or organization scope, evidence reference, applicant note, reviewer, decision, timestamps and reviewer note.
 - A partial unique index preventing duplicate pending requests for the same user, role and organization.
 - A permission registry and explicit role-to-permission mapping.
-- Scoped role-assignment metadata with optional expiry and revocation timestamps.
+- Scoped role-assignment metadata with optional expiry and revocation timestamps. Global scope uses a non-null empty scope key so its composite primary key prevents duplicate global assignments; organization/resource scopes require a non-empty scope ID.
 - Least-privilege self-service permission seeds only. Sensitive, guardian, reviewer, admin and super-admin permissions are deliberately not granted by default.
 
 ## Required API lifecycle (next implementation slice)
