@@ -60,6 +60,14 @@ required_auth_checks = [
     "role.request.cancelled",
     "status = 'pending'",
     "reviewed_at = ? AND updated_at = ?",
+    "claims.groups",
+    "AUTH_ACCESS_ROLE_REVIEW_GROUP_ID",
+    "AUTH_ACCESS_ROLE_GRANT_GROUP_ID",
+    "async function handleRoleReviewApi(request, env, cors, url)",
+    'url.pathname === "/api/admin/role-requests"',
+    "role.request.approved",
+    "role.request.rejected",
+    "role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at)",
 ]
 admin_handler_start = worker_source.find("async function handleAdminEnquiries(request, env, cors, url)")
 admin_origin_guard = worker_source.find("if (missingAdminWriteOrigin(request))", admin_handler_start)
@@ -103,6 +111,25 @@ if "env.DB.batch([" not in role_cancel_handler:
     sys.exit(1)
 if 'roleRequestRoute && request.method === "POST"' not in worker_source:
     print("ERROR: role request routes must be explicitly POST-gated in the Worker dispatcher")
+    sys.exit(1)
+
+# Reviewer operations require a verified Access group. Granting additionally
+# requires a separately configured group and excludes platform-admin roles.
+review_start = worker_source.find("async function handleRoleReviewApi(request, env, cors, url)")
+review_end = worker_source.find("async function handlePlatformApi", review_start)
+if review_start < 0 or review_end < 0:
+    print("ERROR: role review handler is missing")
+    sys.exit(1)
+review_source = worker_source[review_start:review_end]
+for guard in ("identity.groups.includes(reviewerGroup)", "identity.groups.includes(grantGroup)",
+              "role_id NOT IN ('platform_admin','super_admin')", "membership_status = 'active'",
+              "reviewed_by = ?", "env.DB.batch(statements)", "role.request.approved",
+              "role.request.rejected"):
+    if guard not in review_source:
+        print("ERROR: role review security guard missing:", guard)
+        sys.exit(1)
+if 'return handleRoleReviewApi(request, env, cors || {}, url);' not in worker_source:
+    print("ERROR: role review dispatcher is missing")
     sys.exit(1)
 
 missing_auth_checks = [check for check in required_auth_checks if check not in worker_source]
@@ -172,7 +199,7 @@ globalThis.fetch = async () => new Response(JSON.stringify({ keys: [signingJwk] 
   status: 200, headers: { "Content-Type": "application/json" }
 });
 const nowSeconds = Math.floor(Date.now() / 1000);
-const baseClaims = { iss: "https://team.example", aud: ["sports-one-aud"], sub: "identity-subject-1", email: "athlete@example.com", name: "Test Athlete", exp: nowSeconds + 300, nbf: nowSeconds - 10 };
+const baseClaims = { iss: "https://team.example", aud: ["sports-one-aud"], groups: ["reviewers", "role-granters"], sub: "identity-subject-1", email: "athlete@example.com", name: "Test Athlete", exp: nowSeconds + 300, nbf: nowSeconds - 10 };
 const authEnv = { AUTH_ACCESS_TEAM_DOMAIN: "https://team.example/", AUTH_ACCESS_AUD: "sports-one-aud" };
 const makeAuthRequest = async claims => new Request("https://api.example/api/v1/me", {
   headers: { "Cf-Access-Jwt-Assertion": await makeAccessToken(claims) }
@@ -180,6 +207,7 @@ const makeAuthRequest = async claims => new Request("https://api.example/api/v1/
 const validIdentity = await verifyPlatformIdentity(await makeAuthRequest(baseClaims), authEnv);
 assert.equal(validIdentity.subject, "identity-subject-1");
 assert.equal(validIdentity.email, "athlete@example.com");
+assert.deepEqual(validIdentity.groups, ["reviewers", "role-granters"]);
 assert.equal(await verifyPlatformIdentity(await makeAuthRequest({ ...baseClaims, exp: nowSeconds - 1 }), authEnv), null);
 assert.equal(await verifyPlatformIdentity(await makeAuthRequest({ ...baseClaims, nbf: nowSeconds + 60 }), authEnv), null);
 assert.equal(await verifyPlatformIdentity(await makeAuthRequest({ ...baseClaims, aud: ["wrong-audience"] }), authEnv), null);
