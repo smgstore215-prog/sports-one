@@ -191,7 +191,7 @@ async function verifyPlatformIdentity(request, env) {
     if (!valid) return null;
     const email = cleanText(String(claims.email), 150).toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
-    return { issuer, subject: String(claims.sub).slice(0, 255), email, displayName: cleanText(String(claims.name || email.split("@")[0]), 100) || email };
+    return { issuer, subject: String(claims.sub).slice(0, 255), email, displayName: cleanText(String(claims.name || email.split("@")[0]), 100) || email, groups: Array.isArray(claims.groups) ? claims.groups.filter(value => typeof value === "string").slice(0, 100) : [] };
   } catch { return null; }
 }
 async function resolvePlatformUser(identity, env) {
@@ -215,6 +215,77 @@ async function resolvePlatformUser(identity, env) {
     .bind(identity.issuer, identity.subject).first();
   return created && created.account_status === "active" ? created : null;
 }
+
+async function handleRoleReviewApi(request, env, cors, url) {
+  if (!env.DB) return json({ error: "Role review service is not configured." }, 503, cors);
+  const identity = await verifyPlatformIdentity(request, env);
+  if (!identity) return json({ error: "A valid signed-in account is required." }, 401, cors);
+  const reviewerGroup = cleanText(env.AUTH_ACCESS_ROLE_REVIEW_GROUP_ID || "", 128);
+  const grantGroup = cleanText(env.AUTH_ACCESS_ROLE_GRANT_GROUP_ID || "", 128);
+  if (!reviewerGroup || !identity.groups.includes(reviewerGroup)) {
+    return json({ error: "Role review access is not authorized." }, 403, cors);
+  }
+  let reviewer;
+  try { reviewer = await resolvePlatformUser(identity, env); }
+  catch { return json({ error: "Unable to load reviewer account." }, 503, cors); }
+  if (!reviewer) return json({ error: "Reviewer account is unavailable." }, 403, cors);
+
+  if (url.pathname === "/api/admin/role-requests" && request.method === "GET") {
+    const status = url.searchParams.get("status") || "pending";
+    if (!["pending", "approved", "rejected"].includes(status)) return json({ error: "Invalid queue status." }, 400, cors);
+    try {
+      const result = await env.DB.prepare("SELECT request.id, request.user_id, applicant.display_name AS applicant_name, role.role_key, role.display_name AS role_name, request.requested_scope, request.organization_id, organization.name AS organization_name, request.evidence_reference, request.applicant_note, request.status, request.created_at FROM role_requests request JOIN platform_users applicant ON applicant.id = request.user_id JOIN platform_roles role ON role.id = request.role_id LEFT JOIN organizations organization ON organization.id = request.organization_id WHERE request.status = ? ORDER BY request.created_at ASC LIMIT 100")
+        .bind(status).all();
+      return json({ requests: result.results || [] }, 200, cors);
+    } catch { return json({ error: "Unable to load the role review queue. Confirm migration 0003." }, 503, cors); }
+  }
+
+  const match = url.pathname.match(/^\/api\/admin\/role-requests\/([0-9a-f-]{36})\/review$/i);
+  if (!match || request.method !== "POST") return json({ error: "Route not found." }, 404, cors);
+  const requestId = match[1];
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) return json({ error: "Invalid role request ID." }, 400, cors);
+  if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
+  const declaredLength = request.headers.get("Content-Length");
+  if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) return json({ error: "Request is too large." }, 413, cors);
+  let raw;
+  try { raw = await readLimitedBody(request, 4096); } catch { return json({ error: "A valid UTF-8 request body is required." }, 400, cors); }
+  if (raw === null) return json({ error: "Request is too large." }, 413, cors);
+  let body;
+  try { body = JSON.parse(raw); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
+  if (!body || typeof body !== "object" || Array.isArray(body) || !["approved", "rejected"].includes(body.decision) ||
+      (body.reviewerNote !== undefined && typeof body.reviewerNote !== "string")) {
+    return json({ error: "Decision must be approved or rejected; reviewerNote must be text." }, 400, cors);
+  }
+  const reviewerNote = cleanText(body.reviewerNote || "", 2000);
+  const now = new Date().toISOString();
+  if (body.decision === "approved" && (!grantGroup || !identity.groups.includes(grantGroup))) {
+    return json({ error: "Role grant approval requires the separately configured grant group." }, 403, cors);
+  }
+  try {
+    const statements = [
+      env.DB.prepare("UPDATE role_requests SET status = ?, reviewed_by = ?, reviewed_at = ?, reviewer_note = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND EXISTS (SELECT 1 FROM platform_users applicant WHERE applicant.id = role_requests.user_id AND applicant.account_status = 'active') AND (role_requests.requested_scope = 'global' OR EXISTS (SELECT 1 FROM organization_memberships membership WHERE membership.user_id = role_requests.user_id AND membership.organization_id = role_requests.organization_id AND membership.membership_status = 'active')) AND (? = 'rejected' OR (role_requests.role_id NOT IN ('platform_admin','super_admin') AND NOT EXISTS (SELECT 1 FROM user_role_assignments assignment WHERE assignment.user_id = role_requests.user_id AND assignment.role_id = role_requests.role_id)))")
+        .bind(body.decision, reviewer.id, now, reviewerNote, now, requestId, body.decision)
+    ];
+    if (body.decision === "approved") {
+      statements.push(
+        env.DB.prepare("INSERT OR IGNORE INTO user_role_assignments (user_id, role_id, granted_by, granted_at) SELECT request.user_id, request.role_id, ?, ? FROM role_requests request WHERE request.id = ? AND request.status = 'approved' AND request.reviewed_by = ? AND request.reviewed_at = ? AND request.role_id NOT IN ('platform_admin','super_admin')")
+          .bind(reviewer.id, now, requestId, reviewer.id, now),
+        env.DB.prepare("INSERT OR IGNORE INTO role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at) SELECT request.user_id, request.role_id, CASE request.requested_scope WHEN 'global' THEN 'global' ELSE 'organization' END, CASE request.requested_scope WHEN 'global' THEN '' ELSE request.organization_id END, ? FROM role_requests request JOIN user_role_assignments assignment ON assignment.user_id = request.user_id AND assignment.role_id = request.role_id WHERE request.id = ? AND request.status = 'approved' AND request.reviewed_by = ? AND request.reviewed_at = ?")
+          .bind(now, requestId, reviewer.id, now)
+      );
+    }
+    statements.push(
+      env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) SELECT ?, ?, ?, 'role_request', ?, 'success', ?, ? WHERE EXISTS (SELECT 1 FROM role_requests WHERE id = ? AND status = ? AND reviewed_by = ? AND reviewed_at = ?)")
+        .bind(crypto.randomUUID(), reviewer.id, body.decision === "approved" ? "role.request.approved" : "role.request.rejected", requestId, now, JSON.stringify({ decision: body.decision }), requestId, body.decision, reviewer.id, now)
+    );
+    const results = await env.DB.batch(statements);
+    if (!results[0]?.meta || results[0].meta.changes === 0) {
+      return json({ error: "Request is no longer pending or no longer eligible for this decision." }, 409, cors);
+    }
+    return json({ reviewed: true, requestId, status: body.decision, roleGranted: body.decision === "approved" }, 200, cors);
+  } catch { return json({ error: "Unable to complete the role review transaction." }, 503, cors); }
+}
+
 async function handlePlatformApi(request, env, cors, url) {
   if (!env.DB) return json({ error: "Account service is not configured. Apply the platform D1 migration first." }, 503, cors);
   const identity = await verifyPlatformIdentity(request, env);
@@ -457,6 +528,10 @@ export default {
       }});
     }
     const url = new URL(request.url);
+    if (url.pathname === "/api/admin/role-requests" || /^\/api\/admin\/role-requests\/[0-9a-f-]{36}\/review$/i.test(url.pathname)) {
+      if (request.method !== "GET" && request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors || {});
+      return handleRoleReviewApi(request, env, cors || {}, url);
+    }
     if (url.pathname === "/api/v1/me" || url.pathname.startsWith("/api/v1/me/")) {
       const roleRequestRoute = url.pathname === "/api/v1/me/role-requests" || /^\/api\/v1\/me\/role-requests\/[0-9a-f-]{36}\/cancel$/i.test(url.pathname);
       if (request.method !== "GET" && !(request.method === "PUT" && url.pathname === "/api/v1/me/preferences") && !(roleRequestRoute && request.method === "POST")) return json({ error: "Method not allowed." }, 405, cors || {});
