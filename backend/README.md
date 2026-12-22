@@ -133,7 +133,7 @@ The Worker now includes an initial authenticated account slice backed by the sec
 ### Configure identity and database
 
 1. Create or select the D1 database used by the Worker and bind it as `DB` in `wrangler.toml`.
-2. Review and apply the migrations from `backend/` in order: `npx wrangler d1 migrations apply sports-one --remote`. `0001_create_club_enquiries.sql` creates the club enquiry foundation; `0002_platform_foundation.sql` adds identity-linked user profiles, preferences, role assignments, organizations, memberships, guardian links, versioned consent records and audit events; `0003_role_lifecycle_and_permissions.sql` adds the role-request, permission registry and scoped-assignment schema. Migration `0003` defines role lifecycle data only: it does not expose role-request/review APIs or grant elevated roles. Back up the target D1 database and verify the migration history before applying any remote migration.
+2. Review and apply the migrations from `backend/` in order: `npx wrangler d1 migrations apply sports-one --remote`. `0001_create_club_enquiries.sql` creates the club enquiry foundation; `0002_platform_foundation.sql` adds identity-linked user profiles, preferences, role assignments, organizations, memberships, guardian links, versioned consent records and audit events; `0003_role_lifecycle_and_permissions.sql` adds the role-request, permission registry and scoped-assignment schema. The Worker exposes self-service role-request APIs plus separately group-gated review, grant and scoped-revocation routes; migration `0003` itself does not grant elevated roles. Back up the target D1 database and verify the migration history before applying any remote migration.
 3. In Cloudflare Zero Trust, create an Access self-hosted application for the Worker API and protect `/api/v1/*`. Require authenticated users under the intended account policy; do not expose this path through a bypass policy.
 4. Set Worker variables `AUTH_ACCESS_TEAM_DOMAIN` (issuer origin, e.g. `https://your-team.cloudflareaccess.com`) and `AUTH_ACCESS_AUD` (the Access application's exact AUD tag). The Worker verifies the Access JWT signature using the team's published keys and checks issuer, audience, subject, email, expiry and not-before claims.
 5. Ensure the browser reaches the protected API through the Access application so Cloudflare supplies `Cf-Access-Jwt-Assertion`. A same-site custom domain for the website and API is recommended; cross-site Access cookie restrictions can otherwise interrupt browser sessions.
@@ -158,3 +158,8 @@ The verified Access JWT must include the configured group IDs in its `groups` cl
 
 
 - `AUTH_ACCESS_ROLE_REVOKE_GROUP_ID`: additional Access group required to revoke one exact assignment scope. A request must pass both the reviewer group and this revoke group. Revocation does not delete historical assignment records or grant platform-admin privileges.
+
+
+### Reviewer console prototype
+
+Open `/prototypes/role-review-console/index.html` from the demo hub. Host the page only behind the trusted Cloudflare Access application protecting the Worker API. The browser sends the existing Access session cookie (`credentials: include`); the page does not collect or persist bearer tokens. It is a UI only: all authorization is verified server-side using the configured reviewer, grant and revoke Access groups. Validate same-site cookie and CORS behaviour in staging before use. Do not publish this page as an unrestricted administrative console.
