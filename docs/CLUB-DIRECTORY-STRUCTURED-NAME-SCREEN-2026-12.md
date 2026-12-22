@@ -1,8 +1,8 @@
 # Club directory structured name screen — December 2026
 
-**Snapshot:** `main` after PR #38 merge, commit `be4d517a9e0aafcfaf4f23ec9a19dbce45cfd0af`  
+**Snapshot:** `main` after PR #38 merge, with the subsequent structured-screen audit commit on `main`.  
 **Input:** `clubs.html`, `const listings=[ ... ]` block  
-**Purpose:** Improve the preliminary Canada Bay name-only duplicate screen without changing production or public directory data.
+**Purpose:** Improve the preliminary Canada Bay name-only duplicate screen and document the separate Moonee Valley repeated-name review without changing public directory data.
 
 ## Method
 
@@ -20,23 +20,25 @@ This is a structured **name-field** screen, not a complete JavaScript parser, ca
 - Exact normalized-name matches against the 472 extracted records: **0**
 - Candidate-name substring matches against the full `clubs.html` source: **0**
 
-The nine repeated name groups are:
+## Moonee Valley repeated-name review
 
-| Repeated name | First record / second record observation |
-|---|---|
-| Essendon Hockey Club | Same sport and Ascot Vale area; second row adds Melbourne Metro region, source and a canonical-looking https URL variant. |
-| Avondale Football Club | Same sport and Ascot Vale area; second row adds region/source and www URL variant. |
-| Ascot Vale Panthers Football Club | Same sport and area; second row adds region and official website. |
-| Aberfeldie Football Club | Same sport and area; second row adds region and website. |
-| Airport West Football Club | Same sport and area; second row adds region and website. |
-| Essendon Doutta Stars Football Club | Same sport and Essendon area; second row adds region and website. |
-| Maribyrnong Park Football Club | Same sport and Moonee Ponds area; second row adds region and website. |
-| Athletics Essendon | Same sport, but area differs (Moonee Ponds vs Aberfeldie); second row adds region and website. Confirm operating footprint before merging. |
-| Essendon Rowing Club | Same sport and Moonee Ponds area; second row adds region and website. |
+The following are repeated normalized-name pairs in the current 472-object directory. Row numbers refer to the one-based object order inside `const listings`, not source-file line numbers.
 
-These are **potential duplicate/enrichment pairs**, not approved merges. They appear consistent with earlier Moonee Valley source enrichment, but source history and record-level field differences must be reviewed before any cleanup. In particular, do not discard a record or overwrite source evidence solely because the normalized names match.
+| Listing | Rows | Shared evidence | Enrichment / disposition |
+|---|---:|---|---|
+| Essendon Hockey Club | 36, 459 | Same sport, Ascot Vale area, 1 Hockey Lane address and info@essendonhockey.com.au email | Row 459 adds Melbourne Metro, council source and the www URL form. Strong same-entity enrichment candidate. |
+| Avondale Football Club | 39, 464 | Same soccer sport, Ascot Vale area, Fairbairn Park address and info@avondalefc.com.au email | Row 464 adds Melbourne Metro and council source; URL differs only by www. Strong same-entity enrichment candidate. |
+| Ascot Vale Panthers Football Club | 48, 437 | Same Australian rules sport, Ascot Vale area, Walter Street Reserve and junior email | Row 437 adds Melbourne Metro and official website. Strong same-entity enrichment candidate. |
+| Aberfeldie Football Club | 49, 438 | Same Australian rules sport, Aberfeldie area, Clifton Park address and contact email | Row 438 adds Melbourne Metro and website. Strong same-entity enrichment candidate. |
+| Airport West Football Club | 50, 439 | Same Australian rules sport, Airport West area, Etzel Street Reserve and contact email | Row 439 adds Melbourne Metro and website. Strong same-entity enrichment candidate. |
+| Essendon Doutta Stars Football Club | 51, 442 | Same Australian rules sport, Essendon area, Buckley Park address and contact email | Row 442 adds Melbourne Metro and website. Strong same-entity enrichment candidate. |
+| Maribyrnong Park Football Club | 52, 444 | Same Australian rules sport, Moonee Ponds area, Maribyrnong Park address and contact email | Row 444 adds Melbourne Metro and website. Strong same-entity enrichment candidate. |
+| Athletics Essendon | 53, 450 | Same club name and athletics discipline; both are supported by council/club sources | **Do not treat as a simple drop-one duplicate.** Row 53 gives Corio Street, Moonee Ponds and the secretary email; row 450 gives Moonee Valley Athletics Centre / Aberfeldie Park, Aberfeldie, Melbourne Metro and the club website. Retain both venue/location details if a future canonical club entity is introduced. |
+| Essendon Rowing Club | 55, 471 | Same rowing sport, Moonee Ponds area, 48 The Boulevard address, phone and email | Row 471 adds Melbourne Metro and official website. Strong same-entity enrichment candidate. |
 
-A locality-name scan of the extracted `name` and `area` fields found two nearby-area references — Training Day Gym (Burwood) and Enterprise Fitness (Abbotsford) — but no existing listing whose name or area explicitly identifies Concord, Five Dock, Drummoyne, Rhodes, Cabarita, Wareemba, Russell Lea or Canada Bay. These two records are not evidence of Canada Bay club identity and are not candidate matches.
+The official [Moonee Valley City Council Local Sports Clubs directory](https://mvcc.vic.gov.au/live/my-neighbourhood/local-sports-clubs/) independently lists the relevant clubs and contact/location details. The [Essendon District Football League club directory](https://essendondfl.com.au/edflclubs/) provides a second official cross-check for several local Australian-rules clubs. Athletics Essendon's own [club website](https://athleticsessendon.org.au/) and [Athletics Victoria club profile](https://athsvic.org.au/clubs/athletics-essendon/) identify the club and its Moonee Valley Athletics Centre location at Corio Street, Moonee Ponds; the council listing's Aberfeldie Park / Aberfeldie wording is therefore best retained as an additional venue/location reference pending direct reconciliation, not discarded.
+
+**Suggested future data treatment:** For the eight same-address/contact pairs, consider keeping the enriched row and carefully carrying forward any non-empty fields from the earlier row. This is a proposal only; no records are consolidated in this change. For Athletics Essendon, preserve both venue/location references and reconcile the differing suburb/address descriptions before any record edit.
 
 ## Canada Bay candidate interpretation
 
