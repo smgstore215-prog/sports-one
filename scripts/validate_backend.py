@@ -76,6 +76,13 @@ required_auth_checks = [
     "role.request.approved",
     "role.request.rejected",
     "role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at, expires_at, revoked_at)",
+    "organization_role_reviewer_delegations",
+    "organization.role_reviewer.delegated",
+    "organization.role_reviewer.revoked",
+    "delegation.can_review = 1",
+    "delegation.can_grant = 1",
+    "delegation.can_revoke = 1",
+    "Only an active organization owner or admin can manage reviewer delegations",
 ]
 admin_handler_start = worker_source.find("async function handleAdminEnquiries(request, env, cors, url)")
 admin_origin_guard = worker_source.find("if (missingAdminWriteOrigin(request))", admin_handler_start)
@@ -421,10 +428,14 @@ try:
     if not role_migration.is_file():
         raise AssertionError("missing role lifecycle migration: backend/migrations/0003_role_lifecycle_and_permissions.sql")
     connection.executescript(role_migration.read_text(encoding="utf-8"))
+    delegation_migration = ROOT / "backend/migrations/0004_organization_role_reviewer_delegations.sql"
+    if not delegation_migration.is_file():
+        raise AssertionError("missing organization reviewer delegation migration")
+    connection.executescript(delegation_migration.read_text(encoding="utf-8"))
     role_tables = {row[0] for row in connection.execute(
         "SELECT name FROM sqlite_master WHERE type='table'"
     )}
-    required_role_tables = {"role_requests", "platform_permissions", "role_permission_grants", "role_assignment_scopes"}
+    required_role_tables = {"role_requests", "platform_permissions", "role_permission_grants", "role_assignment_scopes", "organization_role_reviewer_delegations"}
     if not required_role_tables.issubset(role_tables):
         raise AssertionError("missing role lifecycle tables: " + ", ".join(sorted(required_role_tables - role_tables)))
     role_count = connection.execute("SELECT COUNT(*) FROM platform_roles").fetchone()[0]
