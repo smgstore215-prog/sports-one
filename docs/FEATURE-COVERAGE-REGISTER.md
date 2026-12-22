@@ -22,7 +22,7 @@ Do not mark a feature complete until user journey, backend/API, persistence, aut
 | Tennis hub | Date-based schedule discovery through TheSportsDB | Existing partial |
 | Match centre | Event detail and optional timeline/statistics lookups | Existing partial; event coverage varies |
 | News/editorial cards | Starter content and story cards | Existing starter; editorial CMS/licensing/moderation not complete |
-| Australia clubs directory | 473 public-source starter listings across selected Australian regions | Existing starter; not a complete national verified directory |
+| Australia clubs directory | 472 public-source starter listings across selected Australian regions; the read-only audit reports 472 non-empty top-level listing records | Existing starter; not a complete national verified directory. The count is a structural listing count, not proof that every record is current, unique or fully verified |
 | Platform service catalogue | Cards for scores, fixtures, match centre, standings, profiles, news, favourites, alerts, media, tournaments and statistics | Existing catalogue; some entries are discovery-only or planned |
 | Cloudflare football API gateway | Health, live fixtures, date fixtures and fixture detail routes | Code exists; API key, plan, deployment and coverage require verification |
 | SPORTS ONE master scope and roadmap | Product requirements, 3 restored live features and 20 additional modules | Added on feature branch |
