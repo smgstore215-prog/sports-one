@@ -91,7 +91,56 @@ Use synthetic test identities and synthetic data only.
 
 The current automated HTTP suite uses a deterministic D1 test double. It verifies route behaviour and that the expected statements are composed into a batch, but it does **not** execute those statements against SQLite/D1 or prove transaction rollback.
 
-Before treating role review as production-ready, add and run a staging-only integration harness that uses the actual staging D1 binding and calls `env.DB.batch([...])`:
+A separate, staging-only probe Worker is now provided at `backend/staging-d1-test-worker.js`. It is intentionally not imported by the production Worker. Deploy it as a **separate Worker** with a staging-only D1 binding and a high-entropy bearer secret; protect its hostname with the staging Cloudflare Access application as an additional layer.
+
+Create a local, untracked `backend/wrangler.d1-probe.staging.toml`:
+
+```toml
+name = "sports-one-d1-probe-staging"
+main = "staging-d1-test-worker.js"
+compatibility_date = "2026-12-21"
+
+[vars]
+STAGING_D1_TEST_ENABLED = "true"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sports-one-staging"
+database_id = "<THE-STAGING-DATABASE-ID>"
+```
+
+Create the probe table in the staging database only:
+
+```bash
+npx wrangler d1 execute sports-one-staging --remote --config wrangler.d1-probe.staging.toml --command "CREATE TABLE IF NOT EXISTS sports_one_d1_probe (run_id TEXT NOT NULL, sequence_no INTEGER NOT NULL, marker TEXT NOT NULL, PRIMARY KEY (run_id, sequence_no))"
+```
+
+Deploy the separate probe Worker and set a random secret of at least 32 characters (do not place it in a file or command history; use an interactive secret prompt):
+
+```bash
+npx wrangler deploy --config wrangler.d1-probe.staging.toml
+npx wrangler secret put STAGING_D1_TEST_TOKEN --config wrangler.d1-probe.staging.toml
+```
+
+Protect the probe Worker hostname with the staging Access application. From a trusted staging test environment, send one request with the secret supplied through a secure environment variable (never print it):
+
+```bash
+curl --fail-with-body -X POST "https://<probe-worker-hostname>/__staging/d1-transaction-probe" \\
+  -H "Authorization: Bearer ${STAGING_D1_TEST_TOKEN}" \\
+  -H "Content-Type: application/json" \\
+  --data '{"confirm":"SPORTS-ONE-STAGING-ONLY"}'
+```
+
+Expected response: `passed: true`, `rollbackAtomic: true`, `successfulBatchRows: 2` and `cleanedUp: true`. The probe deletes its uniquely keyed test rows on both success and handled failure paths. After recording the output, remove the staging-only probe table and Worker:
+
+```bash
+npx wrangler d1 execute sports-one-staging --remote --config wrangler.d1-probe.staging.toml --command "DROP TABLE sports_one_d1_probe"
+npx wrangler delete --name sports-one-d1-probe-staging
+```
+
+Do not reuse the probe Worker configuration for the account API Worker. Never deploy this probe against a production database.
+
+The probe exercises the real staging D1 binding's `batch` operation with a deliberately duplicated primary key, then checks rollback and a successful two-statement batch. It is not a substitute for the role approval/revocation browser tests below. For the broader test plan:
 
 1. Insert a uniquely named disposable fixture into a dedicated test table (or use a transaction-test table created only in staging).
 2. In the same D1 batch, follow it with a statement guaranteed to fail a database constraint.
@@ -100,7 +149,7 @@ Before treating role review as production-ready, add and run a staging-only inte
 5. Repeat with a successful batch and assert both statements persisted.
 6. Clean up test fixtures and verify no production database was referenced.
 
-Do not create a public HTTP route for this test. Keep the harness local or behind a staging-only test runner and remove any temporary test table/data afterward. Record the Wrangler version, database name/ID fingerprint (never credentials), migration history and test output. If the staging account cannot safely run the harness, leave the rollback gate marked **not verified**.
+Keep the probe Worker separate from the account API Worker, protect it with both Cloudflare Access and its staging-only bearer secret, and remove it after testing. Record the Wrangler version, database name/ID fingerprint (never credentials), migration history and test output. If the staging account cannot safely run the probe, leave the rollback gate marked **not verified**.
 
 ## 6. Browser / Access end-to-end tests
 
