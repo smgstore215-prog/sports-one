@@ -36,9 +36,12 @@ These are scope-level candidates based on the ASC directory's published sport fi
 | SPORTS ONE taxonomy label(s) | ASC directory organisation / sport scope | Suggested relationship | Review note |
 |---|---|---|---|
 | American Football / Gridiron | American Football Australia — American Football | exact / alias | Verify preferred public taxonomy wording. |
-| Archery; Target & Field Archery | Archery Australia — Archery | exact / discipline | Avoid treating target and field variants as separate national bodies. |
+| Archery; Target & Field Archery | Archery Australia Inc — Archery | exact / discipline | Avoid treating target and field variants as separate national bodies. |
+| Artistic Swimming | Artistic Swimming Australia — Synchronised Swimming | alias / terminology transition | Preserve the ASC directory's published scope wording and verify the organisation's current preferred terminology. |
+| Baseball | Baseball Australia — Baseball | exact | Direct scope match. |
 | Athletics / Track & Field; Road Running; Cross Country; Trail Running; Marathon; Race Walking | Australian Athletics — Athletics | discipline_of | Confirm each discipline is within the current published scope before formalising. |
 | Australian Rules Football | Australian Football League — Australian Football | exact / alias | Preserve the taxonomy's Australian Rules label. |
+| Campdraft | National Campdraft Council of Australia — Campdraft | exact | Direct scope match; remove from the unmatched research queue. |
 | Badminton | Badminton Australia — Badminton | exact | Direct scope match. |
 | Basketball; Wheelchair Basketball | Basketball Australia — Basketball, Wheelchair Basketball | exact / inclusive pathway | ASC entry is an NSO; preserve the scope wording. |
 | Biathlon | Biathlon Australia — Biathlon | exact | Direct scope match. |
@@ -61,6 +64,7 @@ These are scope-level candidates based on the ASC directory's published sport fi
 | Equestrian; Para-Equestrian | Equestrian Australia — Equestrian, Equestrian - Disabled | exact / inclusive pathway | Also retain Pony Club and RDA as separate organisations/pathways. |
 | Eight Ball / Pool | Australian Eight Ball Federation — Eight Ball | exact / alias | Distinguish from general billiards and snooker. |
 | Fencing | Australian Fencing Federation — Fencing | exact | Direct scope match. |
+| Ultimate / Flying Disc | Australian Flying Disc Association — Flying Disc | alias / exact scope | The ASC directory uses Flying Disc; confirm Ultimate as the intended taxonomy alias. |
 | Floorball | Floorball Australia — Floorball | exact | Direct scope match. |
 | Football / Soccer; Futsal / Indoor Football | Football Australia — Football (Soccer), Indoor Football / Futsal | exact / alias | Strong direct mapping for both labels. |
 | Gaelic Football; Hurling | Australasian Gaelic Games — Gaelic Football And Hurling | exact / grouped | One national directory entry covers both. |
@@ -72,6 +76,7 @@ These are scope-level candidates based on the ASC directory's published sport fi
 | Ice Racing | Australian Ice Racing Inc — Ice Racing | exact | Direct scope match. |
 | Ice Skating | Ice Skating Australia — Ice Skating | exact | Direct scope match. |
 | Judo | Judo Australia — Judo | exact | Direct scope match. |
+| Karate | Australian Karate Federation — Karate | exact | Direct scope match. |
 | Jujitsu | Australian Jujitsu Federation — Jujitsu | exact | Keep Brazilian Jiu-Jitsu separate pending explicit source verification. |
 | Kendo | Australian Kendo Renmei — Kendo, Iaido and Jodo | exact / grouped | Other listed disciplines are not currently separate taxonomy labels. |
 | Kickboxing | WAKO Australia — Kick Boxing | exact / spelling variant | Preserve source spelling in evidence; use a canonical alias rather than rewriting source text. |
@@ -97,7 +102,7 @@ These are scope-level candidates based on the ASC directory's published sport fi
 | Shooting; Target Shooting | Shooting Australia — Shooting | broader_scope | Verify discipline coverage and applicable safety/regulatory distinctions separately. |
 | Skipping / Jump Rope | Skipping Australia — Skipping | exact / alias | Direct scope match. |
 | Softball | Softball Australia — Softball | exact | Direct scope match. |
-| Special Olympics Pathways | Special Olympics Australia — Intellectual Impairment Sports | pathway / population scope | Do not treat as a single sport discipline or generic disability umbrella. |
+| Special Olympics Pathways | Special Olympics Australia; Sport Inclusion Australia — Intellectual Impairment Sports | pathway / population scope; NSOD | Both are listed as recognised NSODs with this scope; preserve the distinct organisations and verify their roles before modelling relationships. |
 | Sport Climbing | Sport Climbing Australia — Sport Climbing | exact | Direct scope match. |
 | Squash | Squash Australia Ltd — Squash | exact | Direct scope match. |
 | Surf Life Saving | Surf Life Saving Australia — Surf Life Saving | exact | Direct scope match. |
@@ -109,6 +114,7 @@ These are scope-level candidates based on the ASC directory's published sport fi
 | Tenpin Bowling | Tenpin Bowling Australia Ltd — Tenpin Bowling | exact | Direct scope match. |
 | Touch Football | Touch Football Australia — Touch | exact / alias | Direct scope match. |
 | Transplant Sport | Transplant Australia — Transplant | pathway / population scope | Preserve NSOD classification and the distinct pathway nature. |
+| Triathlon | AusTriathlon — Triathlon | exact | Direct scope match. |
 | Underwater Sports | Australian Underwater Federation — Underwater Sports | exact | Direct scope match. |
 | Volleyball | Volleyball Australia — Volleyball | exact | Beach Volleyball should be checked as a discipline under the national scope. |
 | Wakeboarding; Water Skiing | Waterski & Wakeboard Australia — Wakeboard, Water Skiing | exact / grouped | One organisation covers both labels. |
@@ -123,13 +129,13 @@ These are scope-level candidates based on the ASC directory's published sport fi
 
 ## Labels requiring additional primary-source research
 
-The following taxonomy labels were not confidently mapped to a distinct ASC directory sport scope in this first pass, or require a separate discipline/role check. This is a research queue, **not** a claim that no Australian governing organisation exists:
+The following taxonomy labels were not confidently mapped to a distinct ASC directory sport scope in this first pass, or require a separate discipline/role check. This is a research queue, **not** a claim that no Australian governing organisation exists. The ASC directory audit has already identified positive matches for Baseball, Campdraft, Flying Disc, Karate and Triathlon; those are included above:
 
 - Racquetball; Beach Volleyball (confirm whether it is explicitly included within Volleyball Australia's current scope).
 - Road Running, Cross Country, Trail Running, Marathon and Race Walking (discipline coverage under Athletics needs confirmation).
 - Powerlifting; Brazilian Jiu-Jitsu; Traditional Martial Arts; Kickboxing (WAKO scope); target disciplines under Shooting.
 - Trampoline, Rhythmic Gymnastics, Artistic Gymnastics and Acrobatic Gymnastics (discipline coverage under Gymnastics).
-- Campdraft; Rodeo; Woodchopping; Horse Racing.
+- Rodeo; Woodchopping; Horse Racing.
 - Gliding; Parachuting; Aviation Sports; Drone Racing.
 - Wheelchair Tennis; Wheelchair Rugby (overlapping entries); Blind Sports; Deaf Sports; Inclusive & Modified Sport.
 - Esports; Roller Sports; BMX Racing & Freestyle; Para-Cycling; Mountain Biking; Inline Speed Skating.
