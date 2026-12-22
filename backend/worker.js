@@ -338,7 +338,7 @@ async function handlePlatformApi(request, env, cors, url) {
       return json({ error: "A pending request may already exist, or the role request service is not configured." }, 409, cors);
     }
   }
-  const cancelMatch = url.pathname.match(/^\\/api\\/v1\\/me\\/role-requests\\/([0-9a-f-]{36})\\/cancel$/i);
+  const cancelMatch = url.pathname.match(/^\/api\/v1\/me\/role-requests\/([0-9a-f-]{36})\/cancel$/i);
   if (cancelMatch && request.method === "POST") {
     const requestId = cancelMatch[1];
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) return json({ error: "Invalid role request ID." }, 400, cors);
@@ -456,7 +456,8 @@ export default {
     }
     const url = new URL(request.url);
     if (url.pathname === "/api/v1/me" || url.pathname.startsWith("/api/v1/me/")) {
-      if (request.method !== "GET" && !(request.method === "PUT" && url.pathname === "/api/v1/me/preferences")) return json({ error: "Method not allowed." }, 405, cors || {});
+      const roleRequestRoute = url.pathname === "/api/v1/me/role-requests" || /^\/api\/v1\/me\/role-requests\/[0-9a-f-]{36}\/cancel$/i.test(url.pathname);
+      if (request.method !== "GET" && !(request.method === "PUT" && url.pathname === "/api/v1/me/preferences") && !(roleRequestRoute && request.method === "POST")) return json({ error: "Method not allowed." }, 405, cors || {});
       return handlePlatformApi(request, env, cors || {}, url);
     }
     if (request.method === "POST" && url.pathname === "/api/clubs/enquiries") return handleClubEnquiry(request, env, cors || {});
