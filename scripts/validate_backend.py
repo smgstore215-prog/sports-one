@@ -499,10 +499,10 @@ try:
     # Exercise the same capability and delegator-membership predicates used by
     # the review queue, approval path and scoped revocation endpoint.
     connection.execute(
-        "INSERT INTO organization_role_reviewer_delegations "
-        "(id, organization_id, reviewer_user_id, delegated_by_user_id, can_review, can_grant, can_revoke, created_at, expires_at) "
-        "VALUES (?, ?, ?, ?, 1, 0, 1, ?, ?)",
-        ("delegation-2", "org-1", "user-2", "user-1", "2026-01-01", "2027-01-01")
+        "UPDATE organization_role_reviewer_delegations "
+        "SET can_review=1, can_grant=0, can_revoke=1, created_at=?, expires_at=?, revoked_at=NULL "
+        "WHERE id=?",
+        ("2026-06-03", "2027-01-01", "delegation-1")
     )
     delegation_access_sql = (
         "SELECT can_review, can_grant, can_revoke FROM organization_role_reviewer_delegations delegation "
