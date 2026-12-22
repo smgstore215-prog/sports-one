@@ -204,6 +204,6 @@ Full requirements: [MEMBERSHIP-SUBSCRIPTION-PAYMENT-SPEC.md](MEMBERSHIP-SUBSCRIP
 
 | ID | Capability | Evidence | Delivery state |
 |---|---|---|---|
-| FOUND-01-UI | Restricted sports-data steward console | `sports-data-steward.html` reads aggregate quality metrics, verification queue and duplicate-review queue through the existing Worker APIs; supports recording verification and non-destructive duplicate decisions | Static UI prototype added; Worker/D1/Cloudflare Access configuration, staging browser tests, source-rights queue UI and operational deployment remain outstanding |
+| FOUND-01-UI | Restricted sports-data steward console | `sports-data-steward.html` reads aggregate quality metrics plus source-rights, verification and duplicate-review queues through role-protected Worker APIs; supports independent rights decisions, source verification and non-destructive duplicate decisions | Static UI and source-rights queue API prototype added; Worker/D1/Cloudflare Access configuration, staging browser tests and operational deployment remain outstanding |
 
 **Security boundary:** the page is not an authorization layer. Each API request is checked by Worker-side Access JWT and separate group membership. It is not production-ready until deployed behind the intended Cloudflare Access application and tested with real role-separated accounts. It deliberately does not perform entity merges or expose personal data.

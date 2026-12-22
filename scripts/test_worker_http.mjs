@@ -77,6 +77,20 @@ class TestD1 {
       },
       async all() {
         db.sqlCalls.push({ method: "all", sql, values: this.values });
+        if (sql.includes("FROM sports_data_sources source WHERE source.rights_status = ?")) return { results: [{
+          source_id: "123e4567-e89b-42d3-a456-426614174000",
+          source_name: "Australian Sport Directory",
+          source_type: "government",
+          source_url: "https://sport.example.au/source",
+          rights_status: this.values[0],
+          notes: "Official public register",
+          created_at: "2026-01-01T00:00:00.000Z",
+          updated_at: "2026-01-02T00:00:00.000Z",
+          review_count: 0,
+          latest_review_decision: null,
+          latest_review_notes: null,
+          latest_reviewed_at: null
+        }] };
         if (sql.includes("FROM sports_entities WHERE entity_id IN")) return { results: [
           { entity_id: "123e4567-e89b-42d3-a456-426614174003", entity_type: "club", country_code: "AU", lifecycle_status: "provisional" },
           { entity_id: "123e4567-e89b-42d3-a456-426614174004", entity_type: "club", country_code: "AU", lifecycle_status: "provisional" }
@@ -377,6 +391,26 @@ await check("source registrant cannot approve their own source rights", async ()
   assert.equal(result.response.status, 403);
   assert.equal(DB.batchCalls.length, 0);
 });
+await check("source-rights queue requires the independent rights reviewer group", async () => {
+  const denied = await call("/api/admin/sports-data/source-rights-queue", { token: dataStewardToken });
+  assert.equal(denied.response.status, 403);
+  const DB = new TestD1();
+  const allowed = await call("/api/admin/sports-data/source-rights-queue?status=review_pending", { token: dataRightsReviewerToken, DB });
+  assert.equal(allowed.response.status, 200);
+  assert.equal(allowed.payload.status, "review_pending");
+  assert.equal(allowed.payload.countryCode, "AU");
+  assert.equal(allowed.payload.limit, 100);
+  assert.equal(allowed.payload.sources.length, 1);
+  assert.equal(allowed.payload.sources[0].rights_status, "review_pending");
+  assert.equal(DB.sqlCalls.some(x => x.sql.includes("sports_data_source_rights_reviews")), true);
+});
+await check("source-rights queue rejects unsupported status filters", async () => {
+  const DB = new TestD1();
+  const result = await call("/api/admin/sports-data/source-rights-queue?status=anything", { token: dataRightsReviewerToken, DB });
+  assert.equal(result.response.status, 400);
+  assert.equal(DB.sqlCalls.some(x => x.method === "all"), false);
+});
+
 await check("source rights approval requires a separate reviewer group", async () => {
   const result = await call("/api/admin/sports-data/sources/123e4567-e89b-42d3-a456-426614174000/rights-review", {
     token: dataStewardToken, method: "POST", origin: "http://localhost:8000",

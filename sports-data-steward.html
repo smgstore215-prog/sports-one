@@ -28,6 +28,10 @@ main{padding:28px 0 60px}h1{font-size:clamp(27px,4vw,40px);letter-spacing:-1.4px
 <div class="metric"><strong>—</strong><span>Registered sources</span></div><div class="metric"><strong>—</strong><span>Canonical entities</span></div><div class="metric"><strong>—</strong><span>Source records</span></div><div class="metric"><strong>—</strong><span>Unverified records</span></div><div class="metric"><strong>—</strong><span>Pending duplicate reviews</span></div><div class="metric"><strong>—</strong><span>Stale source records</span></div>
 </section>
 <div class="panels">
+<section class="panel" aria-labelledby="rightsTitle"><h2 id="rightsTitle">Source reuse rights queue</h2><p class="hint">Only the separate rights-review group can view this queue and record a decision. The original source registrant cannot approve their own source.</p>
+<div class="toolbar"><label for="rightsState">Rights status</label><select id="rightsState"><option value="review_pending">Pending review</option><option value="unknown">Unknown</option><option value="approved">Approved</option><option value="restricted">Restricted</option><option value="prohibited">Prohibited</option></select><button id="loadRights" class="secondary" type="button">Load queue</button></div>
+<div class="records" id="rightsList"><div class="empty">Connect as an authorised rights reviewer to load this queue.</div></div>
+</section>
 <section class="panel" aria-labelledby="verificationTitle"><h2 id="verificationTitle">Source verification queue</h2><p class="hint">Verification is blocked unless source reuse rights are approved. A verified decision requires a confidence score and field-level evidence.</p>
 <div class="toolbar"><label for="verifyState">Queue state</label><select id="verifyState"><option value="source_recorded_unverified">Unverified</option><option value="stale">Stale</option><option value="conflicted">Conflicted</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select><button id="loadVerification" class="secondary" type="button">Load queue</button></div>
 <div class="records" id="verificationList"><div class="empty">Connect to the Worker to load the verification queue.</div></div>
@@ -63,6 +67,29 @@ async function loadQuality(){
  const values=[q.sources,q.entities,q.sourceRecords,q.unverifiedSourceRecords,q.pendingDuplicateReviews,q.staleSourceRecords];
  $("metrics").replaceChildren(...values.map((value,index)=>{const card=node("div","metric");card.append(node("strong","",Number.isFinite(Number(value))?value:0),node("span","",["Registered sources","Canonical entities","Source records","Unverified records","Pending duplicate reviews","Stale source records"][index]));return card}));
  setup.textContent="Authenticated API response received. Discovery country: "+(q.discoveryCountry||"not supplied")+". Import policy: "+(q.importPolicy||"not supplied")+". Access to each review action is checked separately by the Worker.";
+}
+async function loadRights(){
+ const target=$("rightsList");target.replaceChildren(node("div","empty","Loading queue…"));
+ try{
+  const status=$("rightsState").value,data=await request("/api/admin/sports-data/source-rights-queue?status="+encodeURIComponent(status)),rows=data.sources||[];target.replaceChildren();
+  if(!rows.length){target.append(node("div","empty","No sources in this rights-status queue."));return}
+  rows.forEach(source=>{
+   const card=node("article","record");card.append(node("h3","",source.source_name||"Unnamed source"));
+   card.append(node("div","meta","Type: "+source.source_type+" · Rights: "+source.rights_status+" · Reviews: "+(source.review_count||0)));
+   card.append(node("div","meta","Registered: "+(source.created_at||"not recorded")+" · Updated: "+(source.updated_at||"not recorded")));
+   card.append(node("p","",source.notes||"No registration notes."));
+   if(source.source_url&&/^https:\/\//i.test(source.source_url)){const link=node("a","","Open source website");link.href=source.source_url;link.target="_blank";link.rel="noopener noreferrer";card.append(link)}
+   if(source.latest_review_decision)card.append(node("div","meta","Latest decision: "+source.latest_review_decision+" · "+(source.latest_reviewed_at||"")));
+   if(source.latest_review_notes)card.append(node("p","","Latest review note: "+source.latest_review_notes));
+   card.append(node("div","meta","Source ID: "+source.source_id));
+   const form=node("form","formgrid"),decision=field(form,"Rights decision","select",[["approved","Approve reuse"],["restricted","Restrict reuse"],["prohibited","Prohibit reuse"]]),notes=field(form,"Review notes","textarea");
+   notes.placeholder="Summarise licence, terms, attribution and permitted use";notes.required=true;
+   const submit=node("button","","Record rights decision");submit.type="submit";form.append(submit);
+   form.addEventListener("submit",async event=>{event.preventDefault();submit.disabled=true;try{await request("/api/admin/sports-data/sources/"+safeId(source.source_id)+"/rights-review",{method:"POST",body:JSON.stringify({decision:decision.value,notes:notes.value.trim()})});setStatus("Source-rights decision recorded. The audit event is append-only.");await loadRights();await refreshAll()}catch(error){setStatus(error.message,true);submit.disabled=false}});
+   card.append(form);target.append(card);
+  });
+  setStatus("Loaded "+rows.length+" source-rights record(s).");
+ }catch(error){showError(target,error)}
 }
 async function loadVerification(){
  const target=$("verificationList");target.replaceChildren(node("div","empty","Loading queue…"));
@@ -124,7 +151,7 @@ async function loadMerges(){
 }
 async function refreshAll(){setStatus("Checking API access…");try{await loadQuality();setStatus("Quality metrics loaded. Queue permissions are checked separately.");}catch(error){setup.textContent="API access is unavailable. Confirm the Worker URL, Cloudflare Access login, D1 binding and steward group configuration.";setStatus(error.message,true)}}
 $("saveApi").addEventListener("click",()=>{api=apiInput.value.trim().replace(/\/$/,"");if(!/^https:\/\//i.test(api)){setStatus("Enter a valid HTTPS Worker URL.",true);return}refreshAll()});
-$("refreshAll").addEventListener("click",refreshAll);$("loadVerification").addEventListener("click",loadVerification);$("loadMerges").addEventListener("click",loadMerges);
+$("refreshAll").addEventListener("click",refreshAll);$("loadRights").addEventListener("click",loadRights);$("loadVerification").addEventListener("click",loadVerification);$("loadMerges").addEventListener("click",loadMerges);
 if(api)refreshAll();
 })();
 </script>
