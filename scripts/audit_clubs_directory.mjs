@@ -25,7 +25,6 @@ const allowedTypes = new Set(["Club / association", "Academy / coaching", "Train
 const normalise = value => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const problems = [];
 const warnings = [];
-const warnings = [];
 const missing = { phone: 0, email: 0, url: 0, address: 0, region: 0, source: 0 };
 const duplicates = new Map();
 
