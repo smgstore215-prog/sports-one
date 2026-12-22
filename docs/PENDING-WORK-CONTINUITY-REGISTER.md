@@ -255,3 +255,12 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [x] Reviewed all 18 tracked HTML files for literal \\n sequences after PR #28.
 - [x] No remaining visible markup artifacts found. The two remaining occurrences are legitimate JavaScript string escapes: clubs.html enquiry-body line joining and prototypes/account-onboarding/index.html selection parsing; they are runtime string delimiters, not visible HTML text.
 - [x] Production HTML content correction is merged to main. GitHub Pages deployment remains a separate production action and was not triggered.
+
+
+### NSW club candidate research continuation — 22 December 2026
+
+- [x] PR #28 merged: visible escaped newline fix in sports.html; merge commit ddf4cf22020bcea3111c4a9155e76374b5dbe5f1.
+- [x] PR #29 merged: continuity register and 18-file HTML escaped-newline audit; merge commit 5410a5d1185f5f474c74d3599107c7c9233c67ca. CodeQL, Secret Scanning, JavaScript Analysis and Site Quality passed.
+- [x] Reviewed official Inner West Council and Blacktown City sport directories and documented candidate leads, source classifications and verification controls in the NSW source register.
+- [ ] Candidate-level deduplication and official identity/contact verification against existing listings before any import.
+- No club records imported or modified, no public count changed, and Australia-only discovery preserved. No production deployment or remote D1 activation.
