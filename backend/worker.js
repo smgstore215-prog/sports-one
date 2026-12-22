@@ -222,19 +222,57 @@ async function handleRoleReviewApi(request, env, cors, url) {
   if (!identity) return json({ error: "A valid signed-in account is required." }, 401, cors);
   const reviewerGroup = cleanText(env.AUTH_ACCESS_ROLE_REVIEW_GROUP_ID || "", 128);
   const grantGroup = cleanText(env.AUTH_ACCESS_ROLE_GRANT_GROUP_ID || "", 128);
-  if (!reviewerGroup || !identity.groups.includes(reviewerGroup)) {
-    return json({ error: "Role review access is not authorized." }, 403, cors);
-  }
+  const platformReviewer = Boolean(reviewerGroup && identity.groups.includes(reviewerGroup));
+  const platformCanGrant = Boolean(platformReviewer && grantGroup && identity.groups.includes(grantGroup));
   let reviewer;
   try { reviewer = await resolvePlatformUser(identity, env); }
   catch { return json({ error: "Unable to load reviewer account." }, 503, cors); }
   if (!reviewer) return json({ error: "Reviewer account is unavailable." }, 403, cors);
 
+  const delegationMatch = url.pathname.match(/^\\/api\\/admin\\/organizations\\/([A-Za-z0-9_-]{2,80})\\/role-reviewers$/);
+  if (delegationMatch && request.method === "POST") {
+    const organizationId = delegationMatch[1];
+    if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
+    const declaredLength = request.headers.get("Content-Length");
+    if (declaredLength && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) return json({ error: "Request is too large." }, 413, cors);
+    let raw;
+    try { raw = await readLimitedBody(request, 4096); } catch { return json({ error: "A valid UTF-8 request body is required." }, 400, cors); }
+    if (raw === null) return json({ error: "Request is too large." }, 413, cors);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        typeof body.reviewerUserId !== "string" || !body.reviewerUserId.trim() || body.reviewerUserId.length > 128 ||
+        body.reviewerUserId === reviewer.id ||
+        typeof body.canReview !== "boolean" || typeof body.canGrant !== "boolean" || typeof body.canRevoke !== "boolean" ||
+        body.canGrant && !body.canReview || body.canRevoke && !body.canReview ||
+        (body.active !== undefined && typeof body.active !== "boolean") ||
+        (body.expiresAt !== undefined && body.expiresAt !== null && (typeof body.expiresAt !== "string" || !Number.isFinite(Date.parse(body.expiresAt))))) {
+      return json({ error: "Provide a different reviewerUserId, boolean review/grant/revoke capabilities and an optional valid expiry." }, 400, cors);
+    }
+    const active = body.active !== false;
+    if (active && !body.canReview) return json({ error: "An active delegation must include review permission." }, 400, cors);
+    const expiresAt = body.expiresAt || null;
+    const now = new Date().toISOString();
+    if (expiresAt && expiresAt <= now) return json({ error: "Delegation expiry must be in the future." }, 400, cors);
+    try {
+      const owner = await env.DB.prepare("SELECT 1 AS allowed FROM organization_memberships WHERE organization_id = ? AND user_id = ? AND membership_status = 'active' AND membership_role IN ('owner','admin') LIMIT 1")
+        .bind(organizationId, reviewer.id).first();
+      if (!owner) return json({ error: "Only an active organization owner or admin can manage reviewer delegations." }, 403, cors);
+      const target = await env.DB.prepare("SELECT 1 AS active FROM platform_users WHERE id = ? AND account_status = 'active' LIMIT 1").bind(body.reviewerUserId).first();
+      if (active && !target) return json({ error: "The delegated reviewer account is unavailable." }, 404, cors);
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO organization_role_reviewer_delegations (id, organization_id, reviewer_user_id, delegated_by_user_id, can_review, can_grant, can_revoke, created_at, expires_at, revoked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(organization_id, reviewer_user_id) DO UPDATE SET delegated_by_user_id=excluded.delegated_by_user_id, can_review=excluded.can_review, can_grant=excluded.can_grant, can_revoke=excluded.can_revoke, created_at=excluded.created_at, expires_at=excluded.expires_at, revoked_at=excluded.revoked_at")
+          .bind(crypto.randomUUID(), organizationId, body.reviewerUserId, reviewer.id, active ? 1 : 0, active && body.canGrant ? 1 : 0, active && body.canRevoke ? 1 : 0, now, active ? expiresAt : null, active ? null : now),
+        env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) VALUES (?, ?, ?, 'organization_role_reviewer_delegation', ?, 'success', ?, ?)")
+          .bind(crypto.randomUUID(), reviewer.id, active ? "organization.role_reviewer.delegated" : "organization.role_reviewer.revoked", organizationId, now, JSON.stringify({ reviewerUserId: body.reviewerUserId, canReview: active && body.canReview, canGrant: active && body.canGrant, canRevoke: active && body.canRevoke, expiresAt: active ? expiresAt : null }))
+      ]);
+      return json({ saved: true, active, organizationId, reviewerUserId: body.reviewerUserId }, 200, cors);
+    } catch { return json({ error: "Unable to save organization reviewer delegation. Confirm migration 0004." }, 503, cors); }
+  }
+
   if (url.pathname === "/api/admin/role-assignments/revoke" && request.method === "POST") {
     const revokeGroup = cleanText(env.AUTH_ACCESS_ROLE_REVOKE_GROUP_ID || "", 128);
-    if (!revokeGroup || !identity.groups.includes(revokeGroup)) {
-      return json({ error: "Role revocation access is not authorized." }, 403, cors);
-    }
+    const platformCanRevoke = Boolean(platformReviewer && revokeGroup && identity.groups.includes(revokeGroup));
     if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
     const declaredLength = request.headers.get("Content-Length");
     if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) return json({ error: "Request is too large." }, 413, cors);
@@ -257,8 +295,8 @@ async function handleRoleReviewApi(request, env, cors, url) {
     const now = new Date().toISOString();
     try {
       const results = await env.DB.batch([
-        env.DB.prepare("UPDATE role_assignment_scopes SET revoked_at = ? WHERE user_id = ? AND scope_type = ? AND scope_id = ? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?) AND role_id = (SELECT id FROM platform_roles WHERE role_key = ?) AND EXISTS (SELECT 1 FROM user_role_assignments assignment JOIN platform_users target ON target.id = assignment.user_id WHERE assignment.user_id = role_assignment_scopes.user_id AND assignment.role_id = role_assignment_scopes.role_id AND target.account_status = 'active')")
-          .bind(now, body.targetUserId, body.scopeType, body.scopeId, now, body.roleKey),
+        env.DB.prepare("UPDATE role_assignment_scopes SET revoked_at = ? WHERE user_id = ? AND scope_type = ? AND scope_id = ? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?) AND role_id = (SELECT id FROM platform_roles WHERE role_key = ?) AND EXISTS (SELECT 1 FROM user_role_assignments assignment JOIN platform_users target ON target.id = assignment.user_id WHERE assignment.user_id = role_assignment_scopes.user_id AND assignment.role_id = role_assignment_scopes.role_id AND target.account_status = 'active') AND (? = 1 OR (scope_type = 'organization' AND EXISTS (SELECT 1 FROM organization_role_reviewer_delegations delegation WHERE delegation.organization_id = role_assignment_scopes.scope_id AND delegation.reviewer_user_id = ? AND delegation.can_revoke = 1 AND delegation.revoked_at IS NULL AND (delegation.expires_at IS NULL OR delegation.expires_at > ?))))")
+          .bind(now, body.targetUserId, body.scopeType, body.scopeId, now, body.roleKey, platformCanRevoke ? 1 : 0, reviewer.id, now),
         env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) SELECT ?, ?, 'role.assignment.revoked', 'user_role_assignment', ?, 'success', ?, ? WHERE EXISTS (SELECT 1 FROM role_assignment_scopes scope JOIN platform_roles role ON role.id = scope.role_id WHERE scope.user_id = ? AND role.role_key = ? AND scope.scope_type = ? AND scope.scope_id = ? AND scope.revoked_at = ?)")
           .bind(crypto.randomUUID(), reviewer.id, body.targetUserId, now, JSON.stringify({ roleKey: body.roleKey, scopeType: body.scopeType, scopeId: body.scopeId, reason }), body.targetUserId, body.roleKey, body.scopeType, body.scopeId, now)
       ]);
@@ -271,8 +309,8 @@ async function handleRoleReviewApi(request, env, cors, url) {
     const status = url.searchParams.get("status") || "pending";
     if (!["pending", "approved", "rejected"].includes(status)) return json({ error: "Invalid queue status." }, 400, cors);
     try {
-      const result = await env.DB.prepare("SELECT request.id, request.user_id, applicant.display_name AS applicant_name, role.role_key, role.display_name AS role_name, request.requested_scope, request.organization_id, organization.name AS organization_name, request.evidence_reference, request.applicant_note, request.status, request.created_at FROM role_requests request JOIN platform_users applicant ON applicant.id = request.user_id JOIN platform_roles role ON role.id = request.role_id LEFT JOIN organizations organization ON organization.id = request.organization_id WHERE request.status = ? ORDER BY request.created_at ASC LIMIT 100")
-        .bind(status).all();
+      const result = await env.DB.prepare("SELECT request.id, request.user_id, applicant.display_name AS applicant_name, role.role_key, role.display_name AS role_name, request.requested_scope, request.organization_id, organization.name AS organization_name, request.evidence_reference, request.applicant_note, request.status, request.created_at FROM role_requests request JOIN platform_users applicant ON applicant.id = request.user_id JOIN platform_roles role ON role.id = request.role_id LEFT JOIN organizations organization ON organization.id = request.organization_id WHERE request.status = ? AND (? = 1 OR (request.requested_scope = 'organization' AND EXISTS (SELECT 1 FROM organization_role_reviewer_delegations delegation WHERE delegation.organization_id = request.organization_id AND delegation.reviewer_user_id = ? AND delegation.can_review = 1 AND delegation.revoked_at IS NULL AND (delegation.expires_at IS NULL OR delegation.expires_at > ?)))) ORDER BY request.created_at ASC LIMIT 100")
+        .bind(status, platformReviewer ? 1 : 0, reviewer.id, new Date().toISOString()).all();
       return json({ requests: result.results || [] }, 200, cors);
     } catch { return json({ error: "Unable to load the role review queue. Confirm migration 0003." }, 503, cors); }
   }
@@ -295,13 +333,10 @@ async function handleRoleReviewApi(request, env, cors, url) {
   }
   const reviewerNote = cleanText(body.reviewerNote || "", 2000);
   const now = new Date().toISOString();
-  if (body.decision === "approved" && (!grantGroup || !identity.groups.includes(grantGroup))) {
-    return json({ error: "Role grant approval requires the separately configured grant group." }, 403, cors);
-  }
   try {
     const statements = [
-      env.DB.prepare("UPDATE role_requests SET status = ?, reviewed_by = ?, reviewed_at = ?, reviewer_note = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND EXISTS (SELECT 1 FROM platform_users applicant WHERE applicant.id = role_requests.user_id AND applicant.account_status = 'active') AND (role_requests.requested_scope = 'global' OR EXISTS (SELECT 1 FROM organization_memberships membership WHERE membership.user_id = role_requests.user_id AND membership.organization_id = role_requests.organization_id AND membership.membership_status = 'active')) AND role_requests.user_id <> ? AND (? = 'rejected' OR (role_requests.role_id NOT IN ('platform_admin','super_admin') AND NOT EXISTS (SELECT 1 FROM role_assignment_scopes active_scope WHERE active_scope.user_id = role_requests.user_id AND active_scope.role_id = role_requests.role_id AND active_scope.scope_type = CASE role_requests.requested_scope WHEN 'global' THEN 'global' ELSE 'organization' END AND active_scope.scope_id = CASE role_requests.requested_scope WHEN 'global' THEN '' ELSE role_requests.organization_id END AND active_scope.revoked_at IS NULL AND (active_scope.expires_at IS NULL OR active_scope.expires_at > ?))))")
-        .bind(body.decision, reviewer.id, now, reviewerNote, now, requestId, reviewer.id, body.decision, now)
+      env.DB.prepare("UPDATE role_requests SET status = ?, reviewed_by = ?, reviewed_at = ?, reviewer_note = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND EXISTS (SELECT 1 FROM platform_users applicant WHERE applicant.id = role_requests.user_id AND applicant.account_status = 'active') AND (role_requests.requested_scope = 'global' OR EXISTS (SELECT 1 FROM organization_memberships membership WHERE membership.user_id = role_requests.user_id AND membership.organization_id = role_requests.organization_id AND membership.membership_status = 'active')) AND role_requests.user_id <> ? AND (? = 1 OR (role_requests.requested_scope = 'organization' AND EXISTS (SELECT 1 FROM organization_role_reviewer_delegations delegation WHERE delegation.organization_id = role_requests.organization_id AND delegation.reviewer_user_id = ? AND delegation.can_review = 1 AND (? = 'rejected' OR delegation.can_grant = 1) AND delegation.revoked_at IS NULL AND (delegation.expires_at IS NULL OR delegation.expires_at > ?)))) AND (? = 'rejected' OR (role_requests.role_id NOT IN ('platform_admin','super_admin') AND NOT EXISTS (SELECT 1 FROM role_assignment_scopes active_scope WHERE active_scope.user_id = role_requests.user_id AND active_scope.role_id = role_requests.role_id AND active_scope.scope_type = CASE role_requests.requested_scope WHEN 'global' THEN 'global' ELSE 'organization' END AND active_scope.scope_id = CASE role_requests.requested_scope WHEN 'global' THEN '' ELSE role_requests.organization_id END AND active_scope.revoked_at IS NULL AND (active_scope.expires_at IS NULL OR active_scope.expires_at > ?))))")
+        .bind(body.decision, reviewer.id, now, reviewerNote, now, requestId, reviewer.id, platformReviewer ? 1 : 0, reviewer.id, body.decision, now, body.decision, now)
     ];
     if (body.decision === "approved") {
       statements.push(
