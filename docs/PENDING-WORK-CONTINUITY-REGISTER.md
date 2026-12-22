@@ -264,3 +264,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [x] Reviewed official Inner West Council and Blacktown City sport directories and documented candidate leads, source classifications and verification controls in the NSW source register.
 - [ ] Candidate-level deduplication and official identity/contact verification against existing listings before any import.
 - No club records imported or modified, no public count changed, and Australia-only discovery preserved. No production deployment or remote D1 activation.
+
+
+### NSW Parramatta and Sutherland candidate research — 22 December 2026
+
+- [x] PR #30 merged: Inner West and Blacktown candidate leads and verification controls; merge commit 05eb91345fc3037aaf4b3b059072b373cf4aa0f4. CodeQL, Site Quality, JavaScript Analysis and Secret Scanning passed.
+- [x] Reviewed official City of Parramatta and Sutherland Shire Council sport-club pages and documented source-listed candidate leads and entity-classification cautions.
+- [ ] Deduplicate all NSW council candidate leads against existing 473 starter listings and one another; verify each organisation's own current identity, locality and official contact route before import.
+- No club records imported or modified, no public count changed, and Australia-only discovery preserved. No production deployment or remote D1 activation.
