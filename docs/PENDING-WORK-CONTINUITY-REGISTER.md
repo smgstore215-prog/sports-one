@@ -281,5 +281,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 
 - [x] Reviewed City of Canada Bay's official Find a sports club directory and documented sport-grouped candidate leads, source locality context and entity-type cautions.
 - [ ] Deduplicate candidate leads across NSW councils and against the existing 473 starter listings; verify identity, locality, current status and official contact routes before import.
-- PR #31 Parramatta/Sutherland source-register work remains under CI review; no merge until all required checks pass.
+- PR #31 Parramatta/Sutherland source-register work merged; PR #33 Canada Bay initial candidate register merged after CodeQL, Secret Scanning, Site Quality and JavaScript Analysis passed.
+- No club records imported or modified, no public count changed, and Australia-only discovery preserved. No production deployment or remote D1 activation.
+
+
+- [x] PR #33 merged: initial Canada Bay candidate leads; merge commit e353abe097832c53e359a43041ade5c9201db89b. All required checks passed.
+- [x] Reviewed additional sport and club listings on the City of Canada Bay official directory and 2026 community directory; expanded candidate and entity-classification notes in the NSW source register.
+- [ ] Deduplicate and verify all Canada Bay leads against existing listings and NSW council leads; confirm current identity, LGA footprint, parent/section relationships and source rights before any import.
 - No club records imported or modified, no public count changed, and Australia-only discovery preserved. No production deployment or remote D1 activation.
