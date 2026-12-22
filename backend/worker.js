@@ -535,6 +535,7 @@ async function handleSportsDataAdmin(request, env, cors, url) {
   if (!env.DB) return json({ error: "Sports data service is not configured." }, 503, cors);
   const stewardGroup = cleanText(env.AUTH_ACCESS_DATA_STEWARD_GROUP_ID || "", 128);
   const importGroup = cleanText(env.AUTH_ACCESS_DATA_IMPORT_GROUP_ID || "", 128);
+  const rightsReviewGroup = cleanText(env.AUTH_ACCESS_DATA_RIGHTS_REVIEW_GROUP_ID || "", 128);
   if (!stewardGroup) return json({ error: "Sports data steward access is not configured." }, 503, cors);
   const identity = await verifyPlatformIdentity(request, env);
   if (!identity) return json({ error: "A valid signed-in account is required." }, 401, cors);
@@ -635,6 +636,38 @@ async function handleSportsDataAdmin(request, env, cors, url) {
       if (!results?.[0]?.meta || results.some(result => !result?.meta || result.meta.changes !== 1)) return json({ error: "Entity provisioning could not be confirmed." }, 503, cors);
       return json({ provisioned: true, entity: { entityId, entityType, canonicalName, countryCode: "AU", lifecycleStatus: "provisional" }, sourceRecord: { sourceRecordId, sourceId, verificationState: "source_recorded_unverified", sourceUrl: evidenceUrl } }, 201, cors);
     } catch { return json({ error: "Unable to provision entity. Check source ID and source-specific external ID uniqueness." }, 409, cors); }
+  }
+
+  const rightsReviewMatch = url.pathname.match(/^\/api\/admin\/sports-data\/sources\/([0-9a-f-]{36})\/rights-review$/i);
+  if (request.method === "POST" && rightsReviewMatch) {
+    if (!rightsReviewGroup) return json({ error: "Independent source-rights reviewer access is not configured." }, 503, cors);
+    if (!identity.groups.includes(rightsReviewGroup)) return json({ error: "Independent source-rights reviewer permission is required." }, 403, cors);
+    const parsed = await readAdminDataBody(request, 4096);
+    if (parsed.error) return new Response(parsed.error.body, { status: parsed.error.status, headers: { ...Object.fromEntries(parsed.error.headers), ...cors } });
+    const body = parsed.body;
+    const decision = cleanText(body.decision, 20);
+    const notes = cleanText(body.notes, 2000);
+    if (!["approved","restricted","prohibited"].includes(decision)) return json({ error: "Decision must be approved, restricted or prohibited." }, 400, cors);
+    const sourceId = rightsReviewMatch[1];
+    const now = new Date().toISOString();
+    const reviewId = crypto.randomUUID();
+    try {
+      const source = await env.DB.prepare("SELECT source.source_id,source.rights_status,registration.actor_user_id AS registered_by FROM sports_data_sources source LEFT JOIN security_audit_events registration ON registration.target_type = 'sports_data_source' AND registration.target_id = source.source_id AND registration.action = 'sports_data.source_registered' WHERE source.source_id = ? ORDER BY registration.occurred_at ASC LIMIT 1")
+        .bind(sourceId).first();
+      if (!source) return json({ error: "Registered source not found." }, 404, cors);
+      if (!source.registered_by) return json({ error: "Source registration audit evidence is missing; rights review is blocked." }, 409, cors);
+      if (source.registered_by === actor.id) return json({ error: "The source registrant cannot review their own source rights." }, 403, cors);
+      const results = await env.DB.batch([
+        env.DB.prepare("INSERT INTO sports_data_source_rights_reviews (review_id,source_id,reviewer_user_id,decision,notes,created_at) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM sports_data_sources source JOIN security_audit_events registration ON registration.target_type = 'sports_data_source' AND registration.target_id = source.source_id AND registration.action = 'sports_data.source_registered' WHERE source.source_id = ? AND registration.actor_user_id <> ?)")
+          .bind(reviewId, sourceId, actor.id, decision, notes, now, sourceId, actor.id),
+        env.DB.prepare("UPDATE sports_data_sources SET rights_status = ?,updated_at = ? WHERE source_id = ? AND EXISTS (SELECT 1 FROM sports_data_source_rights_reviews WHERE review_id = ?)")
+          .bind(decision, now, sourceId, reviewId),
+        env.DB.prepare("INSERT INTO security_audit_events (id,actor_user_id,action,target_type,target_id,outcome,occurred_at,metadata_json) SELECT ?,?,'sports_data.source_rights_reviewed','sports_data_source',?,'success',?,? WHERE EXISTS (SELECT 1 FROM sports_data_source_rights_reviews WHERE review_id = ?)")
+          .bind(crypto.randomUUID(), actor.id, sourceId, now, JSON.stringify({ decision, reviewId }), reviewId)
+      ]);
+      if (!results || results.length !== 3 || results.some(result => !result?.meta || result.meta.changes !== 1)) return json({ error: "Source rights review could not be completed. Verify source registration and review eligibility." }, 409, cors);
+      return json({ reviewed: true, sourceId, rightsStatus: decision, reviewId, reviewedAt: now }, 200, cors);
+    } catch { return json({ error: "Unable to record source rights review." }, 503, cors); }
   }
   return json({ error: "Route not found." }, 404, cors);
 }
