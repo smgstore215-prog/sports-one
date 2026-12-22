@@ -41,7 +41,7 @@ function corsHeaders(request, env) {
   if (!allowed.includes(origin)) return null;
   return {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Vary": "Origin"
   };
@@ -284,6 +284,73 @@ async function handlePlatformApi(request, env, cors, url) {
       env.DB.prepare("SELECT organization.id, organization.name, membership.membership_role FROM organization_memberships membership JOIN organizations organization ON organization.id = membership.organization_id WHERE membership.user_id = ? AND membership.membership_status = 'active'").bind(user.id).all()
     ]);
     return json({ roles: roles.results || [], organizations: memberships.results || [] }, 200, cors);
+  }
+  if (url.pathname === "/api/v1/me/role-requests" && request.method === "GET") {
+    try {
+      const result = await env.DB.prepare("SELECT request.id, role.role_key, role.display_name, request.requested_scope, request.organization_id, request.evidence_reference, request.applicant_note, request.status, request.created_at, request.updated_at, request.reviewed_at, request.reviewer_note FROM role_requests request JOIN platform_roles role ON role.id = request.role_id WHERE request.user_id = ? ORDER BY request.created_at DESC LIMIT 100")
+        .bind(user.id).all();
+      return json({ requests: result.results || [] }, 200, cors);
+    } catch { return json({ error: "Unable to load role requests. Confirm migration 0003 has been applied." }, 503, cors); }
+  }
+  if (url.pathname === "/api/v1/me/role-requests" && request.method === "POST") {
+    if (!isJsonContentType(request)) return json({ error: "Content-Type must be application/json." }, 415, cors);
+    const declaredLength = request.headers.get("Content-Length");
+    if (declaredLength && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > 4096)) return json({ error: "Request is too large." }, 413, cors);
+    let raw;
+    try { raw = await readLimitedBody(request, 4096); } catch { return json({ error: "A valid UTF-8 request body is required." }, 400, cors); }
+    if (raw === null) return json({ error: "Request is too large." }, 413, cors);
+    let body;
+    try { body = JSON.parse(raw); } catch { return json({ error: "A valid JSON body is required." }, 400, cors); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "A JSON object is required." }, 400, cors);
+    const roleKey = cleanText(body.roleKey, 64).toLowerCase();
+    const scope = body.scope === undefined ? "global" : body.scope;
+    const organizationId = body.organizationId === undefined || body.organizationId === null ? null : cleanText(body.organizationId, 80);
+    const evidenceReference = cleanText(body.evidenceReference, 500);
+    const applicantNote = cleanText(body.applicantNote, 2000);
+    if (!/^[a-z][a-z0-9_]{1,63}$/.test(roleKey) || !["global", "organization"].includes(scope) ||
+        (scope === "global" && organizationId !== null) ||
+        (scope === "organization" && (!organizationId || organizationId.length < 2)) ||
+        (body.evidenceReference !== undefined && typeof body.evidenceReference !== "string") ||
+        (body.applicantNote !== undefined && typeof body.applicantNote !== "string")) {
+      return json({ error: "Role key, scope or supporting details are invalid." }, 400, cors);
+    }
+    try {
+      const role = await env.DB.prepare("SELECT id FROM platform_roles WHERE role_key = ?").bind(roleKey).first();
+      if (!role) return json({ error: "Unknown role." }, 400, cors);
+      if (scope === "organization") {
+        const membership = await env.DB.prepare("SELECT 1 AS eligible FROM organization_memberships WHERE user_id = ? AND organization_id = ? AND membership_status = 'active' LIMIT 1")
+          .bind(user.id, organizationId).first();
+        if (!membership) return json({ error: "An active organization membership is required for an organization-scoped request." }, 403, cors);
+      }
+      const existing = await env.DB.prepare("SELECT 1 AS assigned FROM user_role_assignments WHERE user_id = ? AND role_id = ?")
+        .bind(user.id, role.id).first();
+      if (existing) return json({ error: "This role is already assigned to your account." }, 409, cors);
+      const id = crypto.randomUUID();
+      const now = new Date().toISOString();
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO role_requests (id, user_id, role_id, organization_id, requested_scope, evidence_reference, applicant_note, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)")
+          .bind(id, user.id, role.id, organizationId, scope, evidenceReference || null, applicantNote, now, now),
+        env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) VALUES (?, ?, 'role.requested', 'role_request', ?, 'success', ?, ?)")
+          .bind(crypto.randomUUID(), user.id, id, now, JSON.stringify({ roleKey, scope }))
+      ]);
+      return json({ submitted: true, request: { id, roleKey, scope, organizationId, status: "pending", createdAt: now } }, 201, cors);
+    } catch {
+      return json({ error: "A pending request may already exist, or the role request service is not configured." }, 409, cors);
+    }
+  }
+  const cancelMatch = url.pathname.match(/^\\/api\\/v1\\/me\\/role-requests\\/([0-9a-f-]{36})\\/cancel$/i);
+  if (cancelMatch && request.method === "POST") {
+    const requestId = cancelMatch[1];
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) return json({ error: "Invalid role request ID." }, 400, cors);
+    const now = new Date().toISOString();
+    try {
+      const result = await env.DB.prepare("UPDATE role_requests SET status = 'cancelled', reviewed_at = ?, updated_at = ? WHERE id = ? AND user_id = ? AND status = 'pending'")
+        .bind(now, now, requestId, user.id).run();
+      if (!result.meta || result.meta.changes === 0) return json({ error: "Pending role request not found." }, 404, cors);
+      await env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) VALUES (?, ?, 'role.request.cancelled', 'role_request', ?, 'success', ?, '{}')")
+        .bind(crypto.randomUUID(), user.id, requestId, now).run();
+      return json({ cancelled: true, requestId, status: "cancelled" }, 200, cors);
+    } catch { return json({ error: "Unable to cancel this role request." }, 503, cors); }
   }
   return json({ error: "Route not found." }, 404, cors);
 }
