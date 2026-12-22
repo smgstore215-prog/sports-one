@@ -300,14 +300,14 @@ async function handleRoleReviewApi(request, env, cors, url) {
   }
   try {
     const statements = [
-      env.DB.prepare("UPDATE role_requests SET status = ?, reviewed_by = ?, reviewed_at = ?, reviewer_note = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND EXISTS (SELECT 1 FROM platform_users applicant WHERE applicant.id = role_requests.user_id AND applicant.account_status = 'active') AND (role_requests.requested_scope = 'global' OR EXISTS (SELECT 1 FROM organization_memberships membership WHERE membership.user_id = role_requests.user_id AND membership.organization_id = role_requests.organization_id AND membership.membership_status = 'active')) AND role_requests.user_id <> ? AND (? = 'rejected' OR (role_requests.role_id NOT IN ('platform_admin','super_admin') AND NOT EXISTS (SELECT 1 FROM user_role_assignments assignment WHERE assignment.user_id = role_requests.user_id AND assignment.role_id = role_requests.role_id)))")
-        .bind(body.decision, reviewer.id, now, reviewerNote, now, requestId, reviewer.id, body.decision)
+      env.DB.prepare("UPDATE role_requests SET status = ?, reviewed_by = ?, reviewed_at = ?, reviewer_note = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND EXISTS (SELECT 1 FROM platform_users applicant WHERE applicant.id = role_requests.user_id AND applicant.account_status = 'active') AND (role_requests.requested_scope = 'global' OR EXISTS (SELECT 1 FROM organization_memberships membership WHERE membership.user_id = role_requests.user_id AND membership.organization_id = role_requests.organization_id AND membership.membership_status = 'active')) AND role_requests.user_id <> ? AND (? = 'rejected' OR (role_requests.role_id NOT IN ('platform_admin','super_admin') AND NOT EXISTS (SELECT 1 FROM role_assignment_scopes active_scope WHERE active_scope.user_id = role_requests.user_id AND active_scope.role_id = role_requests.role_id AND active_scope.scope_type = CASE role_requests.requested_scope WHEN 'global' THEN 'global' ELSE 'organization' END AND active_scope.scope_id = CASE role_requests.requested_scope WHEN 'global' THEN '' ELSE role_requests.organization_id END AND active_scope.revoked_at IS NULL AND (active_scope.expires_at IS NULL OR active_scope.expires_at > ?))))")
+        .bind(body.decision, reviewer.id, now, reviewerNote, now, requestId, reviewer.id, body.decision, now)
     ];
     if (body.decision === "approved") {
       statements.push(
         env.DB.prepare("INSERT OR IGNORE INTO user_role_assignments (user_id, role_id, granted_by, granted_at) SELECT request.user_id, request.role_id, ?, ? FROM role_requests request WHERE request.id = ? AND request.status = 'approved' AND request.reviewed_by = ? AND request.reviewed_at = ? AND request.role_id NOT IN ('platform_admin','super_admin')")
           .bind(reviewer.id, now, requestId, reviewer.id, now),
-        env.DB.prepare("INSERT OR IGNORE INTO role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at) SELECT request.user_id, request.role_id, CASE request.requested_scope WHEN 'global' THEN 'global' ELSE 'organization' END, CASE request.requested_scope WHEN 'global' THEN '' ELSE request.organization_id END, ? FROM role_requests request JOIN user_role_assignments assignment ON assignment.user_id = request.user_id AND assignment.role_id = request.role_id WHERE request.id = ? AND request.status = 'approved' AND request.reviewed_by = ? AND request.reviewed_at = ?")
+        env.DB.prepare("INSERT INTO role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at, expires_at, revoked_at) SELECT request.user_id, request.role_id, CASE request.requested_scope WHEN 'global' THEN 'global' ELSE 'organization' END, CASE request.requested_scope WHEN 'global' THEN '' ELSE request.organization_id END, ?, NULL, NULL FROM role_requests request JOIN user_role_assignments assignment ON assignment.user_id = request.user_id AND assignment.role_id = request.role_id WHERE request.id = ? AND request.status = 'approved' AND request.reviewed_by = ? AND request.reviewed_at = ? ON CONFLICT(user_id, role_id, scope_type, scope_id) DO UPDATE SET granted_at = excluded.granted_at, expires_at = NULL, revoked_at = NULL")
           .bind(now, requestId, reviewer.id, now)
       );
     }
@@ -332,8 +332,8 @@ async function handlePlatformApi(request, env, cors, url) {
   catch { return json({ error: "Unable to load the account profile." }, 503, cors); }
   if (!user) return json({ error: "This account is unavailable. Contact support." }, 403, cors);
   if (request.method === "GET" && url.pathname === "/api/v1/me") {
-    const roles = await env.DB.prepare("SELECT role.role_key, role.display_name FROM user_role_assignments assignment JOIN platform_roles role ON role.id = assignment.role_id WHERE assignment.user_id = ?")
-      .bind(user.id).all();
+    const roles = await env.DB.prepare("SELECT DISTINCT role.role_key, role.display_name FROM user_role_assignments assignment JOIN platform_roles role ON role.id = assignment.role_id JOIN role_assignment_scopes scope ON scope.user_id = assignment.user_id AND scope.role_id = assignment.role_id WHERE assignment.user_id = ? AND scope.revoked_at IS NULL AND (scope.expires_at IS NULL OR scope.expires_at > ?)")
+      .bind(user.id, new Date().toISOString()).all();
     return json({ user: { id: user.id, displayName: user.display_name, preferredLanguage: user.preferred_language }, roles: roles.results || [] }, 200, cors);
   }
   if (url.pathname === "/api/v1/me/preferences" && request.method === "GET") {
@@ -430,8 +430,10 @@ async function handlePlatformApi(request, env, cors, url) {
           .bind(user.id, organizationId).first();
         if (!membership) return json({ error: "An active organization membership is required for an organization-scoped request." }, 403, cors);
       }
-      const existing = await env.DB.prepare("SELECT 1 AS assigned FROM user_role_assignments WHERE user_id = ? AND role_id = ?")
-        .bind(user.id, role.id).first();
+      const requestedScopeType = scope === "global" ? "global" : "organization";
+      const requestedScopeId = scope === "global" ? "" : organizationId;
+      const existing = await env.DB.prepare("SELECT 1 AS assigned FROM role_assignment_scopes WHERE user_id = ? AND role_id = ? AND scope_type = ? AND scope_id = ? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?) LIMIT 1")
+        .bind(user.id, role.id, requestedScopeType, requestedScopeId, new Date().toISOString()).first();
       if (existing) return json({ error: "This role is already assigned to your account." }, 409, cors);
       const id = crypto.randomUUID();
       const now = new Date().toISOString();
