@@ -1,13 +1,13 @@
 # Tasmania Sport Governance Candidate Register
 
 **Snapshot:** 22 December 2026  
-**Status:** Initial source-backed candidate register and extraction plan. Not a complete recognised-body list, legal-entity register or club census.
+**Status:** Official 2027–28 funding cohort transcribed from the Active Tasmania successful-applicants PDF. Candidate identity and governance classification still require independent verification; not a complete recognised-body list, legal-entity register or club census.
 
 ## Source hierarchy and classification
 
 1. [Active Tasmania — Active Industry Fund](https://www.active.tas.gov.au/grants_and_funding/active-industry-fund): official eligibility categories include State Sporting Organisations (SSOs), State Disability Sports Organisations (SDSOs), State Sector Service Providers (SSSPs), State Active Recreation Providers (SARPs), and National Sporting Organisations / National Disability Sporting Organisations operating under a unitary structure in Tasmania. The 2027–28 round is closed; eligibility is assessed at application time.
 2. [Tasmanian Government — 8 December 2026 announcement](https://www.premier.tas.gov.au/latest-news/2026/december/supporting-more-tasmanians-to-get-active): confirms 36 sport and active recreation organisations were awarded support under the 2027–28 Active Industry Fund, totalling more than $4.8m across two years. The announcement identifies golf, swimming, cycling, athletics and pickleball among supported sports, but does not enumerate recipient names in the release.
-3. [Active Tasmania — Grants and funding](https://www.active.tas.gov.au/grants_and_funding): directs users to each grant program for the most recent recipient lists. Use the program-specific recipient list as the authoritative name-level source before transcribing any recipients.
+3. [Active Tasmania — Successful Applicants, 2027–28 Active Industry Fund (PDF, November 2026)](https://www.active.tas.gov.au/__data/assets/pdf_file/0009/653328/Successful-Applicants-2027-28-Active-Industry-Fund.PDF): authoritative one-page list of all 36 successful applicants and stated funding amounts. Checked 22 December 2026.
 4. [Australian Sports Commission — State and territory governments](https://www.ausport.gov.au/clearinghouse/evidence/structure-of-australian-sport/state-and-territory-governments): identifies Active Tasmania as the lead state agency for sport and active recreation policy and sector capability.
 5. [Australian Sports Commission — Tasmania participation grants and funding](https://www.ausport.gov.au/clearinghouse/evidence/participation-grants-and-funding/tas): contextual funding and participation programs; not a state sporting-body recognition list.
 6. [Active Tasmania — Active Industry Project Fund](https://www.active.tas.gov.au/grants_and_funding/active-industry-project-fund): separate project funding stream; do not combine its applicants/recipients with Active Industry Fund operational recipients.
@@ -23,10 +23,55 @@
 | Maximum grant stated in announcement | Up to A$240,000 |
 | Membership represented | Close to 90,000 registered members collectively |
 | Sport examples explicitly named in announcement | Golf, swimming, cycling, athletics and pickleball |
-| Recipient names | Not enumerated in the ministerial media release; must be transcribed from the Active Tasmania program recipient list before adding individual organisations |
+| Recipient names | All 36 transcribed below from the official November 2026 successful-applicants PDF |
 | Classification | Successful funding recipients under a particular program and period; do not infer that every recipient is an SSO, nor that funding alone proves exclusive recognition or national affiliation |
 
-**Important:** Do not invent the 36 organisation names from the five sports mentioned in the media release. The program guidelines define eligible organisation classes, but actual successful-recipient status must be supported by the published recipient list.
+**Important:** The names and amounts below establish only a program-specific funding award. They do not independently prove formal SSO/SDSO recognition, national affiliation, legal-entity identity, exclusivity or current operating status.
+
+## Official successful-applicant list — 2027–28
+
+Source: [Active Tasmania — Successful Applicants, 2027–28 Active Industry Fund (PDF)](https://www.active.tas.gov.au/__data/assets/pdf_file/0009/653328/Successful-Applicants-2027-28-Active-Industry-Fund.PDF), published November 2026; checked 22 December 2026. Names and amounts are transcribed as displayed.
+
+| Organisation name as published | Funding amount (A$) |
+|---|---:|
+| Alcohol and Drug Foundation | 100,000 |
+| Athletics Tasmania & Little Athletics Tasmania | 230,000 |
+| AusCycling | 175,000 |
+| Australian Karate Federation Tas. | 80,000 |
+| Australian Sailing | 240,000 |
+| Australian Sports Medicine Federation | 100,000 |
+| AusTriathlon | 80,000 |
+| Badminton Tasmania | 175,000 |
+| Bowls Tasmania | 240,000 |
+| Equestrian Tasmania | 175,000 |
+| Golf Tasmania | 240,000 |
+| Gymnastics Tasmania | 240,000 |
+| Hockey Tasmania | 240,000 |
+| Inclusive Innovations Tasmania | 80,000 |
+| Motorcycling Tasmania | 110,000 |
+| New Horizons Tasmania | 100,000 |
+| Orienteering Tasmania | 110,000 |
+| Paddle Tasmania | 80,000 |
+| Pickleball Tasmania | 110,000 |
+| Pony Club Tasmania | 110,000 |
+| Rowing Tasmania | 110,000 |
+| Royal Life Saving | 100,000 |
+| Special Olympics Australia | 80,000 |
+| Squash Tasmania | 80,000 |
+| Surfing Tasmania | 110,000 |
+| Swimming Tasmania | 175,000 |
+| Table Tennis Tasmania | 80,000 |
+| Tasmanian Rugby Union | 110,000 |
+| Tasmanian Softball Council | 80,000 |
+| Tennis Tasmania | 240,000 |
+| Tenpin Bowling Tasmania | 80,000 |
+| The Governance Hub | 72,813 |
+| The Scouts Association of Australia Tas. Branch | 110,000 |
+| Touch Football Australia | 175,000 |
+| Volleyball Tasmania | 110,000 |
+| Working It Out | 98,903 |
+
+**Transcription check:** 36 applicant rows are present. Preserve source spellings (including abbreviations and combined applicant names) until each organisation's official identity is verified. Funding amounts are recorded as published and are not inferred from grant tiers.
 
 ## Organisation candidate classes for extraction
 
@@ -54,15 +99,14 @@ Record these independently:
 
 The 2027–28 fund eligibility page says eligibility is assessed at application time. A successful award is strong evidence of a program-specific funding relationship, but it must not be converted into an unqualified permanent recognition label.
 
-## Required next extraction steps
+## Required next verification steps
 
-1. Retrieve the current recipient list linked from the Active Industry Fund page and transcribe all 36 successful applicants verbatim, preserving the source's grouping and any listed grant values.
-2. Record the recipient-list URL, publication date, checked date and page-level evidence for each name.
-3. Cross-check each recipient's own official website and current legal/display name.
-4. Verify national affiliation against the ASC Australian Sports Directory; distinguish a state branch from a unitary national body.
-5. Identify disability sport, active recreation and sector service providers without forcing them into single-sport governing-body categories.
-6. Add state-wide coverage evidence and confirm North, North-West and South service reach where required by the program.
-7. Do not assign canonical IDs or import these records until identity and source-rights review are complete.
+1. Cross-check each recipient's own official website and current legal/display name; resolve combined names and abbreviations without splitting or merging entities prematurely.
+2. Verify national affiliation against the ASC Australian Sports Directory; distinguish a state branch from a unitary national body.
+3. Identify disability sport, active recreation and sector service providers without forcing them into single-sport governing-body categories.
+4. Add state-wide coverage evidence and confirm North, North-West and South service reach where required by the program.
+5. Record source URL, publication date, checked date and page-level evidence for each name and amount.
+6. Do not assign canonical IDs or import these records until identity and source-rights review are complete.
 
 ## Coverage boundary
 
