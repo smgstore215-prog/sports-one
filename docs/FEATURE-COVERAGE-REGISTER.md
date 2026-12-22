@@ -139,7 +139,7 @@ These foundations are product capabilities in their own right. A static card or 
 
 | ID | Foundation | Minimum acceptance criteria | Priority / delivery state |
 |---|---|---|---|
-| FOUND-01 | Unified Sports Data System | Canonical IDs for sports, disciplines, aliases, governing bodies, clubs, teams, athletes, venues, competitions and events; source-specific ID mapping; deduplication; merge/split audit; stable public identifiers. | P0; specification/schema design first |
+| FOUND-01 | Unified Sports Data System | Canonical IDs for sports, disciplines, aliases, governing bodies, clubs, teams, athletes, venues, competitions and events; source-specific ID mapping; deduplication; merge/split audit; stable public identifiers. | P0; D1 schema migration 0005 and SQLite contract test added on feature branch; import/API and real D1 staging pending |
 | FOUND-02 | Sports Data Quality & Coverage Dashboard | Per-record source/provenance, checked-at date, confidence, verification state and freshness; coverage by sport/state/territory/entity type; missing-field and stale-feed queues; exportable audit trail. | P0; build alongside FOUND-01 |
 | FOUND-03 | Unified Search Foundation | Search sports, clubs, teams, venues, governing bodies, events, competitions, coaches and athletes; aliases, filters, Australian geography, safe empty/error states and ranking transparency. | P1; Australia-only index initially |
 | FOUND-04 | Australian Location & Map Discovery | State/territory, council, suburb and distance filters; verified club/facility locations; accessible list alternative; approximate/private location controls; no exposure of junior/private addresses. | P1; after location provenance rules |
