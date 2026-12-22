@@ -121,11 +121,11 @@ document.getElementById("filters").addEventListener("click",event=>{const button
 // Curated country discovery suggestions. These guide directory browsing only; they do not filter provider feeds.
 (()=>{
  const suggestions={
-  Australia:["Australian Rules Football","Cricket","Rugby League","Rugby Union","Football","Netball","Basketball","Tennis","Swimming","Athletics","Golf","Surfing","Formula 1","Cycling","Field Hockey","Volleyball","Baseball","Softball","Squash","Badminton","Table Tennis","Rowing","Sailing","Gymnastics","Triathlon","Boxing","Wrestling","Rugby League","Sport climbing","Esports"],
+  Australia:["Australian Rules Football","Cricket","Rugby League","Rugby Union","Football","Netball","Basketball","Tennis","Swimming","Athletics","Golf","Surfing","Formula 1","Cycling","Field Hockey","Volleyball","Baseball","Softball","Squash","Badminton","Table Tennis","Rowing","Sailing","Gymnastics","Triathlon","Boxing","Wrestling","Sport climbing","Esports"],
 
  };
  const target=document.getElementById("regional-sports");
- if(!select||!target)return;
+ if(!target)return;
  function draw(){const names=suggestions.Australia;target.replaceChildren();let shown=0;names.forEach(name=>{const found=groups.flatMap(group=>group.items).find(item=>item[1]===name);if(!found)return;const link=document.createElement("a");link.className="spotlight-link";link.href="#directory";link.textContent=found[0]+" "+name;link.addEventListener("click",()=>{search.value=name;active="all";document.querySelectorAll("#filters .filter").forEach(button=>button.classList.toggle("active",button.dataset.group==="all"));render();});target.append(link);shown++;});if(!shown){const empty=document.createElement("span");empty.className="spotlight-empty";empty.textContent="More Australian sports categories will be added as the directory grows.";target.append(empty);}document.getElementById("regional-title").textContent="Explore sports across Australia";}
  draw();
 })();
