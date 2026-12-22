@@ -784,7 +784,7 @@ try:
         ("request-inactive-membership", "user-2", "referee", "org-1", "2026-02-04", "2026-02-04")
     )
     connection.execute(
-        "UPDATE organization_memberships SET membership_status='inactive' "
+        "UPDATE organization_memberships SET membership_status='revoked' "
         "WHERE organization_id='org-1' AND user_id='user-2'"
     )
     inactive_membership = connection.execute(
