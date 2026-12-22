@@ -1,6 +1,6 @@
 # SPORTS ONE
 
-> **Integrated demo:** [Open the SPORTS ONE product demo](demo/index.html) — existing homepage, sport hubs, clubs directory, account prototypes and project scope documents in one place. [Explore all 3 restored live-sports capabilities and 20 approved modules](demo/features.html). When GitHub Pages deployment is enabled, the public demo URL is `https://smgstore215-prog.github.io/sports-one/demo/`.
+> **App design preview:** [Open the responsive SPORTS ONE mobile app layouts](prototypes/app-design/index.html) — Home, Live & Match Centre, Discover, Training and Athlete Profile. [Integrated demo hub](demo/index.html).\n>\n> **Integrated demo:** [Open the SPORTS ONE product demo](demo/index.html) — existing homepage, sport hubs, clubs directory, account prototypes and project scope documents in one place. [Explore all 3 restored live-sports capabilities and 20 approved modules](demo/features.html). When GitHub Pages deployment is enabled, the public demo URL is `https://smgstore215-prog.github.io/sports-one/demo/`.
 
 A responsive first-step homepage for **SPORTS ONE — Global Sports Super App**.
 
@@ -13,7 +13,7 @@ The integrated preview is in [demo/index.html](demo/index.html), with the search
 
 ## What's included
 
-- Responsive landing page for desktop and mobile
+- Responsive landing page for desktop and mobile\n- Responsive mobile-app design preview with five interactive screen layouts
 - Navigation to scores, news, fixtures, a searchable 51-category sport directory and platform services
 - Match-centre cards with clearly labelled illustrative/sample results
 - Fixture list with sport filters and date navigation
