@@ -27,6 +27,7 @@ def main():
             "0004_organization_role_reviewer_delegations.sql",
             "0005_unified_sports_data.sql",
             "0006_sports_data_source_rights_reviews.sql",
+            "0007_immutable_source_rights_review_audit.sql",
         ):
             path = MIGRATIONS / filename
             if not path.is_file():
