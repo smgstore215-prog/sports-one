@@ -128,7 +128,13 @@ The Worker now includes an initial authenticated account slice backed by the sec
 | GET | `/api/v1/me` | Provision on first verified sign-in and return the user's basic profile |
 | GET | `/api/v1/me/preferences` | Read field, multi-sport, skill, goals and nearby-discovery preferences |
 | PUT | `/api/v1/me/preferences` | Validate and save the signed-in user's preferences |
-| GET | `/api/v1/me/roles` | Read explicitly assigned roles and active organization memberships |\n| GET | `/api/v1/me/role-requests` | Read the signed-in user's role request history |\n| POST | `/api/v1/me/role-requests` | Submit a self-service role request (no access is granted) |\n| POST | `/api/v1/me/role-requests/{requestId}/cancel` | Cancel the signed-in user's own pending request |\n| GET | `/api/admin/role-requests?status=pending` | Group-gated reviewer queue |\n| POST | `/api/admin/role-requests/{requestId}/review` | Group-gated approval/rejection; approval requires separate grant group |\n| POST | `/api/admin/role-assignments/revoke` | Revoke one exact role scope; platform revoke group or exact-organization delegated revoker |
+| GET | `/api/v1/me/roles` | Read explicitly assigned roles and active organization memberships |
+| GET | `/api/v1/me/role-requests` | Read the signed-in user's role request history |
+| POST | `/api/v1/me/role-requests` | Submit a self-service role request (no access is granted) |
+| POST | `/api/v1/me/role-requests/{requestId}/cancel` | Cancel the signed-in user's own pending request |
+| GET | `/api/admin/role-requests?status=pending` | Group-gated reviewer queue |
+| POST | `/api/admin/role-requests/{requestId}/review` | Group-gated approval/rejection; approval requires separate grant group |
+| POST | `/api/admin/role-assignments/revoke` | Revoke one exact role scope; platform revoke group or exact-organization delegated revoker |
 | POST | `/api/admin/organizations/{organizationId}/role-reviewers` | Active organization owner/admin delegates or revokes scoped reviewer capabilities |
 
 ### Configure identity and database
