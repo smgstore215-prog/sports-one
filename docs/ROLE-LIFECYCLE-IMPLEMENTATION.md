@@ -38,7 +38,17 @@ Both routes require a verified Cloudflare Access JWT whose `groups` claim contai
 
 Approval and rejection are performed in a single D1 batch. Approval rechecks that the applicant account is active, that an organization-scoped applicant still has active membership, and that the role has not already been assigned. It writes the role assignment, corresponding global/organization scope and audit event. Self-service approval is explicitly blocked for `platform_admin` and `super_admin`; those roles require a separately controlled break-glass process. Rejection writes the decision and audit event without assigning a role. Only pending requests can be decided. Reviewers cannot approve or reject their own requests.
 
-This is a first reviewer workflow slice, not a complete production IAM system. Before production, configure and test Access groups, enforce reviewer separation-of-duties policy, add reviewer UI, test D1 batch rollback/duplicate races against a staging D1 database, and implement role revocation and delegated organization-level reviewer policies. Do not apply migrations or deploy the Worker until an authorized release review.
+This is a first reviewer workflow slice, not a complete production IAM system. Before production, configure and test Access groups, enforce reviewer separation-of-duties policy, add reviewer UI, test D1 batch rollback/duplicate races against a staging D1 database, and implement delegated organization-level reviewer policies and staging D1 race/rollback tests. Do not apply migrations or deploy the Worker until an authorized release review.
+
+### Scoped role revocation API
+
+A separate endpoint supports revoking one exact assignment scope:
+
+| Method | Route | Behaviour |
+|---|---|---|
+| POST | `/api/admin/role-assignments/revoke` | Revoke one active global, organization or resource scope |
+
+The request body identifies `targetUserId`, `roleKey`, `scopeType`, the exact `scopeId` (empty string only for global scope), and an optional reason. It does not accept a broad "remove all roles" operation. Access requires both the reviewer group and the separately configured `AUTH_ACCESS_ROLE_REVOKE_GROUP_ID`. Reviewers cannot revoke their own assignment through this endpoint. `platform_admin` and `super_admin` remain outside this standard workflow. The scope update and conditional audit record run in one D1 batch. The parent role assignment is retained for history; authorization checks must require at least one unrevoked, unexpired scope and independently enforce membership, ownership and permissions.
 
 ## Required API lifecycle (next implementation slice)
 
