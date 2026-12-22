@@ -50,8 +50,8 @@ unlabelled = sorted(set(parser.controls) - set(parser.labels))
 if unlabelled:
     sys.exit("ERROR: form controls lack associated labels: " + ", ".join(unlabelled))
 
-for forbidden in [r"localStorage", r"sessionStorage", r"fetch\\s*\\(", r"XMLHttpRequest",
-                  r"sendBeacon", r"document\\.cookie", r"indexedDB"]:
+for forbidden in [r"localStorage", r"sessionStorage", r"fetch\s*\(", r"XMLHttpRequest",
+                  r"sendBeacon", r"document\.cookie", r"indexedDB"]:
     if re.search(forbidden, source, re.I):
         sys.exit("ERROR: prototype must remain local-only; found " + forbidden)
 
