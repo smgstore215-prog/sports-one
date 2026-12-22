@@ -41,3 +41,5 @@ jobs:
         run: python3 scripts/validate_backend.py
       - name: Run Worker HTTP contract tests
         run: node scripts/test_worker_http.mjs
+      - name: Run staging D1 probe Worker contract tests
+        run: node scripts/test_staging_d1_probe.mjs
