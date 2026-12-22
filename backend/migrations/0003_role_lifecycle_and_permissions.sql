@@ -49,15 +49,16 @@ CREATE TABLE IF NOT EXISTS role_assignment_scopes (
  user_id TEXT NOT NULL,
  role_id TEXT NOT NULL,
  scope_type TEXT NOT NULL CHECK(scope_type IN ('global','organization','resource')),
- scope_id TEXT,
+ scope_id TEXT NOT NULL DEFAULT '',
  granted_at TEXT NOT NULL,
  expires_at TEXT,
  revoked_at TEXT,
  PRIMARY KEY(user_id, role_id, scope_type, scope_id),
  FOREIGN KEY(user_id, role_id) REFERENCES user_role_assignments(user_id, role_id) ON DELETE CASCADE,
- CHECK((scope_type = 'global' AND scope_id IS NULL) OR
-       (scope_type <> 'global' AND scope_id IS NOT NULL)),
- CHECK(expires_at IS NULL OR expires_at > granted_at)
+ CHECK((scope_type = 'global' AND scope_id = '') OR
+       (scope_type <> 'global' AND length(scope_id) > 0)),
+ CHECK(expires_at IS NULL OR expires_at > granted_at),
+ CHECK(revoked_at IS NULL OR revoked_at >= granted_at)
 );
 CREATE INDEX IF NOT EXISTS idx_role_scope_active
  ON role_assignment_scopes(user_id, role_id, revoked_at, expires_at);
