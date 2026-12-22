@@ -503,6 +503,142 @@ async function handlePlatformApi(request, env, cors, url) {
   return json({ error: "Route not found." }, 404, cors);
 }
 
+
+const SPORTS_DATA_ENTITY_TYPES = new Set(["sport","discipline","organisation","club","team","person","venue","competition","event","governing_body"]);
+const SPORTS_DATA_SOURCE_TYPES = new Set(["government","governing_body","club","competition","commercial_provider","community","internal","other"]);
+function isHttpsUrl(value, max = 500) {
+  if (typeof value !== "string" || value.length > max) return false;
+  try { const parsed = new URL(value); return parsed.protocol === "https:" && Boolean(parsed.hostname); }
+  catch { return false; }
+}
+function validIsoTimestamp(value) {
+  if (typeof value !== "string" || value.length > 40) return false;
+  const parsed = new Date(value);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString() === value;
+}
+async function readAdminDataBody(request, maxBytes = 8192) {
+  if (!isJsonContentType(request)) return { error: json({ error: "Content-Type must be application/json." }, 415) };
+  const declaredLength = request.headers.get("Content-Length");
+  if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > maxBytes)) return { error: json({ error: "Request is too large." }, 413) };
+  let raw;
+  try { raw = await readLimitedBody(request, maxBytes); }
+  catch { return { error: json({ error: "A valid UTF-8 request body is required." }, 400) }; }
+  if (raw === null) return { error: json({ error: "Request is too large." }, 413) };
+  let body;
+  try { body = JSON.parse(raw); }
+  catch { return { error: json({ error: "A valid JSON body is required." }, 400) }; }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return { error: json({ error: "A JSON object is required." }, 400) };
+  return { body };
+}
+async function handleSportsDataAdmin(request, env, cors, url) {
+  if (request.method !== "GET" && !hasRequestOrigin(request)) return json({ error: "A trusted website origin is required." }, 403, cors);
+  if (!env.DB) return json({ error: "Sports data service is not configured." }, 503, cors);
+  const stewardGroup = cleanText(env.AUTH_ACCESS_DATA_STEWARD_GROUP_ID || "", 128);
+  const importGroup = cleanText(env.AUTH_ACCESS_DATA_IMPORT_GROUP_ID || "", 128);
+  if (!stewardGroup) return json({ error: "Sports data steward access is not configured." }, 503, cors);
+  const identity = await verifyPlatformIdentity(request, env);
+  if (!identity) return json({ error: "A valid signed-in account is required." }, 401, cors);
+  if (!identity.groups.includes(stewardGroup)) return json({ error: "Sports data steward permission is required." }, 403, cors);
+  let actor;
+  try { actor = await resolvePlatformUser(identity, env); }
+  catch { return json({ error: "Unable to load the steward account." }, 503, cors); }
+  if (!actor) return json({ error: "The steward account is unavailable." }, 403, cors);
+
+  if (request.method === "GET" && url.pathname === "/api/admin/sports-data/quality") {
+    try {
+      const [sources, entities, records, unverified, pendingReviews, stale] = await Promise.all([
+        env.DB.prepare("SELECT COUNT(*) AS count FROM sports_data_sources").first(),
+        env.DB.prepare("SELECT COUNT(*) AS count FROM sports_entities").first(),
+        env.DB.prepare("SELECT COUNT(*) AS count FROM sports_source_records").first(),
+        env.DB.prepare("SELECT COUNT(*) AS count FROM sports_source_records WHERE verification_state <> 'verified'").first(),
+        env.DB.prepare("SELECT COUNT(*) AS count FROM sports_entity_merge_reviews WHERE status = 'pending'").first(),
+        env.DB.prepare("SELECT COUNT(*) AS count FROM sports_source_records WHERE verification_state = 'stale'").first()
+      ]);
+      return json({ quality: {
+        sources: Number(sources?.count || 0),
+        entities: Number(entities?.count || 0),
+        sourceRecords: Number(records?.count || 0),
+        unverifiedSourceRecords: Number(unverified?.count || 0),
+        pendingDuplicateReviews: Number(pendingReviews?.count || 0),
+        staleSourceRecords: Number(stale?.count || 0),
+        importPolicy: "approved_source_rights_required",
+        discoveryCountry: "AU"
+      } }, 200, cors);
+    } catch { return json({ error: "Unable to load sports data quality metrics." }, 503, cors); }
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/admin/sports-data/sources") {
+    const parsed = await readAdminDataBody(request, 4096);
+    if (parsed.error) return new Response(parsed.error.body, { status: parsed.error.status, headers: { ...Object.fromEntries(parsed.error.headers), ...cors } });
+    const body = parsed.body;
+    const sourceName = cleanText(body.sourceName, 180);
+    const sourceType = cleanText(body.sourceType, 40);
+    const sourceUrl = body.sourceUrl === undefined || body.sourceUrl === null || body.sourceUrl === "" ? null : cleanText(body.sourceUrl, 500);
+    const notes = cleanText(body.notes, 2000);
+    if (sourceName.length < 2 || !SPORTS_DATA_SOURCE_TYPES.has(sourceType) ||
+        (sourceUrl !== null && !isHttpsUrl(sourceUrl)) ||
+        (body.rightsStatus !== undefined && body.rightsStatus !== "unknown" && body.rightsStatus !== "review_pending")) {
+      return json({ error: "Provide a source name, supported source type and optional HTTPS URL. Rights status cannot be self-approved." }, 400, cors);
+    }
+    const sourceId = crypto.randomUUID();
+    const now = new Date().toISOString();
+    try {
+      const duplicate = await env.DB.prepare("SELECT source_id FROM sports_data_sources WHERE lower(source_name) = lower(?) AND ifnull(source_url,'') = ifnull(?, '') LIMIT 1")
+        .bind(sourceName, sourceUrl).first();
+      if (duplicate) return json({ error: "This source is already registered." }, 409, cors);
+      const results = await env.DB.batch([
+        env.DB.prepare("INSERT INTO sports_data_sources (source_id,source_name,source_type,source_url,rights_status,notes,created_at,updated_at) VALUES (?,?,?,?, 'review_pending',?,?,?)")
+          .bind(sourceId, sourceName, sourceType, sourceUrl, notes, now, now),
+        env.DB.prepare("INSERT INTO security_audit_events (id,actor_user_id,action,target_type,target_id,outcome,occurred_at,metadata_json) VALUES (?,?, 'sports_data.source_registered','sports_data_source',?,'success',?,?)")
+          .bind(crypto.randomUUID(), actor.id, sourceId, now, JSON.stringify({ sourceType, rightsStatus: "review_pending" }))
+      ]);
+      if (!results?.[0]?.meta || results[0].meta.changes !== 1) return json({ error: "Source registration could not be confirmed." }, 503, cors);
+      return json({ registered: true, source: { sourceId, sourceName, sourceType, sourceUrl, rightsStatus: "review_pending", createdAt: now } }, 201, cors);
+    } catch { return json({ error: "Unable to register source. It may already exist." }, 409, cors); }
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/admin/sports-data/entities") {
+    if (!importGroup || !identity.groups.includes(importGroup)) return json({ error: "Separate sports data import permission is required." }, 403, cors);
+    const parsed = await readAdminDataBody(request, 8192);
+    if (parsed.error) return new Response(parsed.error.body, { status: parsed.error.status, headers: { ...Object.fromEntries(parsed.error.headers), ...cors } });
+    const body = parsed.body;
+    const entityType = cleanText(body.entityType, 40);
+    const canonicalName = cleanText(body.canonicalName, 180);
+    const sourceId = cleanText(body.sourceId, 36);
+    const externalId = body.externalId === undefined || body.externalId === null || body.externalId === "" ? null : cleanText(body.externalId, 180);
+    const sourceUrl = body.sourceUrl === undefined || body.sourceUrl === null || body.sourceUrl === "" ? null : cleanText(body.sourceUrl, 500);
+    const observedAt = body.observedAt === undefined || body.observedAt === null || body.observedAt === "" ? null : body.observedAt;
+    if (!SPORTS_DATA_ENTITY_TYPES.has(entityType) || canonicalName.length < 1 ||
+        body.countryCode !== "AU" || !/^[0-9a-f-]{36}$/i.test(sourceId) ||
+        (externalId !== null && (!externalId || externalId.length > 180)) ||
+        (sourceUrl !== null && !isHttpsUrl(sourceUrl)) ||
+        (observedAt !== null && !validIsoTimestamp(observedAt))) {
+      return json({ error: "Provide a supported entity type, name, countryCode AU, registered source ID and valid optional source evidence." }, 400, cors);
+    }
+    const now = new Date().toISOString();
+    const entityId = crypto.randomUUID();
+    const sourceRecordId = crypto.randomUUID();
+    try {
+      const source = await env.DB.prepare("SELECT source_id,rights_status,source_url FROM sports_data_sources WHERE source_id = ?")
+        .bind(sourceId).first();
+      if (!source) return json({ error: "Registered source not found." }, 404, cors);
+      if (source.rights_status !== "approved") return json({ error: "Source reuse rights must be approved before entity import." }, 403, cors);
+      const evidenceUrl = sourceUrl || source.source_url || null;
+      const results = await env.DB.batch([
+        env.DB.prepare("INSERT INTO sports_entities (entity_id,entity_type,canonical_name,country_code,lifecycle_status,created_at,updated_at) VALUES (?,?,?,?, 'provisional',?,?)")
+          .bind(entityId, entityType, canonicalName, "AU", now, now),
+        env.DB.prepare("INSERT INTO sports_source_records (source_record_id,source_id,entity_id,external_id,source_url,observed_at,verification_state,confidence_score,raw_record_json,ingested_at) VALUES (?,?,?,?,?,?,'source_recorded_unverified',NULL,'{}',?)")
+          .bind(sourceRecordId, sourceId, entityId, externalId, evidenceUrl, observedAt, now),
+        env.DB.prepare("INSERT INTO security_audit_events (id,actor_user_id,action,target_type,target_id,outcome,occurred_at,metadata_json) VALUES (?,?, 'sports_data.entity_provisioned','sports_entity',?,'success',?,?)")
+          .bind(crypto.randomUUID(), actor.id, entityId, now, JSON.stringify({ entityType, countryCode: "AU", sourceId, sourceRecordId }))
+      ]);
+      if (!results?.[0]?.meta || results.some(result => !result?.meta || result.meta.changes !== 1)) return json({ error: "Entity provisioning could not be confirmed." }, 503, cors);
+      return json({ provisioned: true, entity: { entityId, entityType, canonicalName, countryCode: "AU", lifecycleStatus: "provisional" }, sourceRecord: { sourceRecordId, sourceId, verificationState: "source_recorded_unverified", sourceUrl: evidenceUrl } }, 201, cors);
+    } catch { return json({ error: "Unable to provision entity. Check source ID and source-specific external ID uniqueness." }, 409, cors); }
+  }
+  return json({ error: "Route not found." }, 404, cors);
+}
+
 const ADMIN_STATUSES = new Set(["new", "contacted", "closed"]);
 function isValidEnquiryReference(reference) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference || "");
@@ -603,6 +739,11 @@ export default {
       }});
     }
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/admin/sports-data/")) {
+      if (url.pathname === "/api/admin/sports-data/quality" && request.method === "GET") return handleSportsDataAdmin(request, env, cors || {}, url);
+      if ((url.pathname === "/api/admin/sports-data/sources" || url.pathname === "/api/admin/sports-data/entities") && request.method === "POST") return handleSportsDataAdmin(request, env, cors || {}, url);
+      return json({ error: "Method not allowed." }, 405, cors || {});
+    }
     if (url.pathname === "/api/admin/role-assignments/revoke") {
       if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, cors || {});
       return handleRoleReviewApi(request, env, cors || {}, url);
