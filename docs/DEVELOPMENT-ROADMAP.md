@@ -65,3 +65,12 @@ A feature is complete only when its UX, API, data source, permissions, tests, mo
 - Link every register row to a tracked issue/epic and acceptance evidence before implementation begins.
 - Update the register whenever a feature is designed, implemented, tested, deployed or blocked by a dependency. Keep prototype, foundation, partial and production states distinct.
 - Never remove a capability silently. Scope changes require a documented decision and impact review.
+
+
+## Latest implementation checkpoint — Account onboarding UX
+
+- Added `prototypes/account-onboarding/index.html` with a responsive welcome, sign-in/create-account entry, multi-role selection, personalization and review journey.
+- Linked the prototype from the integrated demo hub.
+- Added a README that clearly marks the flow as non-production and prohibits entering real credentials or personal data.
+- This advances the UX prototype only. No identity provider, OTP, account creation, session, consent record or guardian verification is connected.
+- Next engineering gate: agree the production identity provider and account lifecycle requirements, then implement server-backed registration/sign-in/recovery and end-to-end tests without weakening the existing Cloudflare Access API boundary.
