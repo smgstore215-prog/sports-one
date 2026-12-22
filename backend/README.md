@@ -13,6 +13,17 @@ This folder contains a Cloudflare Worker API gateway for API-FOOTBALL v3. It kee
 
 The gateway validates input, allows GET/OPTIONS only, applies an origin allowlist, returns consistent JSON errors, and caches successful provider responses using the Workers Cache API. It does not expose arbitrary upstream URLs or accept a provider key from the browser.
 
+## Steward-only sports data endpoints (feature branch; not deployed)
+| Route | Purpose | Access |
+|---|---|---|
+| `GET /api/admin/sports-data/quality` | Aggregate data-quality counts; no record-level PII | Signed Access JWT + data steward group |
+| `POST /api/admin/sports-data/sources` | Register a source; rights are always `review_pending` | Steward group + allowed Origin |
+| `POST /api/admin/sports-data/entities` | Issue an AU provisional entity ID and source record | Steward group + separate import group + source rights `approved` + allowed Origin |
+
+Configure `AUTH_ACCESS_DATA_STEWARD_GROUP_ID` and `AUTH_ACCESS_DATA_IMPORT_GROUP_ID` as Cloudflare Access group IDs. The latter must be separate and more restricted. Existing Access issuer/audience, allowed origins and D1 binding are also required. A steward cannot set a source to approved through the registration endpoint. Entity creation is restricted to Australia and creates provisional/unverified records only. Every write includes a security audit event.
+
+The contract tests use a deterministic D1 test double. They are not proof of real D1 transaction behaviour or a configured Cloudflare Access environment. No source-rights approval UI/API, merge-review API, frontend dashboard or production import is implemented yet.
+
 ## Deploy
 
 1. Create a Cloudflare account and install Wrangler locally: `npm install --save-dev wrangler`.
