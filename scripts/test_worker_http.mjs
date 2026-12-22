@@ -45,10 +45,11 @@ async function makeToken(groups = []) {
 }
 
 class TestD1 {
-  constructor({ batchChanges = 1, sourceRights = "approved", registeredBy = "creator-1" } = {}) {
+  constructor({ batchChanges = 1, sourceRights = "approved", registeredBy = "creator-1", mergeSubmittedBy = "submitter-1" } = {}) {
     this.batchChanges = batchChanges;
     this.sourceRights = sourceRights;
     this.registeredBy = registeredBy;
+    this.mergeSubmittedBy = mergeSubmittedBy;
     this.batchCalls = [];
     this.sqlCalls = [];
   }
@@ -65,6 +66,10 @@ class TestD1 {
         }
         if (sql.includes("FROM organization_memberships")) return { allowed: 1 };
         if (sql.includes("FROM platform_users WHERE id =")) return { active: 1 };
+        if (sql.includes("FROM sports_entity_merge_reviews review LEFT JOIN security_audit_events")) return { merge_review_id: "123e4567-e89b-42d3-a456-426614174001", submitted_by: db.mergeSubmittedBy };
+        if (sql.includes("FROM sports_source_records record JOIN sports_data_sources source WHERE record.source_record_id")) return { source_record_id: "123e4567-e89b-42d3-a456-426614174002", entity_id: "123e4567-e89b-42d3-a456-426614174003", verification_state: "source_recorded_unverified", rights_status: db.sourceRights };
+        if (sql.includes("FROM sports_source_records WHERE source_record_id = ? AND entity_id IN")) return { source_record_id: "123e4567-e89b-42d3-a456-426614174002" };
+        if (sql.includes("FROM sports_entity_merge_reviews WHERE status = 'pending'")) return null;
         if (sql.includes("FROM sports_data_sources source LEFT JOIN security_audit_events")) return { source_id: "123e4567-e89b-42d3-a456-426614174000", rights_status: db.sourceRights, registered_by: db.registeredBy };
         if (sql.includes("FROM sports_data_sources WHERE source_id = ?")) return { source_id: "123e4567-e89b-42d3-a456-426614174000", rights_status: db.sourceRights, source_url: "https://sport.example.au/source" };
         if (sql.includes("FROM sports_data_sources WHERE lower(source_name)")) return null;
@@ -72,6 +77,10 @@ class TestD1 {
       },
       async all() {
         db.sqlCalls.push({ method: "all", sql, values: this.values });
+        if (sql.includes("FROM sports_entities WHERE entity_id IN")) return { results: [
+          { entity_id: "123e4567-e89b-42d3-a456-426614174003", entity_type: "club", country_code: "AU", lifecycle_status: "provisional" },
+          { entity_id: "123e4567-e89b-42d3-a456-426614174004", entity_type: "club", country_code: "AU", lifecycle_status: "provisional" }
+        ] };
         return { results: [] };
       },
       async run() {
@@ -97,6 +106,8 @@ const envFor = (DB, groups = []) => ({
   AUTH_ACCESS_DATA_STEWARD_GROUP_ID: "data-steward-group",
   AUTH_ACCESS_DATA_IMPORT_GROUP_ID: "data-import-group",
   AUTH_ACCESS_DATA_RIGHTS_REVIEW_GROUP_ID: "data-rights-review-group",
+  AUTH_ACCESS_DATA_VERIFY_GROUP_ID: "data-verify-group",
+  AUTH_ACCESS_DATA_MERGE_REVIEW_GROUP_ID: "data-merge-review-group",
   ALLOWED_ORIGINS: "http://localhost:8000"
 });
 
@@ -137,6 +148,8 @@ const noGroupsToken = await makeToken([]);
 const dataStewardToken = await makeToken(["data-steward-group"]);
 const dataImportToken = await makeToken(["data-steward-group", "data-import-group"]);
 const dataRightsReviewerToken = await makeToken(["data-steward-group", "data-rights-review-group"]);
+const dataVerifyToken = await makeToken(["data-steward-group", "data-verify-group"]);
+const dataMergeReviewToken = await makeToken(["data-steward-group", "data-merge-review-group"]);
 
 await check("unauthenticated reviewer queue is rejected", async () => {
   const result = await call("/api/admin/role-requests");
@@ -394,6 +407,98 @@ await check("source rights reviewer cannot submit an unsupported decision", asyn
   });
   assert.equal(result.response.status, 400);
   assert.equal(DB.batchCalls.length, 0);
+});
+
+
+await check("sports data verification queue requires a dedicated verifier group", async () => {
+  const denied = await call("/api/admin/sports-data/verification-queue", { token: dataStewardToken });
+  assert.equal(denied.response.status, 403);
+  const allowed = await call("/api/admin/sports-data/verification-queue?state=source_recorded_unverified", { token: dataVerifyToken });
+  assert.equal(allowed.response.status, 200);
+  assert.deepEqual(allowed.payload.records, []);
+  assert.equal(allowed.payload.countryCode, "AU");
+});
+await check("verified source record requires approved rights and field-level evidence", async () => {
+  const DB = new TestD1({ sourceRights: "review_pending" });
+  const denied = await call("/api/admin/sports-data/source-records/123e4567-e89b-42d3-a456-426614174002/verification", {
+    token: dataVerifyToken, method: "POST", origin: "http://localhost:8000", DB,
+    body: { decision: "verified", note: "Checked against official source", confidenceScore: 0.98, fieldEvidence: [{ fieldKey: "canonical_name", evidenceNote: "Name matches the official source" }] }
+  });
+  assert.equal(denied.response.status, 403);
+  assert.equal(DB.batchCalls.length, 0);
+});
+await check("verified source record writes checked timestamp, field evidence and audit", async () => {
+  const DB = new TestD1();
+  const result = await call("/api/admin/sports-data/source-records/123e4567-e89b-42d3-a456-426614174002/verification", {
+    token: dataVerifyToken, method: "POST", origin: "http://localhost:8000", DB,
+    body: { decision: "verified", note: "Checked against official source", confidenceScore: 0.98, fieldEvidence: [{ fieldKey: "canonical_name", evidenceNote: "Name matches the official source" }] }
+  });
+  assert.equal(result.response.status, 200);
+  assert.equal(result.payload.verificationState, "verified");
+  assert.equal(result.payload.fieldEvidenceCount, 1);
+  assert.equal(DB.batchCalls.length, 1);
+  assert.equal(DB.batchCalls[0].length, 3);
+  assert.match(DB.batchCalls[0][0].sql, /UPDATE sports_source_records SET verification_state/);
+  assert.match(DB.batchCalls[0][1].sql, /INSERT INTO sports_entity_field_evidence/);
+  assert.match(DB.batchCalls[0][2].sql, /security_audit_events/);
+});
+await check("verification cannot mark a record verified without field evidence", async () => {
+  const DB = new TestD1();
+  const result = await call("/api/admin/sports-data/source-records/123e4567-e89b-42d3-a456-426614174002/verification", {
+    token: dataVerifyToken, method: "POST", origin: "http://localhost:8000", DB,
+    body: { decision: "verified", note: "Checked official source", confidenceScore: 0.9, fieldEvidence: [] }
+  });
+  assert.equal(result.response.status, 400);
+  assert.equal(DB.batchCalls.length, 0);
+});
+await check("duplicate candidate submission requires import privilege and AU same-type entities", async () => {
+  const denied = await call("/api/admin/sports-data/merge-reviews", {
+    token: dataStewardToken, method: "POST", origin: "http://localhost:8000",
+    body: { candidateEntityId: "123e4567-e89b-42d3-a456-426614174003", survivorEntityId: "123e4567-e89b-42d3-a456-426614174004", reason: "Possible duplicate club" }
+  });
+  assert.equal(denied.response.status, 403);
+  const DB = new TestD1();
+  const created = await call("/api/admin/sports-data/merge-reviews", {
+    token: dataImportToken, method: "POST", origin: "http://localhost:8000", DB,
+    body: { candidateEntityId: "123e4567-e89b-42d3-a456-426614174003", survivorEntityId: "123e4567-e89b-42d3-a456-426614174004", reason: "Possible duplicate club" }
+  });
+  assert.equal(created.response.status, 201);
+  assert.equal(created.payload.destructiveMerge, false);
+  assert.equal(DB.batchCalls.length, 1);
+  assert.equal(DB.batchCalls[0].length, 2);
+  assert.match(DB.batchCalls[0][0].sql, /INSERT INTO sports_entity_merge_reviews/);
+  assert.match(DB.batchCalls[0][1].sql, /security_audit_events/);
+});
+await check("duplicate review queue and decision require independent reviewer group", async () => {
+  const denied = await call("/api/admin/sports-data/merge-reviews?status=pending", { token: dataStewardToken });
+  assert.equal(denied.response.status, 403);
+  const allowed = await call("/api/admin/sports-data/merge-reviews?status=pending", { token: dataMergeReviewToken });
+  assert.equal(allowed.response.status, 200);
+  assert.equal(allowed.payload.destructiveMerge, false);
+});
+await check("duplicate candidate submitter cannot review their own candidate", async () => {
+  const DB = new TestD1({ mergeSubmittedBy: "reviewer-1" });
+  const result = await call("/api/admin/sports-data/merge-reviews/123e4567-e89b-42d3-a456-426614174001/decision", {
+    token: dataMergeReviewToken, method: "POST", origin: "http://localhost:8000", DB,
+    body: { decision: "approved", reason: "Reviewed evidence" }
+  });
+  assert.equal(result.response.status, 403);
+  assert.equal(DB.batchCalls.length, 0);
+});
+await check("independent duplicate decision records approval without merging entities", async () => {
+  const DB = new TestD1({ mergeSubmittedBy: "different-user" });
+  const result = await call("/api/admin/sports-data/merge-reviews/123e4567-e89b-42d3-a456-426614174001/decision", {
+    token: dataMergeReviewToken, method: "POST", origin: "http://localhost:8000", DB,
+    body: { decision: "approved", reason: "Same official registration identity" }
+  });
+  assert.equal(result.response.status, 200);
+  assert.equal(result.payload.status, "approved");
+  assert.equal(result.payload.destructiveMerge, false);
+  assert.equal(DB.batchCalls.length, 1);
+  assert.equal(DB.batchCalls[0].length, 2);
+  assert.match(DB.batchCalls[0][0].sql, /UPDATE sports_entity_merge_reviews SET status/);
+  assert.match(DB.batchCalls[0][1].sql, /security_audit_events/);
+  assert.equal(DB.batchCalls[0].some(item => /DELETE FROM sports_entities|UPDATE sports_entities SET/.test(item.sql)), false);
 });
 
 process.stdout.write("\n" + passed + " Worker HTTP contract tests passed (D1 is a deterministic test double).\n");
