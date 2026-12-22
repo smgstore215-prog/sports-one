@@ -568,6 +568,23 @@ try:
     if suspended_org_capabilities is not None:
         raise AssertionError("delegated reviewer authority remained active for a suspended organization")
     connection.execute("UPDATE organizations SET status='verified' WHERE id='org-1'")
+    connection.execute("UPDATE organizations SET status='suspended' WHERE id='org-1'")
+    owner_deactivation_sql = (
+        "SELECT 1 FROM organization_memberships membership "
+        "JOIN organizations organization ON organization.id=membership.organization_id "
+        "WHERE membership.organization_id=? AND membership.user_id=? "
+        "AND membership.membership_status='active' AND membership.membership_role IN ('owner','admin') "
+        "AND (?=0 OR organization.status='verified')"
+    )
+    owner_can_revoke = connection.execute(
+        owner_deactivation_sql, ("org-1", "user-1", 0)
+    ).fetchone()
+    owner_cannot_reactivate = connection.execute(
+        owner_deactivation_sql, ("org-1", "user-1", 1)
+    ).fetchone()
+    if owner_can_revoke is None or owner_cannot_reactivate is not None:
+        raise AssertionError("suspended organization must permit delegation revocation but block new delegations")
+    connection.execute("UPDATE organizations SET status='verified' WHERE id='org-1'")
     cannot_approve = connection.execute(
         delegated_decision_sql, ("org-1", "user-2", "approved", "2026-06-10")
     ).fetchone()
