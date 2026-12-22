@@ -234,6 +234,21 @@ await check("delegation cannot grant without review permission", async () => {
   assert.equal(result.response.status, 400);
   assert.equal(DB.batchCalls.length, 0);
 });
+await check("owner can deactivate an organization delegation while the organization is unverified", async () => {
+  const DB = new TestD1();
+  const result = await call("/api/admin/organizations/org-1/role-reviewers", {
+    token: grantToken, method: "POST",
+    body: { reviewerUserId: "reviewer-2", canReview: false, canGrant: false, canRevoke: false, active: false }, DB
+  });
+  assert.equal(result.response.status, 200);
+  assert.equal(DB.sqlCalls.length, 1);
+  assert.equal(DB.sqlCalls[0].values[2], 0);
+  assert.match(DB.sqlCalls[0].sql, /\? = 0 OR organization\.status = 'verified'/);
+  assert.equal(DB.batchCalls.length, 1);
+  assert.equal(DB.batchCalls[0][0].values[12], 0);
+  assert.match(DB.batchCalls[0][0].sql, /\? = 0 OR organization\.status = 'verified'/);
+  assert.ok(DB.batchCalls[0][1].sql.includes("security_audit_events"));
+});
 await check("expired organization delegation is rejected before database writes", async () => {
   const DB = new TestD1();
   const result = await call("/api/admin/organizations/org-1/role-reviewers", {
