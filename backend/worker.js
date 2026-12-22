@@ -388,7 +388,7 @@ async function handlePlatformApi(request, env, cors, url) {
   }
   if (url.pathname === "/api/v1/me/roles" && request.method === "GET") {
     const [roles, memberships] = await Promise.all([
-      env.DB.prepare("SELECT role.role_key, role.display_name FROM user_role_assignments assignment JOIN platform_roles role ON role.id = assignment.role_id WHERE assignment.user_id = ?").bind(user.id).all(),
+      env.DB.prepare("SELECT DISTINCT role.role_key, role.display_name FROM user_role_assignments assignment JOIN platform_roles role ON role.id = assignment.role_id JOIN role_assignment_scopes scope ON scope.user_id = assignment.user_id AND scope.role_id = assignment.role_id WHERE assignment.user_id = ? AND scope.revoked_at IS NULL AND (scope.expires_at IS NULL OR scope.expires_at > ?)").bind(user.id, new Date().toISOString()).all(),
       env.DB.prepare("SELECT organization.id, organization.name, membership.membership_role FROM organization_memberships membership JOIN organizations organization ON organization.id = membership.organization_id WHERE membership.user_id = ? AND membership.membership_status = 'active'").bind(user.id).all()
     ]);
     return json({ roles: roles.results || [], organizations: memberships.results || [] }, 200, cors);
