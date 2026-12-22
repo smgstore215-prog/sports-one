@@ -12,6 +12,11 @@
 
 ## A. Immediate continuity and PR controls
 
+- [ ] Apply the approved phased-delivery classification: preserve later-phase modules in the backlog; do not expose unbuilt items as active capabilities.
+- [ ] Deliver platform foundations in priority order: canonical sports data, provenance/quality, unified search, Australian location discovery, support, trust/safety, privacy controls, finance reconciliation, service health and accessibility/localization.
+- [ ] Keep Discover Sports Australia-only; remove active global/country switching from public discovery until Australian coverage is reviewed and accepted.
+- [ ] Clearly label illustrative homepage stories and scores as sample previews; never imply they are verified live/editorial data.
+
 - [ ] Confirm CI workflow runs for current PR head and record actual results; previous checkpoints had pending/no confirmed runs.
 - [ ] Run the complete repository validation suite on the latest feature head; fix regressions without removing existing coverage.
 - [ ] Review PR #4 changed files, security boundaries, README accuracy and deployment instructions.
@@ -106,6 +111,29 @@
 - [ ] Scholarships, sponsorship, volunteering and anti-doping/ethics education.
 - [ ] Localization, WCAG 2.2 AA, security, observability, backups and incident response.
 
-## I. Release gates
+## I. Approved phased delivery — retain, but do not front-load
+
+The following capabilities remain approved product scope. They are scheduled after the first dependable Australia-first discovery and platform-foundation releases; they are not cancelled or silently removed.
+
+### Phase 2 — after identity, data and safety foundations
+- [ ] Athlete Digital Passport enhancements and Talent Scouting & Recruitment, after verified identity, consent, role permissions and source-backed records.
+- [ ] Advanced Sports Analytics, after canonical event/athlete IDs, data provenance, quality checks and adequate licensed data coverage.
+- [ ] Team Management, Referee & Officials Management and Tournament Management Pro, after organization tenancy, invitations, role workflows and audit trails.
+- [ ] Sports Facility Booking and Sports Ticketing & Venue Experience, after verified provider onboarding, availability contracts, payment/refund controls and operational support.
+- [ ] Sports Scholarships & Education Pathways and Sports Volunteering, after verified source registers, expiry/review dates and application/support workflows.
+- [ ] Fan Loyalty & Membership enhancements, after shared identity, entitlement, anti-fraud and commerce foundations.
+
+### Phase 3 — provider-, specialist- or high-risk-dependent
+- [ ] Smart Wearables Integration, only after device-provider agreements, explicit opt-in, granular permissions, revocation and data minimisation.
+- [ ] AI Video Performance Analysis, only after video rights/consent, secure storage, deletion, processing-cost controls and human-review boundaries.
+- [ ] Injury Rehabilitation & Recovery, Sports Nutrition & Diet Planning and Sports Psychology & Mental Wellness, only with qualified professional review, safe boundaries, referral/escalation and sensitive-data protections.
+- [ ] Sponsorship & Brand Partnerships and broader Marketplace expansion, only after seller/brand verification, contracts, disclosures, payout reconciliation, dispute handling and consumer-law review.
+- [ ] International discovery and country-specific commerce, only after explicit Australia acceptance plus market-specific data rights, localization, tax, privacy and support readiness.
+
+### Never defer from the foundation release
+- [ ] Identity and server-side authorization, security, privacy/consent, child safeguarding, reporting/appeals, accessibility, source provenance, data-quality states, backup/restore and operational monitoring.
+- [ ] Australia-first sport taxonomy, governing-body mapping, club/venue discovery and honest live-data coverage labels.
+
+## J. Release gates
 
 A feature is production-complete only after its UX, API, data source/provider rights, persistence, authorization, error/offline behaviour, automated and browser tests, accessibility, security/privacy review, monitoring, documentation, support and deployment are verified. Record evidence and date before checking an item complete.
