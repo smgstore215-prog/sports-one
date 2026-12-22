@@ -180,6 +180,6 @@ python3 scripts/validate_backend.py
 node scripts/test_worker_http.mjs
 ```
 
-The HTTP contract suite imports the actual `backend/worker.js` module and invokes its exported `fetch` handler with signed test Access JWTs. A deterministic D1 test double captures prepared statements and batch composition. The suite covers authentication failures, malformed request handling, review-queue routing, grant-group separation, approval/rejection responses and audit-statement inclusion.
+The HTTP contract suite imports the actual `backend/worker.js` module and invokes its exported `fetch` handler with signed test Access JWTs. A deterministic D1 test double captures prepared statements and batch composition. The suite covers authentication failures, malformed request handling, review-queue routing, grant-group separation, approval/rejection responses and audit-statement inclusion, self-revocation prevention, privileged-role revocation blocking, self-delegation prevention, capability dependency validation and expired-delegation rejection.
 
 The D1 test double does not implement SQLite/D1 query execution, isolation, rollback or Cloudflare Access certificate infrastructure. Keep the existing SQLite migration/state-transition tests as complementary checks. Before production, add a D1-compatible integration environment (for example, a local Wrangler/D1 test database), exercise real migrations and multi-statement batch rollback behaviour, and run browser tests through a staging Cloudflare Access application.
