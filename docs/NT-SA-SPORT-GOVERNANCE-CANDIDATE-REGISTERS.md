@@ -180,3 +180,91 @@
 ## Coverage boundary
 
 These registers transcribe two government source sets and do not constitute a complete census of clubs, venues, competitions, officials, athletes or all active organisations. They do not prove universal recognition, funding, affiliation, or live-data rights. Discover Sports remains Australia-only.
+
+
+## South Australia — preliminary national sport reference crosswalk
+
+**Snapshot:** 22 December 2026  
+**Reference layer:** [ASC Australian Sports Directory](https://www.ausport.gov.au/australian_sports_directory) and the SA participation directory linked above.
+
+This is a **sport-level research crosswalk**, not a verified membership, affiliation, branch or legal-entity register. A plausible national sport match does not prove that the named SA organisation is affiliated with it. Where a directory entry is a national body, state pathway, industry organisation, service provider or racing body, retain that classification and do not manufacture a separate SA legal entity. Validate each relationship against current evidence from both organisations before creating a relationship edge.
+
+| SA directory candidate | Sport / scope | Potential national reference | Research status / caution |
+|---|---|---|---|
+| Archery SA | Archery | Archery Australia Inc | Candidate only |
+| Athletics SA | Athletics | Australian Athletics | Candidate only |
+| AusCycling SA | Cycling, BMX and mountain bike | AusCycling | National/state pathway; confirm state legal structure |
+| Badminton South Australia | Badminton | Badminton Australia | Candidate only |
+| Baseball South Australia | Baseball | Baseball Australia | Candidate only |
+| Basketball South Australia | Basketball | Basketball Australia | Candidate only |
+| Blind Sports SA | Disability sport | Relevant NSO/NSOD depends on sport; no single parent inferred | Multi-sport/inclusion scope; separate discipline review |
+| BMX SA | BMX | AusCycling | Candidate only; confirm current discipline governance and state structure |
+| Bocce Federation of South Australia | Bocce | Bocce Australia | Candidate only; verify current national directory status |
+| Bowls SA | Bowls | Bowls Australia | Candidate only |
+| Boxing Australia SA | Boxing | Boxing Australia | National/state pathway; verify whether separate SA entity exists |
+| Clay Target Association SA | Clay target shooting | Australian Clay Target Association | Candidate only; check exact national entity and current scope |
+| Croquet SA | Croquet | Croquet Australia | Candidate only |
+| DanceSport Australia SA | DanceSport | DanceSport Australia | National/state pathway; verify distinct SA entity |
+| Darts SA | Darts | Darts Australia | Candidate only |
+| Deaf Community & Sports South Australia | Deaf sport | Relevant NSO/NSOD depends on sport; no single parent inferred | Disability/community scope; discipline-specific review |
+| Diving South Australia | Diving | Diving Australia Ltd | Candidate only |
+| Dragon Boat SA | Dragon boat | Australian Dragon Boat Federation | Candidate only |
+| Equestrian South Australia | Equestrian | Equestrian Australia | Candidate only |
+| Fencing SA | Fencing | Australian Fencing Federation | Candidate only |
+| Football South Australia | Football / futsal | Football Australia | Candidate only |
+| Gaelic Football and Hurling Association of South Australia | Gaelic games | Australian Gaelic Games Association | Candidate only; confirm national structure |
+| Golf Australia (SA) | Golf | Golf Australia | National body/state pathway; do not duplicate national entity |
+| Gridiron SA | Gridiron | American Football Australia | Candidate only |
+| Gymnastics South Australia | Gymnastics | Gymnastics Australia Ltd | Candidate only |
+| Handball SA | Handball | Handball Australia | Candidate only |
+| Hockey SA | Hockey | Hockey Australia | Candidate only |
+| Ice Hockey SA | Ice hockey | Ice Hockey Australia | Candidate only |
+| Ice Skating Australia (SA) | Ice skating | Ice Skating Australia | National/state pathway; verify local entity structure |
+| Judo South Australia | Judo | Judo Australia | Candidate only |
+| Kung Fu Wushu SA | Wushu | Kung Fu Wushu Australia Ltd | Candidate only |
+| Lacrosse South Australia | Lacrosse | Lacrosse Australia | Candidate only |
+| Little Athletics SA | Little athletics | Australian Little Athletics | Separate junior pathway; do not infer affiliation from athletics name alone |
+| Motorcycling South Australia | Motorcycling | Motorcycling Australia Ltd | Candidate only |
+| Motorsport Australia | Motorsport | Motorsport Australia | National body; SA pathway not a separate entity absent evidence |
+| Netball SA | Netball | Netball Australia | Candidate only |
+| NRL SA | Rugby league | Australian Rugby League Commission | State pathway/competition candidate; verify formal entity and remit |
+| Orienteering SA | Orienteering | Orienteering Australia | Candidate only |
+| Paddle SA | Paddle sports | Paddle Australia | Candidate only |
+| Pony Club South Australia | Pony club | Pony Club Australia Ltd | Distinct from equestrian governing body; candidate only |
+| Precision Shooting SA | Precision shooting | No single national parent assigned | Determine discipline and governing organisation first |
+| Rifle SA | Rifle shooting | Target Rifle Australia / relevant national discipline body | Candidate only; confirm precise discipline and current national structure |
+| Rowing South Australia | Rowing | Rowing Australia Ltd | Candidate only |
+| Rugby Union SA | Rugby union | Rugby Australia | Candidate only |
+| SACA | Cricket | Cricket Australia | State cricket body candidate; verify official name and governance remit |
+| SANFL | Australian football | Australian Football League | State league/governance pathway; verify formal relationship and scope |
+| Skate SA | Skate sports | Skate Australia Inc | Candidate only; distinguish roller sports from skateboarding disciplines |
+| Softball SA | Softball | Softball Australia | Candidate only |
+| Special Olympics South Australia | Intellectual disability sport | Special Olympics Australia | National programme/branch relationship needs direct evidence |
+| Squash SA | Squash | Squash Australia Ltd | Candidate only |
+| Surfing South Australia | Surfing | Surfing Australia | Candidate only |
+| Swimming SA | Swimming | Swimming Australia Ltd | Candidate only |
+| Table Tennis South Australia | Table tennis | Table Tennis Australia | Candidate only |
+| Tennis SA | Tennis | Tennis Australia | Candidate only |
+| Tenpin South Australia | Tenpin bowling | Tenpin Bowling Australia Ltd | Candidate only |
+| Touch Football South Australia | Touch football | Touch Football Australia | Candidate only |
+| Triathlon South Australia | Triathlon | AusTriathlon | Candidate only |
+| Volleyball SA | Volleyball | Volleyball Australia | Candidate only |
+| Water Polo South Australia | Water polo | Water Polo Australia Limited | Candidate only |
+| Weightlifting Association SA | Weightlifting | Australian Weightlifting Federation Limited | Candidate only |
+| Wheelchair Basketball Association SA | Wheelchair basketball | Basketball Australia and/or relevant recognised disability pathway; confirm direct relationship | NSOD/inclusion structure must be checked separately |
+| Wheelchair Rugby SA | Wheelchair rugby | Wheelchair Rugby Australia | Candidate only; confirm SA delivery/branch relationship |
+| Wrestling SA | Wrestling | Wrestling Australia Inc | Candidate only |
+| Yachting South Australia | Sailing | Australian Sailing | Candidate only; verify current state name and affiliation |
+
+### Do not treat these as single-sport affiliation matches
+
+- ACHPER SA, Active Ageing SA, Bike SA, Inclusive Sport SA, Parks & Leisure Australia (SA/NT), Sport SA, Walking SA: professional, participation, advocacy, peak or sector roles require their own entity classification.
+- AUSTSWIM, VACSWIM SA, Royal Life Saving South Australia, SASI, SASMA and YMCA of SA: education, safety, program, institute, professional or service functions; not automatically sport governing bodies.
+- Greyhound Racing SA, Harness Racing South Australia and Racing SA: racing industry/regulatory roles must remain distinct from community sport governance.
+- Horse SA is an industry/service body, not automatically the state equestrian governing body.
+- Riding for the Disabled Association SA requires an adaptive equestrian/NSOD pathway review; do not collapse it into the mainstream equestrian relationship.
+- Target Rifle South Australia and South Australian Revolver and Pistol Association require discipline-level separation; do not infer they are one organisation or one national affiliation.
+
+### Verification gate
+
+For every proposed relationship, capture both organisations' official source URLs, exact legal/display names, evidence excerpt, date checked, relationship type (member, affiliate, branch, delegated authority, programme or unknown), reviewer and rights status. Until then, keep relationship status unverified and do not assign canonical IDs or import records.

@@ -187,3 +187,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] Victoria national sport crosswalk is being prepared on branch research/victoria-national-affiliation-crosswalk-v1; candidate matches are not affiliation evidence. Require Site Quality, Secret Scanning and CodeQL before merge.
 - [ ] Continue identity-level evidence review for Victoria, then regional association and local-club source mapping. Do not convert candidate sport matches into canonical organisation relationships.
 - Production Pages, Worker and D1 remain undeployed; no live-feed or payment provider has been activated.
+
+
+## Session continuation update — 22 December 2026
+
+- [x] PR #18 merged: preliminary Victoria national sport affiliation crosswalk. Merge commit: 24aab10133e74840afbc140d4e6132c94e729abf. Site Quality, Secret Scanning and CodeQL all passed on head 38f6a82bbb7dd8b29f66b1c30f0505e18dbc8921.
+- [ ] South Australia national sport reference crosswalk prepared on branch research/south-australia-national-affiliation-crosswalk-v1; candidate matches remain unverified and are not affiliation evidence.
+- [ ] After SA review, continue Western Australia governance/source mapping and identity-level affiliation verification.
+- Production Pages, Worker and D1 remain undeployed; no live-feed or payment provider has been activated.
