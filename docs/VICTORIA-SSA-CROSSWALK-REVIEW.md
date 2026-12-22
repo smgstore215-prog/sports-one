@@ -98,6 +98,74 @@ These examples transcribe the sport heading and organisation shown in SRV's dire
 | Wheelchair Rugby | Wheelchair Rugby | Wheelchair Rugby Australia | national-link exception | SRV listing does not establish a separate Victorian body. |
 | Wrestling | Wrestling | Victorian Wrestling Association | state body | Verify current affiliation and legal entity. |
 
+
+## Separate SRV state sport and active recreation bodies register
+
+SRV publishes a separate [State sport and active recreation bodies](https://sport.vic.gov.au/our-sector/state-sport-and-active-recreation-bodies) page. It explicitly groups state recreation organisations, disability sporting organisations and other sport/active-recreation bodies. These are **not automatically recognised SSAs** and must not be merged into the SSA table or labelled as pre-eminent governing bodies without separate evidence.
+
+### State recreation organisations listed by SRV
+
+| Organisation shown by SRV | Potential SPORTS ONE relationship | Classification boundary |
+|---|---|---|
+| Bushwalking Victoria | Bushwalking / outdoor recreation | Recreation body, not an SSA on this evidence. |
+| Field and Game Australia | Field & Game / shooting-related recreation | Recreation body; do not infer recognised shooting-governance authority. |
+| Sporting Shooters Association of Australia (Victoria) | Target shooting / recreational shooting | Recreation body; distinct from the recognised shooting associations listed by SRV. |
+| VRFish | Angling / fishing | Recreational fishing body; verify sport-club governance separately. |
+
+### Disability sporting organisations listed by SRV
+
+| Organisation shown by SRV | Potential SPORTS ONE relationship | Classification boundary |
+|---|---|---|
+| Blind Sports and Recreation Victoria | Blind sports | State disability participation organisation; do not assume it is the sport-specific governing body for Goalball or every blind sport. |
+| Deaf Sports and Recreation Victoria | Deaf sports | State disability participation organisation; keep distinct from sport-specific SSAs. |
+| Disability Sport and Recreation | Para-sport / inclusive sport pathways | Umbrella or sector body; do not create a one-to-one sport governing-body relationship. |
+| Disabled Wintersport Australia | Disabled winter sport | Disability-specific sport organisation; retain separate from Snow Australia and discipline-level relationships. |
+| Paralympics Australia – Victoria | Paralympic pathways | Jurisdictional/branch wording; verify legal and organisational structure before creating a state entity. |
+| Special Olympics Victoria | Special Olympics pathways | State programme/organisation; keep separate from individual sport governing bodies and national recognition. |
+| Sport Inclusion Australia, Victorian Branch | Intellectual impairment / inclusive sport pathways | State branch listing; verify the legal entity and scope separately from national Sport Inclusion Australia. |
+
+### Other sport and active recreation bodies listed by SRV
+
+SRV's current page includes the following organisations in its separate “Other sport and recreation bodies” group. This is a source inventory, not a proposed SSA import list:
+
+- Active Education Australia
+- Aquatics and Recreation Victoria
+- AUSactive
+- Australian Camps Association (including People Outdoors)
+- Esports Australia
+- UniSport Australia
+- Bicycle Network
+- Centre for Multicultural Youth
+- Council of the Ageing
+- Disability Sport Victoria
+- Indoor Sports Victoria
+- Maccabi Victoria
+- Outdoors Victoria
+- Parks and Leisure Australia, Victorian Branch
+- Play Australia
+- Proud 2 Play
+- Reclink Australia
+- Riding for the Disabled Association of Victoria
+- School Sport Victoria
+- SCOPE
+- Sports Medicine Australia
+- Vicsport
+- Victoria Walks
+- Victorian Aboriginal Community Services Association Ltd (VACSAL)
+- Victorian Commonwealth Games Association
+- Victorian Olympic Advisory Committee
+- YMCA
+
+Some may be relevant to taxonomy discovery (for example Esports Australia, Indoor Sports Victoria, Bicycle Network or outdoor recreation bodies), inclusion pathways, participation delivery or sector representation. Their appearance on this page does not establish SSA recognition, ASC NSO/NSOD recognition, sport-specific regulatory authority, or a formal club affiliation network.
+
+### Additional SSA row identified in the current directory
+
+The current SRV SSA directory also lists **Outrigger canoe racing — Australian Outrigger Canoe Racing Association - Southern States**. Add this as a candidate state-level mapping for the existing Canoeing / Kayaking / paddle taxonomy family, but keep it distinct from PaddleVic and Paddle Australia until its discipline scope and national affiliation are independently confirmed.
+
+### Source freshness
+
+The SRV SSA page states **“Page last updated: 11 May 2026.”** Record that source-declared date separately from the date this review was performed. The separate state sport and active recreation bodies page does not provide a comparable update date in the captured page content; its entries should therefore be marked with the observation date and rechecked before any data import.
+
 ## Important exclusions and classification cautions
 
 - SRV's recognised-SSA directory is not interchangeable with VicSport membership lists. VicSport includes different membership categories (for example SSAs, regional bodies, Victorian-based NSOs, associate members and local government authorities).
