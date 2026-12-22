@@ -347,8 +347,8 @@ async function handlePlatformApi(request, env, cors, url) {
       const results = await env.DB.batch([
         env.DB.prepare("UPDATE role_requests SET status = 'cancelled', reviewed_at = ?, updated_at = ? WHERE id = ? AND user_id = ? AND status = 'pending'")
           .bind(now, now, requestId, user.id),
-        env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) VALUES (?, ?, 'role.request.cancelled', 'role_request', ?, 'success', ?, '{}')")
-          .bind(crypto.randomUUID(), user.id, requestId, now)
+        env.DB.prepare("INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) SELECT ?, ?, 'role.request.cancelled', 'role_request', ?, 'success', ?, '{}' WHERE EXISTS (SELECT 1 FROM role_requests WHERE id = ? AND user_id = ? AND status = 'cancelled' AND reviewed_at = ? AND updated_at = ?)")
+          .bind(crypto.randomUUID(), user.id, requestId, now, requestId, user.id, now, now)
       ]);
       if (!results[0]?.meta || results[0].meta.changes === 0) return json({ error: "Pending role request not found." }, 404, cors);
       return json({ cancelled: true, requestId, status: "cancelled" }, 200, cors);
