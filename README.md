@@ -62,6 +62,10 @@ The Worker validates parameters, restricts browser origins using `ALLOWED_ORIGIN
 
 **Deployment is not automatic:** the Worker must be deployed separately to Cloudflare, and an API-FOOTBALL key and suitable subscription/coverage are required. The key must be configured with `npx wrangler secret put API_FOOTBALL_KEY`; never commit it or place it in frontend JavaScript. The gateway currently covers football only. Existing public TheSportsDB schedule integrations for cricket, basketball and tennis are unchanged.
 
+## Account backend staging gate
+
+The account, role-review and organization-delegation APIs are an initial foundation, not a deployed production identity platform. Before enabling them for real users, follow the [isolated Cloudflare D1 staging and rollback verification plan](docs/STAGING-D1-INTEGRATION-PLAN.md). It requires a separate staging database and Access application, real D1 batch rollback tests, and browser authorization checks. The GitHub HTTP contract suite uses a deterministic D1 test double and does not replace these checks. No staging or production Cloudflare resources are provisioned by this repository workflow.
+
 ## Project structure
 
 ```
