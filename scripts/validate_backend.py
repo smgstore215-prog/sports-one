@@ -536,6 +536,57 @@ try:
         "UPDATE organization_memberships SET membership_role='owner' "
         "WHERE organization_id='org-1' AND user_id='user-1'"
     )
+    # Verify delegated review decisions and revocation stay within the exact
+    # organization and capability granted by the active delegation.
+    delegated_decision_sql = (
+        "SELECT 1 FROM organization_role_reviewer_delegations delegation "
+        "WHERE delegation.organization_id=? AND delegation.reviewer_user_id=? "
+        "AND delegation.can_review=1 AND (?='rejected' OR delegation.can_grant=1) "
+        "AND delegation.revoked_at IS NULL "
+        "AND (delegation.expires_at IS NULL OR delegation.expires_at > ?) "
+        "AND EXISTS (SELECT 1 FROM organization_memberships owner_membership "
+        "WHERE owner_membership.organization_id=delegation.organization_id "
+        "AND owner_membership.user_id=delegation.delegated_by_user_id "
+        "AND owner_membership.membership_status='active' "
+        "AND owner_membership.membership_role IN ('owner','admin'))"
+    )
+    can_reject = connection.execute(
+        delegated_decision_sql, ("org-1", "user-2", "rejected", "2026-06-10")
+    ).fetchone()
+    if can_reject is None:
+        raise AssertionError("review-only delegate could not reject an organization request")
+    cannot_approve = connection.execute(
+        delegated_decision_sql, ("org-1", "user-2", "approved", "2026-06-10")
+    ).fetchone()
+    if cannot_approve is not None:
+        raise AssertionError("review-only delegate was allowed to approve/grant a role")
+    wrong_org = connection.execute(
+        delegated_decision_sql, ("org-2", "user-2", "rejected", "2026-06-10")
+    ).fetchone()
+    if wrong_org is not None:
+        raise AssertionError("organization delegate could review a different organization")
+    delegated_revoke_sql = (
+        "SELECT 1 FROM organization_role_reviewer_delegations delegation "
+        "WHERE delegation.organization_id=? AND delegation.reviewer_user_id=? "
+        "AND delegation.can_review=1 AND delegation.can_revoke=1 "
+        "AND delegation.revoked_at IS NULL "
+        "AND (delegation.expires_at IS NULL OR delegation.expires_at > ?) "
+        "AND EXISTS (SELECT 1 FROM organization_memberships owner_membership "
+        "WHERE owner_membership.organization_id=delegation.organization_id "
+        "AND owner_membership.user_id=delegation.delegated_by_user_id "
+        "AND owner_membership.membership_status='active' "
+        "AND owner_membership.membership_role IN ('owner','admin'))"
+    )
+    can_revoke_exact_org = connection.execute(
+        delegated_revoke_sql, ("org-1", "user-2", "2026-06-10")
+    ).fetchone()
+    if can_revoke_exact_org is None:
+        raise AssertionError("delegate with revoke capability could not access its organization scope")
+    cannot_revoke_other_org = connection.execute(
+        delegated_revoke_sql, ("org-2", "user-2", "2026-06-10")
+    ).fetchone()
+    if cannot_revoke_other_org is not None:
+        raise AssertionError("organization delegate could revoke a role in another organization")
     try:
         connection.execute(
             "INSERT INTO organization_role_reviewer_delegations "
