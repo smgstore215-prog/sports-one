@@ -51,7 +51,8 @@ CREATE TABLE IF NOT EXISTS sports_source_records (
   raw_record_json TEXT NOT NULL DEFAULT '{}' CHECK(json_valid(raw_record_json)),
   ingested_at TEXT NOT NULL,
   CHECK(source_url IS NULL OR (source_url LIKE 'https://%' OR source_url LIKE 'http://%')),
-  CHECK(checked_at IS NULL OR observed_at IS NULL OR checked_at >= observed_at)
+  CHECK(checked_at IS NULL OR observed_at IS NULL OR checked_at >= observed_at),
+  CHECK(verification_state <> 'verified' OR checked_at IS NOT NULL)
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_sports_source_external_identity
