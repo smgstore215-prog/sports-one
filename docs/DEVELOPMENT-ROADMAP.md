@@ -74,3 +74,11 @@ A feature is complete only when its UX, API, data source, permissions, tests, mo
 - Added a README that clearly marks the flow as non-production and prohibits entering real credentials or personal data.
 - This advances the UX prototype only. No identity provider, OTP, account creation, session, consent record or guardian verification is connected.
 - Next engineering gate: agree the production identity provider and account lifecycle requirements, then implement server-backed registration/sign-in/recovery and end-to-end tests without weakening the existing Cloudflare Access API boundary.
+
+
+## Latest QA checkpoint — Account onboarding prototype
+
+- Added `scripts/validate_onboarding.py` to check the five-step flow, core controls, duplicate IDs, associated form labels, accessible selection/status states and the absence of browser persistence/network submission APIs.
+- Integrated the onboarding checks into `scripts/validate_backend.py`, so the existing validation entry point runs both backend checks and onboarding prototype checks.
+- Corrected the prototype's review-confirmation checkbox label association.
+- These are static source checks, not a substitute for real browser, assistive-technology or identity-provider testing. Run `python3 scripts/validate_backend.py` in CI and record the result before merge.
