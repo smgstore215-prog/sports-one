@@ -91,14 +91,10 @@ All national references below are candidate matches to be verified. Rows with a 
 | Australian Deaf Sports Federation — WA contact | Deaf sport | Deaf Sports Australia (NSOD) | National organisation contact appears in WA directory; verify WA branch or representative status |
 | Riding for the Disabled Association of WA Inc (trading as HorsePower Australia) | Adaptive equestrian | Riding for the Disabled Association of Australia (NSOD) | Candidate pathway; confirm current national membership and WA entity status |
 | Equestrian Western Australia Incorporated | Equestrian | Equestrian Australia | Candidate alignment; verify state association affiliation |
-| Drill Dance WA Inc (trading as Marching WA) | Marching | No direct ASC national reference confirmed in this crosswalk | Potential overlap with dance; keep distinct pending discipline evidence |
 | Western Australia Speedway Commission Inc | Speedway / motor sport | Australian Ice Racing Inc — no; Motorsport Australia / Motorcycling Australia only if discipline remit supports | Speedway governance candidate; do not force a national mapping until official affiliation is evidenced |
 | West Australian Rifle Association Inc | Rifle shooting | Shooting Australia — possible sport reference only | Discipline association; verify recognised national governing relationship |
 | West Australian Pistol Association Inc | Pistol shooting | Shooting Australia — possible sport reference only | Discipline association; verify recognised national governing relationship |
 | International Practical Shooting Confederation WA Inc | Practical shooting | No direct ASC national reference confirmed in this crosswalk | Discipline federation / section; verify Australian legal entity and national structure |
-| Western Australian Clay Target Association Inc | Clay target shooting | Shooting Australia — possible sport reference only | Discipline association; verify recognised national governing relationship |
-| Sporting Clays Western Australia Inc | Sporting clays | Shooting Australia — possible sport reference only | Discipline association; verify recognised national governing relationship |
-| West Australian Smallbore Rifle Association Inc | Smallbore rifle | Shooting Australia — possible sport reference only | Discipline association; verify recognised national governing relationship |
 | WA Kendo Renmei | Kendo | Australian Kendo Renmei | Candidate alignment; confirm exact national organisation and membership |
 | Judo Western Australia Inc | Judo | Judo Australia | Candidate alignment; verify state association affiliation |
 | Australian Karate Federation Western Australia Inc | Karate | Australian Karate Federation | State body / national federation branch candidate; verify legal and affiliation details |
@@ -112,7 +108,6 @@ All national references below are candidate matches to be verified. Rows with a 
 | Surfing Western Australia Inc | Surfing | Surfing Australia | Candidate alignment; verify state association affiliation |
 | Swimming WA | Swimming | Swimming Australia | Candidate alignment; verify state association affiliation |
 | Table Tennis Western Australia Inc | Table tennis | Table Tennis Australia | Candidate alignment; verify state association affiliation |
-| Softball Western Australia Inc | Softball | Softball Australia | Candidate alignment; verify state association affiliation |
 
 ## Classification rules
 
