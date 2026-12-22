@@ -21,7 +21,8 @@ class ProbeD1 {
         for (const [key, row] of db.rows) if (row.runId === values[0]) db.rows.delete(key);
         return { meta: { changes: 1 } };
       },
-      sql
+      sql,
+      get values() { return values; }
     };
   }
   async batch(statements) {
@@ -30,7 +31,7 @@ class ProbeD1 {
     try {
       for (const statement of statements) {
         const runId = statement.values[0];
-        const sequenceNo = Number(statement.sql.match(/VALUES \\(\\?, (\\d+)/)?.[1]);
+        const sequenceNo = Number(statement.sql.match(/VALUES \(\?, (\d+)/)?.[1]);
         const key = runId + ":" + sequenceNo;
         if (this.rows.has(key)) throw new Error("UNIQUE constraint failed");
         this.rows.set(key, { runId, sequenceNo });
