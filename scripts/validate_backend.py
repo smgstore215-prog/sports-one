@@ -89,6 +89,7 @@ required_auth_checks = [
     "delegation.can_grant = 1",
     "delegation.can_revoke = 1",
     "Only an active organization owner or admin can manage reviewer delegations",
+    "delegator_membership.membership_role IN ('owner','admin')",
 ]
 admin_handler_start = worker_source.find("async function handleAdminEnquiries(request, env, cors, url)")
 admin_origin_guard = worker_source.find("if (missingAdminWriteOrigin(request))", admin_handler_start)
