@@ -131,12 +131,28 @@ def main():
             connection,
             "UPDATE sports_entity_merge_reviews SET status='approved' WHERE merge_review_id='merge-review-1'"
         )
+        # A valid human approval is still only a review decision; it does not
+        # merge, retire or delete either canonical entity automatically.
+        connection.execute(
+            "UPDATE sports_entity_merge_reviews SET status='approved', reviewed_at='2026-12-23' "
+            "WHERE merge_review_id='merge-review-1'"
+        )
+        approved_review = connection.execute(
+            "SELECT status,reviewed_at FROM sports_entity_merge_reviews WHERE merge_review_id='merge-review-1'"
+        ).fetchone()
+        if approved_review != ('approved','2026-12-23'):
+            raise AssertionError("A valid merge review decision was not recorded")
         # Review state is metadata only; candidate records are not deleted or rewritten.
         before = connection.execute(
             "SELECT entity_id,canonical_name,lifecycle_status FROM sports_entities WHERE entity_id='club-provisional-1'"
         ).fetchone()
         if before != ('club-provisional-1','Example Cricket Club','provisional'):
             raise AssertionError("Provisional candidate was unexpectedly mutated by a merge review")
+        survivor = connection.execute(
+            "SELECT entity_id,canonical_name,lifecycle_status FROM sports_entities WHERE entity_id='club-provisional-2'"
+        ).fetchone()
+        if survivor != ('club-provisional-2','Example Cricket Club - Possible Match','provisional'):
+            raise AssertionError("Survivor entity was unexpectedly mutated by a merge review")
         if connection.execute("SELECT COUNT(*) FROM sports_entities").fetchone()[0] != 3:
             raise AssertionError("Schema migration must not seed or import canonical entities")
 
