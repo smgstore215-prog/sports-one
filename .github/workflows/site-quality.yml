@@ -38,6 +38,8 @@ jobs:
         run: python3 scripts/validate_backend.py
       - name: Validate unified sports data schema
         run: python3 scripts/test_unified_sports_data.py
+      - name: Validate D1 migration safety and recovery contract
+        run: python3 scripts/test_d1_migration_safety.py
       - name: Validate HTML structure
         run: python3 scripts/validate_site.py
       - name: Validate Australia sports and club directories
