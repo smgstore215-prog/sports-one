@@ -14,7 +14,7 @@
 <div class="notice"><strong>Restricted prototype:</strong> this page does not authenticate reviewers or grant authority. Use only behind the protected Cloudflare Access application. Approval, rejection and revocation require the configured server-side Access groups. No credentials or reviewer data are stored by this page.</div>
 <section class="config">
 <div class="field"><label for="apiBase">Protected API origin</label><input id="apiBase" type="url" placeholder="Leave blank to use this site's origin" autocomplete="url"><div class="muted">Use the trusted same-site Access-protected Worker origin. Do not point this console at an untrusted host.</div></div>
-<button class="btn" id="connect">Load review queue</button>
+<button type="button" class="btn" id="connect">Load review queue</button>
 </section><div id="message" class="msg" role="status" aria-live="polite"></div>
 <section class="panel">
 <div class="toolbar"><h2>Role request queue</h2><div><label for="status" class="muted">Request status</label> <select id="status"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div></div>
@@ -34,7 +34,7 @@
 <label><input id="canGrant" type="checkbox"> Can approve/grant</label>
 <label><input id="canRevoke" type="checkbox"> Can revoke scoped roles</label>
 </div>
-<button class="btn" id="saveDelegation">Save delegation</button>
+<button type="button" class="btn" id="saveDelegation">Save delegation</button>
 </section>
 <section class="panel">
 <h2>Revoke one role scope</h2><p class="muted">Requires reviewer group plus the separately configured revoke group. This form cannot revoke platform administrator or super administrator roles.</p>
@@ -45,7 +45,7 @@
 <div class="field"><label for="scopeId">Scope ID</label><input id="scopeId" maxlength="180" placeholder="Leave empty only for global scope"></div>
 </div>
 <div class="field" style="margin-top:12px"><label for="reason">Reason (optional)</label><textarea id="reason" maxlength="1000"></textarea></div>
-<button class="btn danger" id="revoke">Revoke exact scope</button>
+<button type="button" class="btn danger" id="revoke">Revoke exact scope</button>
 </section>
 <p class="footer">SPORTS ONE ID · Reviewer console prototype. A successful API response is required before the UI reports a completed action. Use staging first; production IAM release requires independent review, audit verification and negative authorization tests.</p>
 </main>
