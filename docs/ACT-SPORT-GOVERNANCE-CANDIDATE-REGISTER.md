@@ -29,7 +29,7 @@ The entries below are candidate organisation references for identity resolution.
 | Calisthenics | Calisthenics ACT | ACT sport organisation candidate. |
 | Climbing | Canberra Climbers Association; Sport Climbing NSW/ACT | Mixed local association and cross-jurisdiction organisation; retain separate identities. |
 | Cricket | Cricket ACT | ACT sport organisation candidate. |
-| Croquet | Croquet ACT | ACT sport organisation candidate. |
+| Croquet | Canberra Croquet Club | Club-level entry; do not classify as an ACT governing body without separate evidence. |
 | Cycling (BMX, MTB, road and track) | AusCycling | National body with ACT pathway; do not duplicate as an ACT-incorporated entity without evidence. |
 | DanceSport | DanceSport Australia | National body with ACT pathway; state branch status needs verification. |
 | Darts | Darts Australia | National body listed for ACT; verify local branch/pathway. |
