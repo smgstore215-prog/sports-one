@@ -1,12 +1,13 @@
 name: Deploy Cloudflare Worker
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "backend/**"
-      - ".github/workflows/deploy-worker.yml"
   workflow_dispatch:
+    inputs:
+      confirm_production_deploy:
+        description: "Confirm that this run is authorized to deploy the Worker to production"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,6 +19,7 @@ env:
 jobs:
   deploy:
     name: Deploy SPORTS ONE API
+    if: ${{ inputs.confirm_production_deploy }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
