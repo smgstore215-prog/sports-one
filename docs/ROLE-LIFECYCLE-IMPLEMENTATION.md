@@ -1,6 +1,6 @@
 # SPORTS ONE — Role lifecycle implementation baseline
 
-**Status:** Database foundation added in migration `0003_role_lifecycle_and_permissions.sql`. This is not yet an exposed role-management API or a production authorization gate.
+**Status:** Migration `0003_role_lifecycle_and_permissions.sql` and a limited self-service request API are implemented. Reviewer decisions, role grants/revocation and production authorization gates are not implemented.
 
 ## What this migration adds
 
@@ -11,9 +11,23 @@
 - Scoped role-assignment metadata with optional expiry and revocation timestamps. Global scope uses a non-null empty scope key so its composite primary key prevents duplicate global assignments; organization/resource scopes require a non-empty scope ID.
 - Least-privilege self-service permission seeds only. Sensitive, guardian, reviewer, admin and super-admin permissions are deliberately not granted by default.
 
+## Implemented self-service API slice
+
+All routes require the verified Cloudflare Access identity and derive the user ID server-side. The client cannot submit or override a user ID.
+
+| Method | Route | Behaviour |
+|---|---|---|
+| GET | `/api/v1/me/role-requests` | Return up to 100 requests belonging to the signed-in user |
+| POST | `/api/v1/me/role-requests` | Submit a request for a known role; pending duplicate requests are rejected by the database unique index |
+| POST | `/api/v1/me/role-requests/{requestId}/cancel` | Cancel only the caller's own pending request |
+
+The create body accepts `roleKey`, `scope` (`global` or `organization`), optional `organizationId`, `evidenceReference` and `applicantNote`. Organization-scoped requests require an active membership in that organization. Requests for already-assigned roles are rejected. Create and cancellation actions write audit events. Cancellation sets the terminal status and review timestamp required by the schema; it does not assign or remove any role.
+
+**Important limits:** There is no reviewer queue or approve/reject endpoint, no delegated reviewer authorization, and no role assignment/revocation API. A submitted or pending request grants no permission. The self-service endpoints are a request-intake slice only and must not be treated as a complete authorization system.
+
 ## Required API lifecycle (next implementation slice)
 
-1. Authenticated user submits a request for a known role. The server derives the user ID from the verified Access identity; never accept a caller-supplied user ID.
+1. Authenticated user submits a request for a known role through the self-service API above. The server derives the user ID from the verified Access identity; never accept a caller-supplied user ID.
 2. Organization-scoped requests require an existing organization and an eligible membership/invitation workflow. A request itself grants no access.
 3. The review queue is available only to a separately delegated reviewer. Reviewer authority must not be inferred from a client field or ordinary role name.
 4. Approval and assignment creation occur in one database transaction/batch with an audit event. The assignment must include its scope and optional expiry.
@@ -27,5 +41,5 @@
 - A pending request is not an entitlement.
 - Organization membership and role assignment are separate checks.
 - Guardian, health, wearable, scouting, payment and administrative access require additional policy and consent gates.
-- Do not expose production role-management actions until authenticated API handlers, delegated reviewer authorization, audit writes and negative authorization tests are complete.
+- Do not expose production role-management decisions or grants until delegated reviewer authorization, atomic review/grant handling, audit writes and negative authorization tests are complete.
 - Apply this migration only after reviewing it against the deployed D1 database and taking the normal backup/rollback precautions.
