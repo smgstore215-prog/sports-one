@@ -12,10 +12,10 @@
 
 ## A. Immediate continuity and PR controls
 
-- [ ] Apply the approved phased-delivery classification: preserve later-phase modules in the backlog; do not expose unbuilt items as active capabilities.
+- [x] Apply the approved phased-delivery classification: preserve later-phase modules in the backlog; do not expose unbuilt items as active capabilities. Evidence: `docs/PHASED-MODULES-AND-PLATFORM-FOUNDATIONS.md`.
 - [ ] Deliver platform foundations in priority order: canonical sports data, provenance/quality, unified search, Australian location discovery, support, trust/safety, privacy controls, finance reconciliation, service health and accessibility/localization.
-- [ ] Keep Discover Sports Australia-only; remove active global/country switching from public discovery until Australian coverage is reviewed and accepted.
-- [ ] Clearly label illustrative homepage stories and scores as sample previews; never imply they are verified live/editorial data.
+- [x] Keep homepage Discover Sports Australia-only; removed active global/country switching from `index.html`. Continue to guard every Discover Sports entry point until Australian coverage is accepted.
+- [x] Label illustrative homepage stories and scores as sample previews; homepage story cards now state sample preview and the scoreboard is already labelled illustrative, not live.
 
 - [ ] Confirm CI workflow runs for current PR head and record actual results; previous checkpoints had pending/no confirmed runs.
 - [ ] Run the complete repository validation suite on the latest feature head; fix regressions without removing existing coverage.
@@ -25,6 +25,11 @@
 - [ ] Keep the integrated demo and GitHub Pages deployment workflow intact; verify deployment only from actual workflow evidence.
 
 ## B. Australia-first Discover Sports — highest ongoing priority
+
+- [x] Add the initial canonical sports data model design and source-provenance contract; implementation/migration remains pending (`docs/UNIFIED-SPORTS-DATA-MODEL.md`).
+- [x] Add machine-readable JSON output to the read-only clubs quality audit and a contract test; CI execution is pending confirmation.
+- [ ] Extend the quality report with explicit field-level source evidence, freshness dates and reviewed verification states as source data is enriched.
+- [ ] Design and implement canonical alias/source-ID mapping without assigning IDs before identity review.
 
 - [ ] Complete canonical taxonomy and alias/variant review across team, individual, Olympic, Paralympic, indoor, outdoor, aquatic, combat, motor, winter, traditional and adaptive/inclusive sports.
 - [ ] For every sport, record national body, state/territory body, recognition/relationship type and official source.
