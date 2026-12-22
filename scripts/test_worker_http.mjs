@@ -122,6 +122,7 @@ async function call(path, { token, method = "GET", body, contentType = "applicat
 
 const reviewerToken = await makeToken(["review-group"]);
 const grantToken = await makeToken(["review-group", "grant-group"]);
+const fullPrivilegeToken = await makeToken(["review-group", "grant-group", "revoke-group"]);
 const noGroupsToken = await makeToken([]);
 
 await check("unauthenticated reviewer queue is rejected", async () => {
@@ -215,6 +216,15 @@ await check("privileged platform role revocation is blocked from normal workflow
   });
   assert.equal(result.response.status, 403);
   assert.equal(DB.batchCalls.length, 0);
+});
+await check("delegated role revocation requires a verified organization", async () => {
+  const DB = new TestD1();
+  const result = await call("/api/admin/role-assignments/revoke", {
+    token: fullPrivilegeToken, method: "POST",
+    body: { targetUserId: "athlete-2", roleKey: "coach", scopeType: "organization", scopeId: "org-1" }, DB
+  });
+  assert.equal(result.response.status, 200);
+  assert.match(DB.batchCalls[0][0].sql, /JOIN organizations delegated_org ON delegated_org.id = delegation.organization_id AND delegated_org.status = 'verified'/);
 });
 await check("organization reviewer cannot delegate to themselves", async () => {
   const DB = new TestD1();
