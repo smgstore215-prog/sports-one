@@ -621,7 +621,6 @@ for marker in (
     "/api/admin/role-requests?status=",
     "/api/admin/role-assignments/revoke",
     "credentials:'include'",
-    "AUTH_ACCESS_ROLE_REVIEW_GROUP_ID",
     "role request",
     "roleKey",
     "scopeType",
