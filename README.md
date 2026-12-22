@@ -23,7 +23,7 @@ The integrated preview is in [demo/index.html](demo/index.html), with the search
 - Individual match centre pages with event details, available score/result data, and on-demand timeline/statistics sections
 - Featured story and editorial story cards
 - Mobile navigation menu
-- Multi-sport directory with category filters and search across team, racquet, combat, motorsport, outdoor and digital sports\n- Australia sports clubs directory with 436 public-source starter listings across selected regions of Victoria, New South Wales, Queensland, South Australia, Western Australia, Tasmania, the ACT and Northern Territory, with search, region/suburb/sport/type filters, contact details where published, and source links; listings without a confirmed region are explicitly labelled rather than assigned to a city by assumption; selected Brisbane listings have also had official club websites/contact details cross-checked
+- Multi-sport directory with category filters and search across team, racquet, combat, motorsport, outdoor and digital sports\n- Australia sports clubs directory with 437 public-source starter listings across selected regions of Victoria, New South Wales, Queensland, South Australia, Western Australia, Tasmania, the ACT and Northern Territory, with search, region/suburb/sport/type filters, contact details where published, and source links; listings without a confirmed region are explicitly labelled rather than assigned to a city by assumption; selected Brisbane listings have also had official club websites/contact details cross-checked
 - Platform services catalogue covering live scores, fixtures, match centre, standings, profiles, news, favourites, alerts, media, tournaments and statistics
 - Clear labels distinguishing available features, provider-dependent coverage and planned services
 - No framework or build tools required
@@ -179,3 +179,10 @@ The complete no-omission checklist is [docs/FEATURE-COVERAGE-REGISTER.md](docs/F
 ## Authorization and role controls
 
 See [docs/ROLE-PERMISSION-MATRIX.md](docs/ROLE-PERMISSION-MATRIX.md) for the role catalogue, permission families, role lifecycle, organization scoping and sensitive-data access rules. Roles are explicitly granted and enforced server-side; onboarding preferences never grant permissions.
+
+
+## Smart Hybrid Auto-Update foundation
+
+The adopted update strategy is documented in [Smart Hybrid Auto-Update Architecture](docs/SMART-HYBRID-AUTO-UPDATE-ARCHITECTURE.md). The opt-in browser helper is [assets/js/smart-updates.js](assets/js/smart-updates.js), with a Node contract test in [scripts/test_smart_updates.mjs](scripts/test_smart_updates.mjs).
+
+The helper supports conditional ETag refreshes, component callbacks, visibility-aware polling and online/offline status. It is intentionally not wired to pages until trusted endpoints and data-source contracts exist; current pages do not become live merely by adding this helper. Provider licensing, API deployment and freshness labelling remain required for live sports data.
