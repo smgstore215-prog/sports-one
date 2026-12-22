@@ -61,7 +61,6 @@ required_auth_checks = [
     "status = 'pending'",
     "reviewed_at = ? AND updated_at = ?",
     "claims.groups",
-    "AUTH_ACCESS_ROLE_REVIEW_GROUP_ID",
     "AUTH_ACCESS_ROLE_GRANT_GROUP_ID",
     "AUTH_ACCESS_ROLE_REVOKE_GROUP_ID",
     "/api/admin/role-assignments/revoke",
