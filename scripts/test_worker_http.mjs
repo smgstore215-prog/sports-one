@@ -241,9 +241,9 @@ await check("owner can deactivate an organization delegation while the organizat
     body: { reviewerUserId: "reviewer-2", canReview: false, canGrant: false, canRevoke: false, active: false }, DB
   });
   assert.equal(result.response.status, 200);
-  assert.equal(DB.sqlCalls.length, 2);
-  assert.equal(DB.sqlCalls[1].values[2], 0);
-  assert.match(DB.sqlCalls[1].sql, /\? = 0 OR organization\.status = 'verified'/);
+  assert.equal(DB.sqlCalls.length, 4);
+  assert.equal(DB.sqlCalls[2].values[2], 0);
+  assert.match(DB.sqlCalls[2].sql, /\? = 0 OR organization\.status = 'verified'/);
   assert.equal(DB.batchCalls.length, 1);
   assert.equal(DB.batchCalls[0][0].values[12], 0);
   assert.match(DB.batchCalls[0][0].sql, /\? = 0 OR organization\.status = 'verified'/);
