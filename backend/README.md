@@ -128,7 +128,7 @@ The Worker now includes an initial authenticated account slice backed by the sec
 | GET | `/api/v1/me` | Provision on first verified sign-in and return the user's basic profile |
 | GET | `/api/v1/me/preferences` | Read field, multi-sport, skill, goals and nearby-discovery preferences |
 | PUT | `/api/v1/me/preferences` | Validate and save the signed-in user's preferences |
-| GET | `/api/v1/me/roles` | Read explicitly assigned roles and active organization memberships |\n| GET | `/api/v1/me/role-requests` | Read the signed-in user's role request history |\n| POST | `/api/v1/me/role-requests` | Submit a self-service role request (no access is granted) |\n| POST | `/api/v1/me/role-requests/{requestId}/cancel` | Cancel the signed-in user's own pending request |\n| GET | `/api/admin/role-requests?status=pending` | Group-gated reviewer queue |\n| POST | `/api/admin/role-requests/{requestId}/review` | Group-gated approval/rejection; approval requires separate grant group |
+| GET | `/api/v1/me/roles` | Read explicitly assigned roles and active organization memberships |\n| GET | `/api/v1/me/role-requests` | Read the signed-in user's role request history |\n| POST | `/api/v1/me/role-requests` | Submit a self-service role request (no access is granted) |\n| POST | `/api/v1/me/role-requests/{requestId}/cancel` | Cancel the signed-in user's own pending request |\n| GET | `/api/admin/role-requests?status=pending` | Group-gated reviewer queue |\n| POST | `/api/admin/role-requests/{requestId}/review` | Group-gated approval/rejection; approval requires separate grant group |\n| POST | `/api/admin/role-assignments/revoke` | Revoke one exact role scope; requires separate revoke group |
 
 ### Configure identity and database
 
@@ -139,7 +139,7 @@ The Worker now includes an initial authenticated account slice backed by the sec
 5. Ensure the browser reaches the protected API through the Access application so Cloudflare supplies `Cf-Access-Jwt-Assertion`. A same-site custom domain for the website and API is recommended; cross-site Access cookie restrictions can otherwise interrupt browser sessions.
 6. Check `GET /api/health`; `accountServiceConfigured` reports whether the D1 binding and identity variables are present. This is a configuration check, not proof that an Access login or database query has succeeded.
 
-The first verified sign-in creates a user record using the identity provider's issuer and subject. The browser cannot choose the user ID. Profile and preference requests are scoped to that verified identity. Role and organization permissions are separate records and are never inferred from a sport or primary-field preference. The current API does not provide reviewer queue/decision endpoints, role grants/revocation, organization administration, guardian verification or consent-management write endpoints. Role request submission requires active membership for organization-scoped requests; a request never grants access.
+The first verified sign-in creates a user record using the identity provider's issuer and subject. The browser cannot choose the user ID. Profile and preference requests are scoped to that verified identity. Role and organization permissions are separate records and are never inferred from a sport or primary-field preference. The current API provides group-gated role review, approval/rejection and scoped revocation endpoints. Organization administration, guardian verification and consent-management write endpoints remain outstanding. Role request submission requires active membership for organization-scoped requests; a request never grants access.
 
 ### Current scope and production gates
 
@@ -155,3 +155,6 @@ The reviewer endpoints require these Cloudflare Worker environment variables, se
 - `AUTH_ACCESS_ROLE_GRANT_GROUP_ID`: separate group required in addition to the reviewer group to approve and grant a non-platform-admin role.
 
 The verified Access JWT must include the configured group IDs in its `groups` claim. If either group is absent or unconfigured, the relevant operation is denied. Never configure these values from client input. `platform_admin` and `super_admin` role requests cannot be approved through this endpoint.
+
+
+- `AUTH_ACCESS_ROLE_REVOKE_GROUP_ID`: additional Access group required to revoke one exact assignment scope. A request must pass both the reviewer group and this revoke group. Revocation does not delete historical assignment records or grant platform-admin privileges.
