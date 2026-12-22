@@ -153,7 +153,7 @@ if review_start < 0 or review_end < 0:
     sys.exit(1)
 review_source = worker_source[review_start:review_end]
 for guard in ("identity.groups.includes(reviewerGroup)", "identity.groups.includes(grantGroup)",
-              "role_id NOT IN ('platform_admin','super_admin')", "membership_status = 'active'",
+              "protected_role.role_key IN ('platform_admin','super_admin')", "membership_status = 'active'",
               "reviewed_by = ?", "role_requests.user_id <> ?", "env.DB.batch(statements)", "role.request.approved",
               "role.request.rejected"):
     if guard not in review_source:
