@@ -289,3 +289,12 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [x] Reviewed additional sport and club listings on the City of Canada Bay official directory and 2026 community directory; expanded candidate and entity-classification notes in the NSW source register.
 - [ ] Deduplicate and verify all Canada Bay leads against existing listings and NSW council leads; confirm current identity, LGA footprint, parent/section relationships and source rights before any import.
 - No club records imported or modified, no public count changed, and Australia-only discovery preserved. No production deployment or remote D1 activation.
+
+
+### NSW Canada Bay follow-up and repository status — 22 December 2026
+
+- [x] PR #34 merged: expanded Canada Bay candidate leads and entity-classification cautions; merge commit a2e0b9c55b58f9557c958e696f193b7682eda670. CodeQL, Secret Scanning, JavaScript Analysis and Site Quality all passed on head d5fa685e0b29379701d577b2885d3d426533145c.
+- [x] Confirmed PR #22 Queensland national sport affiliation crosswalk is merged; its historical mergeability=false state is not an open conflict.
+- [ ] Continue candidate-level NSW deduplication against the live starter directory and across council registers; exact-name comparisons alone are insufficient. Resolve aliases, shared domains, parent/section relationships, legal identity, venue and LGA footprint before any import.
+- [ ] Review Canada Bay bowling and golf leads separately; verify whether each council-listed name is a club, trading name, facility or operator and whether an entity already exists in the starter directory.
+- No club records imported or modified, no public count changed, no canonical IDs or affiliation edges created. Australia-only discovery preserved. No production deployment or remote D1 activation.
