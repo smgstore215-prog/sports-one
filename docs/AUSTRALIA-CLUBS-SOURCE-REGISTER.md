@@ -220,3 +220,47 @@ The same council page lists state/national references such as AFL NSW/ACT, Athle
 6. Do not create or publish records until deduplication, current-status, locality and source-rights checks are complete.
 
 No club records imported or modified; no public directory count changed; no canonical IDs or affiliation edges created.
+
+
+
+
+
+## NSW City of Canada Bay candidate leads — 22 December 2026
+
+Official source: [City of Canada Bay — Find a sports club](https://www.canadabay.nsw.gov.au/lifestyle/sports-and-recreation/find-a-sports-club). This council page lists organisations by sport and provides a mixture of club names, venue locations and contact pathways. The following are candidate leads transcribed from the page; no record is imported by this update.
+
+| Council sport heading | Candidate lead | Source location / classification note |
+|---|---|---|
+| Archery | Greenlees Archery Club | Concord West / Concord; local club candidate. |
+| Athletics / triathlon | Concord Triathlon Club | Concord / Cabarita; local club candidate. |
+| Athletics / triathlon | Sydney Juniors Triathlon Club | St Lukes Oval, Concord; junior club candidate. |
+| Athletics | Western Suburbs Little Athletics Club | Concord; Little Athletics centre/club classification to verify. |
+| AFL | Concord Giants Club | Goddard Oval, Concord; local club candidate. |
+| AFL | Drummoyne Power AFL | Five Dock; local club candidate. |
+| Hockey | Briars Hockey — Junior & Senior Hockey | Concord; combined junior/senior sections, avoid duplicate parent records. |
+| Jiu Jitsu | Alliance Jiu Jitsu | Drummoyne; martial arts academy/club classification to verify. |
+| Jiu Jitsu | Kumite Jiu Jitsu | Concord West; martial arts academy/club classification to verify. |
+| Netball | Briars Netball — Senior & Junior Netball | Concord; combined junior/senior sections. |
+| Netball | Burwood United Netball Club | Cintra Park, Concord; local club candidate. |
+| Netball | Five Dock All Saints Netball Club | Cabarita / Cintra Park; local club candidate. |
+| Netball | Inner Western Suburbs Netball Association Inc. | Five Dock; association, not an individual club. |
+| Netball | Greenlees Netball Club | Concord / Cintra Park; local club candidate. |
+| Australian football / netball | Western Suburb Australian Football and Netball Club | Croydon Park; multi-sport club candidate. |
+| Soccer | Abbotsford Junior Football Club Inc. | Wareemba; junior club candidate. |
+| Soccer | Concord Junior Soccer Club Inc. | Concord; junior club candidate. |
+| Soccer | Football Club Five Dock | Five Dock; local club candidate. |
+| Soccer | Inter-Lions Soccer Club Inc. | Source gives Petersham postal location; verify actual Canada Bay operating footprint before assigning to this LGA. |
+| Soccer | Russell Lea Women's Soccer Club | Five Dock postal/location context; verify current operating venue. |
+| Swimming | Cabarita Swimming Club (CASC) | Cabarita Park; swimming club candidate. |
+
+**Do not treat as clubs without further evidence:** Five Dock Leisure Centre (leisure facility), Cabarita Swimming Centre (facility), and any other venue or service listing. A venue used by a club is not the club's registered or operating address. The source's location text is discovery context only; verify current venue, legal/operating identity and official contact route from each organisation before import.
+
+### Candidate controls
+
+- [ ] Compare these names with the existing starter directory and Inner West, Parramatta, Sutherland, Blacktown and Waverley leads using name/alias, sport, suburb, website and parent/section relationships.
+- [ ] Resolve academy versus club classification for martial arts providers and verify whether they operate recurring sports clubs or commercial coaching services.
+- [ ] Confirm whether junior/senior entries are one parent entity or separate incorporated entities; avoid duplicate records.
+- [ ] Verify Inter-Lions and Russell Lea locality independently; a postal address or council page grouping does not prove the LGA operating footprint.
+- [ ] Confirm current official website/contact route and source rights before any import; leave unverified fields empty.
+
+No club records imported or modified, no public directory count changed, and no canonical IDs or affiliation edges created.
