@@ -264,3 +264,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [x] Reviewed official Inner West Council and Blacktown City sport directories and documented candidate leads, source classifications and verification controls in the NSW source register.
 - [ ] Candidate-level deduplication and official identity/contact verification against existing listings before any import.
 - No club records imported or modified, no public count changed, and Australia-only discovery preserved. No production deployment or remote D1 activation.
+
+
+### NSW Canada Bay candidate research — 22 December 2026
+
+- [x] Reviewed City of Canada Bay's official Find a sports club directory and documented sport-grouped candidate leads, source locality context and entity-type cautions.
+- [ ] Deduplicate candidate leads across NSW councils and against the existing 473 starter listings; verify identity, locality, current status and official contact routes before import.
+- PR #31 Parramatta/Sutherland source-register work remains under CI review; no merge until all required checks pass.
+- No club records imported or modified, no public count changed, and Australia-only discovery preserved. No production deployment or remote D1 activation.
