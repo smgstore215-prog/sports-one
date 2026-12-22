@@ -21,6 +21,22 @@
 <div id="queue" class="empty">Connect to the protected API to load requests.</div>
 </section>
 <section class="panel">
+<h2>Organization reviewer delegation</h2>
+<p class="muted">Only an active owner/admin of the specified organization can submit this. Delegation is limited to that organization. Global requests remain platform-only.</p>
+<div class="grid">
+<div class="field"><label for="delegationOrg">Organization ID</label><input id="delegationOrg" maxlength="80" autocomplete="off"></div>
+<div class="field"><label for="delegationUser">Reviewer user ID</label><input id="delegationUser" maxlength="128" autocomplete="off"></div>
+<div class="field"><label for="delegationExpiry">Optional expiry</label><input id="delegationExpiry" type="datetime-local"></div>
+<div class="field"><label for="delegationActive">Delegation state</label><select id="delegationActive"><option value="true">Active / save capabilities</option><option value="false">Revoke delegation</option></select></div>
+</div>
+<div class="actions">
+<label><input id="canReview" type="checkbox" checked> Can review/reject</label>
+<label><input id="canGrant" type="checkbox"> Can approve/grant</label>
+<label><input id="canRevoke" type="checkbox"> Can revoke scoped roles</label>
+</div>
+<button class="btn" id="saveDelegation">Save delegation</button>
+</section>
+<section class="panel">
 <h2>Revoke one role scope</h2><p class="muted">Requires reviewer group plus the separately configured revoke group. This form cannot revoke platform administrator or super administrator roles.</p>
 <div class="grid">
 <div class="field"><label for="target">Target user ID</label><input id="target" maxlength="128" autocomplete="off"></div>
@@ -43,6 +59,20 @@ function render(){const host=$('queue');host.replaceChildren();if(!state.request
 async function load(){message('Loading protected review queue…');$('connect').disabled=true;try{const data=await api('/api/admin/role-requests?status='+encodeURIComponent($('status').value));state.requests=Array.isArray(data.requests)?data.requests:[];render();message('Queue loaded. The server has verified access for this session.')}catch(e){message(e.message,true)}finally{$('connect').disabled=false}}
 async function review(id,decision,note,button){if(!confirm('Are you sure you want to '+decision+' this role request?'))return;button.disabled=true;try{await api('/api/admin/role-requests/'+encodeURIComponent(id)+'/review',{method:'POST',body:JSON.stringify({decision,reviewerNote:note})});message('Server confirmed: request '+decision+'.');await load()}catch(e){message(e.message,true)}finally{button.disabled=false}}
 $('connect').addEventListener('click',load);$('status').addEventListener('change',load);
+$('saveDelegation').addEventListener('click',async()=>{
+ const organizationId=$('delegationOrg').value.trim(), reviewerUserId=$('delegationUser').value.trim();
+ const active=$('delegationActive').value==='true';
+ const canReview=$('canReview').checked, canGrant=$('canGrant').checked, canRevoke=$('canRevoke').checked;
+ if(!organizationId||!reviewerUserId){message('Enter the organization ID and reviewer user ID.',true);return}
+ if(active&&!canReview){message('An active delegation must include review permission.',true);return}
+ if(canGrant&&!canReview||canRevoke&&!canReview){message('Grant/revoke capability requires review capability.',true);return}
+ const payload={reviewerUserId,canReview,canGrant,canRevoke,active};
+ if($('delegationExpiry').value)payload.expiresAt=new Date($('delegationExpiry').value).toISOString();
+ if(!confirm((active?'Save':'Revoke')+' reviewer delegation for '+reviewerUserId+' in organization '+organizationId+'?'))return;
+ $('saveDelegation').disabled=true;
+ try{const result=await api('/api/admin/organizations/'+encodeURIComponent(organizationId)+'/role-reviewers',{method:'POST',body:JSON.stringify(payload)});message(result.saved?(result.active?'Delegation saved.':'Delegation revoked.'):'No delegation confirmation was returned.',!result.saved)}
+ catch(e){message(e.message,true)}finally{$('saveDelegation').disabled=false}
+});
 $('scopeType').addEventListener('change',()=>{$('scopeId').disabled=$('scopeType').value==='global';if($('scopeId').disabled)$('scopeId').value=''});
 $('scopeType').dispatchEvent(new Event('change'));
 $('revoke').addEventListener('click',async()=>{const payload={targetUserId:$('target').value.trim(),roleKey:$('roleKey').value.trim(),scopeType:$('scopeType').value,scopeId:$('scopeId').value.trim(),reason:$('reason').value};if(!payload.targetUserId||!payload.roleKey||(!payload.scopeId&&payload.scopeType!=='global')){message('Enter a target user, role key and exact non-global scope ID.',true);return}if(!confirm('Revoke exactly '+payload.roleKey+' / '+payload.scopeType+' / '+(payload.scopeId||'(global)')+' for user '+payload.targetUserId+'?'))return;$('revoke').disabled=true;try{const result=await api('/api/admin/role-assignments/revoke',{method:'POST',body:JSON.stringify(payload)});message(result.revoked?'Server confirmed the exact role scope was revoked.':'No revocation confirmation was returned.',!result.revoked)}catch(e){message(e.message,true)}finally{$('revoke').disabled=false}});
