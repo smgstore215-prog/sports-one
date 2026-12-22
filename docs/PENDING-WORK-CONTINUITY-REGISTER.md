@@ -72,7 +72,7 @@
 
 - [ ] Verify Victoria and NSW source transcriptions and resolve ambiguous/misspelled names. NSW official recognised SSO/SSOD source is now linked directly in the source register; the NSW register remains an initial transcription with flagged identity/role questions.
 - [ ] Extend Queensland register from initial source extraction to a fully reviewed identity/relationship register.
-- [ ] Add remaining state/territory registers with source and effective-date metadata.
+- [x] Add Tasmania source-backed candidate-class register (22 December 2026 snapshot); named 36-recipient transcription remains pending.\n- [ ] Refresh WA/VIC/NSW/QLD registers with source and effective-date metadata.
 - [ ] Distinguish government funding, formal recognition, peak-body membership, Play On/provider eligibility, club affiliation and data-feed rights.
 - [ ] Verify official names, legal/trading names, national/state branch relationships and official websites before production import.
 
