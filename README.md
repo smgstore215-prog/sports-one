@@ -194,3 +194,12 @@ Australia directory research sources and data-entry rules are tracked in [docs/A
 ## Australia-wide sports category coverage
 
 See [SPORTS ONE — Australia-first sports category coverage](docs/SPORTS-CATEGORY-COVERAGE-AUSTRALIA.md) and [Australia national sport governance map](docs/AUSTRALIA-NATIONAL-SPORT-GOVERNANCE-MAP.md) and [Victoria state sport governance register](docs/VICTORIA-STATE-SPORT-GOVERNANCE-REGISTER.md) and [NSW state sport governance register](docs/NSW-STATE-SPORT-GOVERNANCE-REGISTER.md) and [Queensland state sport governance register](docs/QUEENSLAND-STATE-SPORT-GOVERNANCE-REGISTER.md) for the master sports taxonomy, national/state source hierarchy, per-sport coverage checklist and Australia-first delivery sequence. This is a coverage plan, not a claim that every sport already has verified clubs or live data.
+
+
+## Membership, subscription and payment management
+
+The complete approved specification is [docs/MEMBERSHIP-SUBSCRIPTION-PAYMENT-SPEC.md](docs/MEMBERSHIP-SUBSCRIPTION-PAYMENT-SPEC.md). It covers Free, PLUS, PRO, COACH, CLUB, ORGANISATION and FAMILY plans; Store and one-time purchases; Purchase Dashboard; subscriptions; payments, invoices and refunds; entitlements; family/gift membership; organisation billing; admin, analytics, security and launch gates. This is approved scope, not a claim that checkout or recurring payments are connected. Real payments remain blocked on provider selection/contracts, server verification, signed webhooks, pricing approval, tax/legal review and applicable Apple/Google policy review.
+
+## Master pending-work continuity register
+
+Use [docs/PENDING-WORK-CONTINUITY-REGISTER.md](docs/PENDING-WORK-CONTINUITY-REGISTER.md) at every development checkpoint. It retains Australia-first sports discovery, all sport categories, club/governance research, Smart Hybrid Auto-Update, account/staging/security work, live-sports rights, all existing modules and the newly approved Membership/Subscription/Payment scope. Items are not complete until evidence is recorded.
