@@ -31,7 +31,7 @@ const missing = { phone: 0, email: 0, url: 0, address: 0, region: 0, source: 0 }
 const duplicates = new Map();
 const stateCoverage = Object.create(null);
 const regionCoverage = Object.create(null);
-const statePattern = /\\b(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\\b/i;
+const statePattern = /\b(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b/i;
 const regionStateMap = {
   "Sydney Metro": "NSW",
   "Ballarat & Central Highlands": "VIC",
