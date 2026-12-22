@@ -58,7 +58,6 @@ All national references below are candidate matches to be verified. Rows with a 
 | Western Australian Ice Skating Association Inc | Ice skating | Ice Skating Australia | Candidate alignment |
 | Western Australian Ice Hockey Association Inc | Ice hockey | Ice Hockey Australia | Candidate alignment |
 | Western Australian Waveski Association Inc | Waveski | Surfing Australia or another discipline body — unresolved | Do not assign parent from name alone; verify sport governance |
-| West Australian Gliding Association Inc | Gliding | No direct ASC match confirmed in this crosswalk | Recreation / aviation sport association; check relevant national structure separately |
 | Recreational Trailbike Riders Association | Recreational trailbike riding | Motorcycling Australia Ltd — possible sport reference only | Participation / advocacy role may differ from motorcycling governance |
 | Westcycle Incorporated | Cycling participation / advocacy | AusCycling | Sector / participation organisation; do not assume governing-body affiliation |
 | WA 4WD Association (Inc) | Four-wheel driving | No direct ASC sport reference confirmed | Recreation association; classify separately from recognised sport governance |
@@ -78,9 +77,9 @@ All national references below are candidate matches to be verified. Rows with a 
 | West Australian Smallbore Rifle Association Inc | Smallbore rifle | Shooting Australia / relevant national discipline body — unresolved | Confirm discipline and national relationship |
 | Sporting Shooters Association of Australia WA Inc | Shooting | Shooting Australia — possible sport reference only | State branch of national membership body may not be equivalent to an ASC-recognised national governing body |
 | Sporting Clays Western Australia Inc | Sporting clays | Shooting Australia / relevant national discipline body — unresolved | Verify discipline-specific national governance |
-| Australian Sailing — WA Branch | Sailing | Australian Sailing | Same branch listing; retain a single entity record and resolve any duplicate source row |
 | Western Australian Ice Racing | Ice racing | Australian Ice Racing Inc | Candidate alignment; verify whether the WA group is a club/association or state body |
-| Western Australian Ice Skating Association Inc | Ice skating | Ice Skating Australia | Candidate alignment; verify source identity and current remit |
+
+| Australian Sailing — WA Branch | Sailing | Australian Sailing | WA branch is explicitly named; capture branch evidence and do not create a separate national duplicate |
 
 ## Classification rules
 
