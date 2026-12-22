@@ -45,7 +45,7 @@ def main():
 
         connection.execute(
             "INSERT INTO sports_data_sources(source_id,source_name,source_type,source_url,rights_status,created_at,updated_at) "
-            "VALUES('src-asc','Australian Sports Commission','government','https://www.sportaus.gov.au/','approved','2026-12-22','2026-12-22')"
+            "VALUES('src-asc','Australian Sports Commission','government','https://www.sportaus.gov.au/','review_pending','2026-12-22','2026-12-22')"
         )
         connection.execute(
             "INSERT INTO sports_data_sources(source_id,source_name,source_type,created_at,updated_at) "
@@ -58,6 +58,10 @@ def main():
         connection.execute(
             "INSERT INTO sports_entities(entity_id,entity_type,canonical_name,country_code,created_at,updated_at) "
             "VALUES('club-provisional-1','club','Example Cricket Club','AU','2026-12-22','2026-12-22')"
+        )
+        connection.execute(
+            "INSERT INTO sports_entities(entity_id,entity_type,canonical_name,country_code,created_at,updated_at) "
+            "VALUES('club-provisional-2','club','Example Cricket Club - Possible Match','AU','2026-12-22','2026-12-22')"
         )
         connection.execute(
             "INSERT INTO sports_source_records(source_record_id,source_id,entity_id,external_id,source_url,observed_at,checked_at,verification_state,confidence_score,raw_record_json,ingested_at) "
@@ -81,7 +85,7 @@ def main():
         )
         connection.execute(
             "INSERT INTO sports_entity_merge_reviews(merge_review_id,candidate_entity_id,survivor_entity_id,status,reason,evidence_source_record_id,created_at) "
-            "VALUES('merge-review-1','club-provisional-1','sport-cricket','pending','Possible duplicate; human review required','record-state-1','2026-12-22')"
+            "VALUES('merge-review-1','club-provisional-1','club-provisional-2','pending','Possible duplicate; human review required','record-state-1','2026-12-22')"
         )
 
         # Source IDs are namespaced: the same external ID can exist under two sources.
@@ -112,7 +116,12 @@ def main():
         expect_integrity_error(
             connection,
             "INSERT INTO sports_entity_merge_reviews(merge_review_id,candidate_entity_id,survivor_entity_id,status,reason,created_at) "
-            "VALUES('bad-merge','sport-cricket','sport-cricket','pending','Self merge','2026-12-22')"
+            "VALUES('bad-merge','sport-cricket','club-provisional-2','pending','Different entity types','2026-12-22')"
+        )
+        expect_integrity_error(
+            connection,
+            "INSERT INTO sports_entity_merge_reviews(merge_review_id,candidate_entity_id,survivor_entity_id,status,reason,created_at) "
+            "VALUES('bad-self-merge','club-provisional-1','club-provisional-1','pending','Self merge','2026-12-22')"
         )
         expect_integrity_error(
             connection,
@@ -128,7 +137,7 @@ def main():
         ).fetchone()
         if before != ('club-provisional-1','Example Cricket Club','provisional'):
             raise AssertionError("Provisional candidate was unexpectedly mutated by a merge review")
-        if connection.execute("SELECT COUNT(*) FROM sports_entities").fetchone()[0] != 2:
+        if connection.execute("SELECT COUNT(*) FROM sports_entities").fetchone()[0] != 3:
             raise AssertionError("Schema migration must not seed or import canonical entities")
 
         print("Unified sports data contract passed: migrations, namespaced source IDs, provenance, aliases, relationships, merge-review safety and immutable IDs.")
