@@ -53,6 +53,7 @@ class TestD1 {
   prepare(sql) {
     const db = this;
     const statement = {
+      sql,
       values: [],
       bind(...values) { this.values = values; return this; },
       async first() {
