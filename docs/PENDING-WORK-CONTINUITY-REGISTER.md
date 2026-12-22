@@ -207,8 +207,16 @@ A feature is production-complete only after its UX, API, data source/provider ri
 
 ## Session continuation update — 22 December 2026
 
-- [x] PR #20 merged: Western Australia sport governance candidate register. Merge commit: 425cbcf3edb9b72edc7a9f693cd7ba8b2089434e; required Site Quality, Secret Scanning and CodeQL checks passed on final head 456911001286bf02aa6c839f09701a80d8006f6a.
-- [ ] PR #22 Queensland national sport affiliation crosswalk remains under review. Secret Scanning and Site Quality passed; Analyze JavaScript (CodeQL) was still in progress at the latest check. Do not merge until all required checks pass.
-- [x] NSW national sport affiliation candidate crosswalk prepared on branch research/nsw-national-affiliation-crosswalk-v1. It uses the NSW recognised SSO/SSOD directory, broader NSW sport-finder leads and ASC national directory; all pairings are explicitly candidate-only pending direct affiliation evidence.
-- [ ] After NSW review, continue identity-level validation for ambiguous NSW entities and local/regional club-source coverage.
+- [x] PR #19 merged: preliminary South Australia national sport reference crosswalk. Merge commit: f08bc8f6a9dde20aeb2996a591a9f78ec4cb5b52. Site Quality, Secret Scanning and CodeQL passed on head 7c3db1f9df1362e07ec8390830b0e61c57072a57.
+- [x] PR #20 merged: Western Australia sport governance candidate register. Merge commit: 425cbcf3edb9b72edc7a9f693cd7ba8b2089434e. Site Quality, Secret Scanning and CodeQL passed on final head 456911001286bf02aa6c839f09701a80d8006f6a.
+- [ ] Queensland national sport affiliation candidate crosswalk prepared on branch research/queensland-national-affiliation-crosswalk-v2. All matches remain provisional; funded state-level organisation, Play On! provider status, QSport membership and ASC recognition are separate source relationships.
+- [ ] Continue NSW identity-level affiliation verification and state/regional association mapping after Queensland review.
+- Production Pages, Worker and D1 remain undeployed; no live-feed or payment provider has been activated.
+
+
+## Session continuation update — 22 December 2026
+
+- [x] PR #22 merged: Queensland national sport affiliation candidate crosswalk. Merge commit: ac68fa71293d91641691bcb9d89968629b824e54. CodeQL, Analyze JavaScript, Secret Scanning and Site Quality passed on head deaca90786ab9a140d0718c6e0cc359a241c5368.
+- [ ] PR #23 NSW national sport affiliation candidate crosswalk is open; Site Quality and Secret Scanning passed, Analyze JavaScript was still queued/in progress at latest check. Merge only after all required checks pass.
+- [ ] Continue identity-level verification of NSW entities with ambiguous legal names, aliases, overlapping discipline bodies and cross-jurisdiction remits; then improve regional and local club source coverage.
 - Production Pages, Worker and D1 remain undeployed; no live-feed or payment provider has been activated.
