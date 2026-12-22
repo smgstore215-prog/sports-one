@@ -8,8 +8,6 @@ import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
-globalThis.crypto = webcrypto;
-
 const workerSource = await readFile(new URL("../backend/worker.js", import.meta.url), "utf8");
 const workerUrl = "data:text/javascript;base64," + Buffer.from(workerSource).toString("base64");
 const workerModule = await import(workerUrl);
