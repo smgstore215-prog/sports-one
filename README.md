@@ -14,7 +14,7 @@ The integrated preview is in [demo/index.html](demo/index.html), with the search
 ## What's included
 
 - Responsive landing page for desktop and mobile\n- Responsive mobile-app design preview with five interactive screen layouts
-- Navigation to scores, news, fixtures, a searchable 51-category sport directory and platform services
+- Navigation to scores, news, fixtures, a searchable 140-entry sports directory across 10 categories, and platform services
 - Match-centre cards with clearly labelled illustrative/sample results
 - Fixture list with sport filters and date navigation
 - Football hub with featured Premier League, La Liga, Bundesliga, Serie A and Ligue 1 schedules/results plus a country-filtered football competition catalogue loaded from TheSportsDB; fixture timestamps carrying an explicit timezone are converted to the visitor's device timezone, while timezone-unspecified provider times remain labelled as provider time
@@ -120,9 +120,9 @@ SPORTS ONE is designed to support a worldwide audience over time, but current Di
 Planned global platform foundations: city-level discovery; timezone-aware fixtures; multilingual UI; international club/academy directories; provider coverage and attribution tracking; and privacy, consent and data-retention practices appropriate to launch markets. The football hub now retrieves the provider's available soccer league catalogue and lets visitors filter those listed competitions by the country value supplied by TheSportsDB. This is limited to the provider's current catalogue and does not guarantee fixtures, standings or complete national coverage for every listed competition. Prioritise one region at a time and verify local data and legal requirements before publishing listings or accepting personal enquiries.
 
 
-## Country discovery selector
+## Australia-only Discover Sports guard
 
-The homepage and sports directory include a country selector with a global view and 24 country choices. The selected preference is stored in the visitor's browser using local storage and is not synced across devices. It currently personalises the discovery context only: it does not change event API queries, convert fixture time zones, or claim country-specific live coverage. Fixture feeds remain provider-dependent, and the current club directory covers selected Australian regions and remains incomplete while verified regional directories are expanded. The sports directory also displays curated country-based sport-category suggestions for the selected country; selecting a suggestion filters the directory search only. These suggestions are discovery shortcuts, not official popularity rankings, local competition listings or proof of country-specific event-feed coverage.
+Discover Sports is currently restricted to Australia while Australian taxonomy, governing-body mapping, club discovery, competition sources and data-quality coverage are completed and reviewed. The sports directory contains 140 searchable entries across 10 categories, with Australia-only regional suggestions. Other-country discovery and global country selectors are not active. Do not reintroduce international discovery until the Australian coverage review is complete and explicitly accepted. A listed sport is not proof of verified local participation, a connected competition feed or live data coverage.
 
 
 ## Personal team watchlist
