@@ -169,3 +169,54 @@ A Blacktown local-directory result or a council customer-service contact is not 
 - [ ] Keep these leads outside the public directory until individual verification and duplicate review are complete.
 
 No candidate names above have been imported by this documentation update, no public count changed, and no canonical entity IDs or affiliation relationships were created.
+
+
+## NSW Parramatta and Sutherland Shire candidate leads — 22 December 2026
+
+These are additional **source-listed candidate leads** from official council pages. They are not SPORTS ONE imports and do not imply that every listed body is a local club. Council source labels and locations are retained where available; contact details are intentionally not copied into this research register.
+
+### City of Parramatta — candidate leads
+
+Official source: [City of Parramatta — Find a Sport Club](https://www.cityofparramatta.nsw.gov.au/community/sports-and-facilities/active-parramatta/find-a-sport-club). The council page groups local organisations by sport and provides club/location/contact columns. Candidate names transcribed from the page include:
+
+| Source category | Candidate names |
+|---|---|
+| AFL | Parramatta Lions Junior AFL Club |
+| Athletics | Parramatta City Athletics; North Rocks Carlingford Little Athletics Centre |
+| Baseball | Baulkham Hills Baseball Club; Carlingford Baseball Club; Tigers Baseball |
+| Football / soccer | Churches Football Association Sydney; Dundas United Soccer Club; Epping Eastwood Football Club; Epping Football Club; Ermington United Sports and Recreation Club; Granville Waratah Soccer Football Club; Newington Soccer Club; North Rocks Soccer Club Inc; Pendle Hill Football Club; Roselea Football Club; Rydalmere Football Club; Wentworth Point Sports Club Inc. |
+| Netball | Carlingford Netball Club; Carlingford Flames Netball Club; India Avenue Sports Club; St Gerard's Netball Club; St Andrews Netball Club; Starlights Netball Club |
+| Rugby union | Dundas Valley Junior Rugby Union Club; Epping Rugby Club; North Rocks Junior Rugby Union Club |
+| Softball | North Rocks Softball Club |
+| Touch football | Carlingford Cyclones Touch Football Association; Parramatta Touch Association Inc |
+
+**Classification cautions:** Churches Football Association Sydney and touch-football associations may be competition organisers rather than single teams; Wentworth Point Sports Club is multi-sport; Little Athletics Centre is a centre; junior/senior sections may share a parent organisation. Preserve distinct local entities only where direct evidence supports them.
+
+### Sutherland Shire — candidate leads and affiliation-only references
+
+Official source: [Sutherland Shire Council — Local sport clubs](https://www.sutherlandshire.nsw.gov.au/play-and-explore/sport/sports-clubs-near-you). The page mixes local associations with state and national governing bodies. Local/regional candidate leads include:
+
+- Cronulla Sutherland Minor League Baseball Association — baseball; association.
+- St George Baseball Association — baseball; regional association (verify exact jurisdictional remit before assigning it to Sutherland Shire).
+- Sutherland Shire Cricket Association — cricket; association.
+- Sutherland Shire Junior Cricket Association — cricket; junior association.
+- Sydney South Hockey Association — hockey; regional association (verify service area).
+- Sutherland Shire Netball Association — netball; association.
+- Cronulla Junior Rugby League — rugby league; junior competition/association pathway.
+- Southern Rugby Alliance — rugby union; regional alliance (verify whether a separate operating entity).
+- Sutherland Shire Oztag — Oztag; local organisation/competition.
+- Sutherland Shire Football Association — football; association.
+- Sutherland Shire Softball Association — softball; association.
+
+The same council page lists state/national references such as AFL NSW/ACT, Athletics NSW, Archery NSW, Basketball NSW, Cricket NSW, AusCycling, Golf NSW, Hockey NSW, Netball NSW, Paddle NSW, NSW Rugby League, NSW Rugby Union, Football NSW, NSW Softball, Tennis NSW, NRL Touch Football NSW, Volleyball NSW and NSW Triathlon. These are **governance/affiliation context only**, not local club candidates; do not import them as Sutherland local clubs.
+
+### Verification controls
+
+1. Cross-match candidate names against the existing directory and earlier council candidate leads, including Inner West, Blacktown, Parramatta and Waverley.
+2. Confirm each organisation's own official web presence and physical/local operating area; a council-listed venue is not necessarily its postal address or legal base.
+3. Keep associations, competition organisers, junior centres, multi-sport clubs and governing bodies in distinct entity classes.
+4. Where a regional body spans multiple LGAs, do not assign it exclusively to Sutherland Shire without direct evidence.
+5. Do not copy personal contact names or phone numbers into the candidate register; use official organisation contact routes only after record-level verification.
+6. Do not create or publish records until deduplication, current-status, locality and source-rights checks are complete.
+
+No club records imported or modified; no public directory count changed; no canonical IDs or affiliation edges created.
