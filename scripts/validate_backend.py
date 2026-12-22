@@ -88,6 +88,7 @@ required_auth_checks = [
     "async function handleRoleReviewApi(request, env, cors, url)",
     'url.pathname === "/api/admin/role-requests"',
     "role.request.approved",
+    "protected_role.role_key IN ('platform_admin','super_admin')",
     "role.request.rejected",
     "role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at, expires_at, revoked_at)",
     "organization_role_reviewer_delegations",
@@ -777,7 +778,7 @@ try:
         "AND (role_requests.requested_scope='global' OR EXISTS (SELECT 1 FROM organization_memberships membership "
         "WHERE membership.user_id=role_requests.user_id AND membership.organization_id=role_requests.organization_id AND membership.membership_status='active')) "
         "AND role_requests.user_id <> ? "
-        "AND role_requests.role_id NOT IN ('platform_admin','super_admin') "
+        "AND NOT EXISTS (SELECT 1 FROM platform_roles protected_role WHERE protected_role.id=role_requests.role_id AND protected_role.role_key IN ('platform_admin','super_admin')) "
         "AND NOT EXISTS (SELECT 1 FROM role_assignment_scopes active_scope WHERE active_scope.user_id=role_requests.user_id "
         "AND active_scope.role_id=role_requests.role_id "
         "AND active_scope.scope_type=CASE role_requests.requested_scope WHEN 'global' THEN 'global' ELSE 'organization' END "
