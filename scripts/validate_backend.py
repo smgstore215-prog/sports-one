@@ -434,6 +434,23 @@ try:
         "UPDATE role_requests SET status='cancelled', reviewed_at=?, updated_at=? WHERE id='request-1'",
         ("2026-01-04", "2026-01-04")
     )
+    cancellation_audit_sql = (
+        "INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) "
+        "SELECT ?, ?, 'role.request.cancelled', 'role_request', ?, 'success', ?, '{}' "
+        "WHERE EXISTS (SELECT 1 FROM role_requests WHERE id = ? AND user_id = ? AND status = 'cancelled' AND reviewed_at = ? AND updated_at = ?)"
+    )
+    connection.execute(
+        cancellation_audit_sql,
+        ("audit-cancel-1", "user-1", "request-1", "2026-01-04", "request-1", "user-1", "2026-01-04", "2026-01-04")
+    )
+    if connection.execute("SELECT COUNT(*) FROM security_audit_events WHERE action='role.request.cancelled'").fetchone()[0] != 1:
+        raise AssertionError("successful role request cancellation audit was not recorded")
+    connection.execute(
+        cancellation_audit_sql,
+        ("audit-cancel-duplicate", "user-1", "request-1", "2026-01-05", "request-1", "user-1", "2026-01-05", "2026-01-05")
+    )
+    if connection.execute("SELECT COUNT(*) FROM security_audit_events WHERE action='role.request.cancelled'").fetchone()[0] != 1:
+        raise AssertionError("unsuccessful role request cancellation must not write a success audit")
     connection.execute(
         "INSERT INTO role_requests (id, user_id, role_id, requested_scope, created_at, updated_at) "
         "VALUES (?, ?, ?, 'global', ?, ?)",
