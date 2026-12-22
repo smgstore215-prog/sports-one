@@ -710,6 +710,113 @@ try:
     ).fetchone()
     if regranted != ("2026-01-08", None):
         raise AssertionError("regrant did not reactivate the exact revoked scope")
+
+    # Exercise reviewer approval eligibility and the role-grant/audit transaction
+    # against SQLite using the same state predicates as the Worker.
+    connection.execute(
+        "INSERT INTO role_requests (id, user_id, role_id, requested_scope, created_at, updated_at) "
+        "VALUES (?, ?, ?, 'global', ?, ?)",
+        ("request-approve", "user-2", "coach", "2026-02-01", "2026-02-01")
+    )
+    approval_now = "2026-02-02T00:00:00Z"
+    approval_sql = (
+        "UPDATE role_requests SET status='approved', reviewed_by=?, reviewed_at=?, updated_at=? "
+        "WHERE id=? AND status='pending' "
+        "AND EXISTS (SELECT 1 FROM platform_users applicant WHERE applicant.id=role_requests.user_id AND applicant.account_status='active') "
+        "AND (role_requests.requested_scope='global' OR EXISTS (SELECT 1 FROM organization_memberships membership "
+        "WHERE membership.user_id=role_requests.user_id AND membership.organization_id=role_requests.organization_id AND membership.membership_status='active')) "
+        "AND role_requests.user_id <> ? "
+        "AND role_requests.role_id NOT IN ('platform_admin','super_admin') "
+        "AND NOT EXISTS (SELECT 1 FROM role_assignment_scopes active_scope WHERE active_scope.user_id=role_requests.user_id "
+        "AND active_scope.role_id=role_requests.role_id "
+        "AND active_scope.scope_type=CASE role_requests.requested_scope WHEN 'global' THEN 'global' ELSE 'organization' END "
+        "AND active_scope.scope_id=CASE role_requests.requested_scope WHEN 'global' THEN '' ELSE role_requests.organization_id END "
+        "AND active_scope.revoked_at IS NULL AND (active_scope.expires_at IS NULL OR active_scope.expires_at > ?))"
+    )
+    approved = connection.execute(
+        approval_sql, ("user-1", approval_now, approval_now, "request-approve", "user-1", approval_now)
+    )
+    if approved.rowcount != 1:
+        raise AssertionError("eligible reviewer could not approve a pending role request")
+    connection.execute(
+        "INSERT OR IGNORE INTO user_role_assignments (user_id, role_id, granted_by, granted_at) "
+        "SELECT user_id, role_id, ?, ? FROM role_requests WHERE id=? AND status='approved' AND reviewed_by=? AND reviewed_at=?",
+        ("user-1", approval_now, "request-approve", "user-1", approval_now)
+    )
+    connection.execute(
+        "INSERT INTO role_assignment_scopes (user_id, role_id, scope_type, scope_id, granted_at, expires_at, revoked_at) "
+        "SELECT request.user_id, request.role_id, 'global', '', ?, NULL, NULL FROM role_requests request "
+        "JOIN user_role_assignments assignment ON assignment.user_id=request.user_id AND assignment.role_id=request.role_id "
+        "WHERE request.id=? AND request.status='approved' AND request.reviewed_by=? AND request.reviewed_at=? "
+        "ON CONFLICT(user_id, role_id, scope_type, scope_id) DO UPDATE SET granted_at=excluded.granted_at, expires_at=NULL, revoked_at=NULL",
+        (approval_now, "request-approve", "user-1", approval_now)
+    )
+    connection.execute(
+        "INSERT INTO security_audit_events (id, actor_user_id, action, target_type, target_id, outcome, occurred_at, metadata_json) "
+        "SELECT ?, ?, 'role.request.approved', 'role_request', ?, 'success', ?, '{}' "
+        "WHERE EXISTS (SELECT 1 FROM role_requests WHERE id=? AND status='approved' AND reviewed_by=? AND reviewed_at=?)",
+        ("audit-approve-1", "user-1", "request-approve", approval_now, "request-approve", "user-1", approval_now)
+    )
+    approved_scope = connection.execute(
+        "SELECT scope_type, scope_id, revoked_at FROM role_assignment_scopes WHERE user_id='user-2' AND role_id='coach' AND scope_type='global'"
+    ).fetchone()
+    if approved_scope != ("global", "", None):
+        raise AssertionError("approval did not create the matching active role scope")
+    if connection.execute(
+        "SELECT COUNT(*) FROM security_audit_events WHERE action='role.request.approved' AND target_id='request-approve'"
+    ).fetchone()[0] != 1:
+        raise AssertionError("approved role request audit event was not recorded")
+
+    connection.execute(
+        "INSERT INTO role_requests (id, user_id, role_id, requested_scope, created_at, updated_at) "
+        "VALUES (?, ?, ?, 'global', ?, ?)",
+        ("request-self-review", "user-1", "athlete", "2026-02-03", "2026-02-03")
+    )
+    self_review = connection.execute(
+        approval_sql, ("user-1", approval_now, approval_now, "request-self-review", "user-1", approval_now)
+    )
+    if self_review.rowcount != 0:
+        raise AssertionError("self-review must not transition a pending request")
+
+    connection.execute(
+        "INSERT INTO role_requests (id, user_id, role_id, requested_scope, organization_id, created_at, updated_at) "
+        "VALUES (?, ?, ?, 'organization', ?, ?, ?)",
+        ("request-inactive-membership", "user-2", "referee", "org-1", "2026-02-04", "2026-02-04")
+    )
+    connection.execute(
+        "UPDATE organization_memberships SET membership_status='inactive' "
+        "WHERE organization_id='org-1' AND user_id='user-2'"
+    )
+    inactive_membership = connection.execute(
+        "UPDATE role_requests SET status='approved', reviewed_by=?, reviewed_at=?, updated_at=? "
+        "WHERE id=? AND status='pending' AND EXISTS (SELECT 1 FROM platform_users applicant "
+        "WHERE applicant.id=role_requests.user_id AND applicant.account_status='active') "
+        "AND EXISTS (SELECT 1 FROM organization_memberships membership WHERE membership.user_id=role_requests.user_id "
+        "AND membership.organization_id=role_requests.organization_id AND membership.membership_status='active') "
+        "AND role_requests.user_id <> ?",
+        ("user-1", approval_now, approval_now, "request-inactive-membership", "user-1")
+    )
+    if inactive_membership.rowcount != 0:
+        raise AssertionError("organization role approval must fail after applicant membership becomes inactive")
+    connection.execute(
+        "UPDATE organization_memberships SET membership_status='active' "
+        "WHERE organization_id='org-1' AND user_id='user-2'"
+    )
+    connection.execute(
+        "INSERT INTO role_requests (id, user_id, role_id, requested_scope, created_at, updated_at) "
+        "VALUES (?, ?, ?, 'global', ?, ?)",
+        ("request-rejected", "user-2", "referee", "2026-02-05", "2026-02-05")
+    )
+    connection.execute(
+        "UPDATE role_requests SET status='rejected', reviewed_by=?, reviewed_at=?, updated_at=? "
+        "WHERE id=? AND status='pending' AND user_id <> ?",
+        ("user-1", approval_now, approval_now, "request-rejected", "user-1")
+    )
+    if connection.execute(
+        "SELECT COUNT(*) FROM user_role_assignments WHERE user_id='user-2' AND role_id='referee'"
+    ).fetchone()[0] != 0:
+        raise AssertionError("rejected role request must not create a role assignment")
+
     print("Validated D1 migrations, identity/JWT guards, role lifecycle transitions, scoped assignments and least-privilege seeds.")
 except (sqlite3.Error, AssertionError) as exc:
     print("ERROR: D1 migration validation failed:", exc)
