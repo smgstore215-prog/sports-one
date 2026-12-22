@@ -17,7 +17,7 @@ const arrayStart = html.indexOf("[", start + marker.length - 1);
 const arrayEnd = html.indexOf("\n];", arrayStart);
 if (arrayStart < 0 || arrayEnd < 0) throw new Error("Could not locate the complete listings array.");
 
-const listings = vm.runInNewContext("(" + html.slice(arrayStart, arrayEnd + 2) + ")");
+const listings = vm.runInNewContext("(" + html.slice(arrayStart, arrayEnd + 2) + ")", { URL });
 if (!Array.isArray(listings) || listings.length === 0) throw new Error("Listings array is empty or invalid.");
 
 const required = ["name", "type", "sport", "area", "summary"];
