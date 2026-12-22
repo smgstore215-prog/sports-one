@@ -26,6 +26,7 @@ For Victorian club discovery, cross-check state bodies and council directories, 
 The app taxonomy should support all of the following categories and variants. Categories can be grouped for navigation, but the underlying sport identity should remain distinct so filters, club records, competitions, athletes and results are not incorrectly merged.
 
 ### Team and field sports
+- Archery (target and field disciplines)
 - Australian rules football (AFL)
 - Baseball
 - Basketball
@@ -64,6 +65,8 @@ The app taxonomy should support all of the following categories and variants. Ca
 - Bocce
 
 ### Athletics, endurance and multi-discipline
+- Sport climbing (lead, boulder and speed)
+- Skipping / jump rope
 - Athletics / track and field
 - Road running and cross-country
 - Marathon and trail running
