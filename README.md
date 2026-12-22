@@ -189,3 +189,8 @@ The helper supports conditional ETag refreshes, component callbacks, visibility-
 
 
 Australia directory research sources and data-entry rules are tracked in [docs/AUSTRALIA-CLUBS-SOURCE-REGISTER.md](docs/AUSTRALIA-CLUBS-SOURCE-REGISTER.md). The current directory includes a first Melbourne Metro import batch from an official local-council source; this remains a starter directory, not a complete or independently verified statewide register.
+
+
+## Australia-wide sports category coverage
+
+See [SPORTS ONE — Australia-first sports category coverage](docs/SPORTS-CATEGORY-COVERAGE-AUSTRALIA.md) for the master sports taxonomy, national/state source hierarchy, per-sport coverage checklist and Australia-first delivery sequence. This is a coverage plan, not a claim that every sport already has verified clubs or live data.
