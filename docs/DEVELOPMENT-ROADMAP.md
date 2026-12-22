@@ -82,3 +82,16 @@ A feature is complete only when its UX, API, data source, permissions, tests, mo
 - Integrated the onboarding checks into `scripts/validate_backend.py`, so the existing validation entry point runs both backend checks and onboarding prototype checks.
 - Corrected the prototype's review-confirmation checkbox label association.
 - These are static source checks, not a substitute for real browser, assistive-technology or identity-provider testing. Run `python3 scripts/validate_backend.py` in CI and record the result before merge.
+
+
+## Workstream 9 — Membership, subscriptions and commerce (newly approved)
+- Product catalogue and versioned plan/feature/entitlement matrix for Free, PLUS, PRO, COACH, CLUB, ORGANISATION and FAMILY.
+- Store, plan comparison, product detail, one-time purchases and transparent checkout states.
+- Purchase Dashboard, subscriptions, memberships, payment history, receipts and invoices.
+- Provider selection and contracts, server-side verification, signed/idempotent webhooks and transaction ledger.
+- Subscription lifecycle, refunds/disputes, entitlement engine and cross-platform access.
+- Family/gift/junior protections and Coach/Club/Organisation billing.
+- Admin catalogue, finance, support, audit, reconciliation and business analytics.
+- Australian consumer, privacy, GST, payment-provider and Apple/Google policy review before real payments.
+
+See [MEMBERSHIP-SUBSCRIPTION-PAYMENT-SPEC.md](MEMBERSHIP-SUBSCRIPTION-PAYMENT-SPEC.md) and track every unfinished task in [PENDING-WORK-CONTINUITY-REGISTER.md](PENDING-WORK-CONTINUITY-REGISTER.md). Payment provider selection, real billing and paid entitlements remain blocked until the stated launch gates pass.
