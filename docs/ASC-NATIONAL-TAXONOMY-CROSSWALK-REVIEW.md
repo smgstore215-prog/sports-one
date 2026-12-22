@@ -125,7 +125,7 @@ These are scope-level candidates based on the ASC directory's published sport fi
 
 The following taxonomy labels were not confidently mapped to a distinct ASC directory sport scope in this first pass, or require a separate discipline/role check. This is a research queue, **not** a claim that no Australian governing organisation exists:
 
-- Racquetball; Beach Volleyball; Handball (confirm exact discipline naming); Ultimate / Flying Disc (ASC uses Flying Disc); Water Skiing and Wakeboarding (both have a grouped entry).
+- Racquetball; Beach Volleyball (confirm whether it is explicitly included within Volleyball Australia's current scope).
 - Road Running, Cross Country, Trail Running, Marathon and Race Walking (discipline coverage under Athletics needs confirmation).
 - Powerlifting; Brazilian Jiu-Jitsu; Traditional Martial Arts; Kickboxing (WAKO scope); target disciplines under Shooting.
 - Trampoline, Rhythmic Gymnastics, Artistic Gymnastics and Acrobatic Gymnastics (discipline coverage under Gymnastics).
