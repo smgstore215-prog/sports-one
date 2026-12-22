@@ -47,3 +47,5 @@ jobs:
           node scripts/test_sports_directory.mjs
           node scripts/audit_clubs_directory.mjs
           node scripts/test_club_quality_audit.mjs
+      - name: Test Smart Hybrid Auto-Update client
+        run: node scripts/test_smart_updates.mjs
