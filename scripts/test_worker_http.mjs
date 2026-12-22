@@ -193,4 +193,51 @@ await check("invalid signed-in identity without reviewer capability sees no glob
   assert.deepEqual(result.payload, { requests: [] });
 });
 
+
+await check("reviewer cannot revoke their own role assignment", async () => {
+  const DB = new TestD1();
+  const result = await call("/api/admin/role-assignments/revoke", {
+    token: grantToken, method: "POST",
+    body: { targetUserId: "reviewer-1", roleKey: "coach", scopeType: "global", scopeId: "" }, DB
+  });
+  assert.equal(result.response.status, 403);
+  assert.equal(DB.batchCalls.length, 0);
+});
+await check("privileged platform role revocation is blocked from normal workflow", async () => {
+  const DB = new TestD1();
+  const result = await call("/api/admin/role-assignments/revoke", {
+    token: grantToken, method: "POST",
+    body: { targetUserId: "athlete-2", roleKey: "super_admin", scopeType: "global", scopeId: "" }, DB
+  });
+  assert.equal(result.response.status, 403);
+  assert.equal(DB.batchCalls.length, 0);
+});
+await check("organization reviewer cannot delegate to themselves", async () => {
+  const DB = new TestD1();
+  const result = await call("/api/admin/organizations/org-1/role-reviewers", {
+    token: grantToken, method: "POST",
+    body: { reviewerUserId: "reviewer-1", canReview: true, canGrant: false, canRevoke: false }, DB
+  });
+  assert.equal(result.response.status, 400);
+  assert.equal(DB.batchCalls.length, 0);
+});
+await check("delegation cannot grant without review permission", async () => {
+  const DB = new TestD1();
+  const result = await call("/api/admin/organizations/org-1/role-reviewers", {
+    token: grantToken, method: "POST",
+    body: { reviewerUserId: "reviewer-2", canReview: false, canGrant: true, canRevoke: false }, DB
+  });
+  assert.equal(result.response.status, 400);
+  assert.equal(DB.batchCalls.length, 0);
+});
+await check("expired organization delegation is rejected before database writes", async () => {
+  const DB = new TestD1();
+  const result = await call("/api/admin/organizations/org-1/role-reviewers", {
+    token: grantToken, method: "POST",
+    body: { reviewerUserId: "reviewer-2", canReview: true, canGrant: false, canRevoke: false, expiresAt: "2000-01-01T00:00:00.000Z" }, DB
+  });
+  assert.equal(result.response.status, 400);
+  assert.equal(DB.batchCalls.length, 0);
+});
+
 process.stdout.write("\n" + passed + " Worker HTTP contract tests passed (D1 is a deterministic test double).\n");
