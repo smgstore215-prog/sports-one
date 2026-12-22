@@ -264,3 +264,46 @@ Official source: [City of Canada Bay — Find a sports club](https://www.canadab
 - [ ] Confirm current official website/contact route and source rights before any import; leave unverified fields empty.
 
 No club records imported or modified, no public directory count changed, and no canonical IDs or affiliation edges created.
+
+
+### City of Canada Bay additional candidate leads — 22 December 2026
+
+Additional organisations listed by the City of Canada Bay on its official [Find a sports club](https://www.canadabay.nsw.gov.au/lifestyle/sports-and-recreation/find-a-sports-club) page and its [Clubs and leisure groups](https://www.canadabay.nsw.gov.au/lifestyle/sports-and-recreation/clubs-societies-and-social-leisure-groups) page. The council pages are discovery sources, not proof of current incorporation, operating status, legal identity or source reuse rights. These are documentation-only leads; do not import until organisation-level verification and deduplication are complete.
+
+| Sport / source section | Candidate lead | Classification and verification note |
+|---|---|---|
+| Baseball | Concord 'Comets' Baseball Club | Concord West postal address; local baseball club candidate. |
+| Baseball | Five Dock Falcons Baseball Club | Source gives Haberfield postal address; verify actual home ground and Canada Bay operating footprint. |
+| Cricket | Yaralla Cricket Club 1891 Inc. | Drummoyne postal address; local cricket club candidate; verify current status and official contact route. |
+| Cricket | Concord Briars Cricket — Junior Cricket & Men's Park Cricket | Concord; likely related to Briars/Burwood Briars umbrella; resolve parent/section identity before separate records. |
+| Cricket | Burwood Briars Cricket — Senior Cricket | Concord; likely related to Concord Briars/Briars Sports; resolve parent/section identity before separate records. |
+| Cricket | Inner West Harbour Junior Cricket Association | Putney postal address; association, not a club; verify actual member-club footprint. |
+| Cricket | NSW Churches Cricket Union Inc. | Ermington postal address and statewide name; statewide union, not a Canada Bay local club. |
+| Touch football | Balmain Touch Football Association | Five Dock address; association, not an individual club. |
+| Rowing | Abbotsford Rowing Club | Abbotsford; local rowing club candidate. |
+| Rowing | Drummoyne Rowing Club | Drummoyne; local rowing club candidate. |
+| Rowing | Sydney Rowing Club | Abbotsford; local rowing club candidate; check existing directory and legal name. |
+| Sailing | Abbotsford Sailing Club | Abbotsford Point; local sailing club candidate. |
+| Sailing | Dobroyd Aquatic Club Inc. | Rodd Point; aquatic/sailing club candidate. |
+| Sailing | Drummoyne Sailing Club | Drummoyne; local sailing club candidate. |
+| Dragon boat | Sydney Dragon Boat Association | Rhodes source location; association, not an individual club. |
+| Rugby league | Concord Burwood United Junior Rugby League | Concord; junior club candidate; check relationship to any district association. |
+| Rugby league | Five Dock RSL Junior Rugby League | Croydon postal address; verify actual operating ground and LGA footprint. |
+| Rugby league | Balmain District Junior Rugby League | North Strathfield postal address; district association/competition body, not necessarily a club. |
+| Rugby union | Briars Rugby Union — Junior, Senior and Women's Rugby | Concord; multiple sections likely under one parent organisation. |
+| Rugby union | Drummoyne District Rugby Football Club | Drummoyne; local club candidate. |
+| Rugby union | West Harbour Rugby Club | Burwood postal address; verify home ground and Canada Bay operating footprint. |
+| Rugby union | Wests Juniors Rugby Union | Concord; junior section; resolve parent-club relationship. |
+| Water polo | Drummoyne Water Polo Club | Drummoyne Swimming Centre venue; local water polo club candidate, not the swimming centre operator. |
+| AFL | Canada Bay Cannons Youth AFL | Club alliance formed by Drummoyne Power Junior AFL and Concord Giants; treat as alliance/program, not automatically a third independent club record. Its official site describes the alliance and home grounds. |
+
+The council's 2026 directory also names Concord Bowlo, The Home Grounds / Five Dock Bowling Club, Greenlees Park Bowling Club, Barnwell Park Golf Club, Concord Golf Club and Massey Park Golf Club. Treat these as additional bowling/golf candidates and compare against existing club records and the council's sport directory before creating any entries; names may represent trading names, venues or clubs within a shared operator.
+
+**Exclusions / classification controls:** Five Dock Leisure Centre, Cabarita and Drummoyne Swimming Centres, Rhodes Recreation Centre, Concord Oval Recreation Centre, golf courses, tennis centres/courts and other facilities are venues or service providers, not club records merely because they host sport. Canada Bay Bicycle User Group, cycling learn-to-ride programs, scout groups, Girl Guides, social/probus/choir groups and general leisure societies require scope review rather than automatic inclusion as sports clubs. The council's disabled-sport listing is a regional service/body and needs entity and geographic-scope verification.
+
+- [ ] Compare every additional lead with the existing starter directory and all NSW council candidate lists using aliases, website/domain, sport, suburb, parent/section and incorporation identity.
+- [ ] Verify current official identity, operating venue and LGA footprint where the council lists a postal address outside Canada Bay.
+- [ ] Confirm association, alliance, academy, program and junior/senior section relationships; do not create duplicate canonical entities.
+- [ ] Check source rights and capture provenance before import; leave unsupported contact fields empty.
+
+No club records imported or modified, no public directory count changed, and no canonical IDs or affiliation edges created.
