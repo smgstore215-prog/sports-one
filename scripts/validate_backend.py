@@ -12,6 +12,17 @@ if not worker.is_file():
     sys.exit(1)
 
 worker_source = worker.read_text(encoding="utf-8")
+node_check = subprocess.run(
+    ["node", "--check", str(worker)],
+    cwd=ROOT,
+    text=True,
+    capture_output=True,
+)
+if node_check.returncode:
+    print("ERROR: Cloudflare Worker JavaScript syntax check failed:")
+    print(node_check.stderr or node_check.stdout)
+    sys.exit(1)
+print("Validated Cloudflare Worker JavaScript syntax.")
 required_auth_checks = [
     'const issuer = env.CF_ACCESS_TEAM_DOMAIN.replace(/\\/+$/, "");',
     "claims.iss !== issuer",
