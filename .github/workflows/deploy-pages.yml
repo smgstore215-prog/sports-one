@@ -5,6 +5,12 @@ on:
     branches:
       - feature/sports-one-master-scope-ui-v1
   workflow_dispatch:
+    inputs:
+      confirm_production_deploy:
+        description: 'Confirm that the current reviewed build is approved for public GitHub Pages deployment.'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,6 +23,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_production_deploy == true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
