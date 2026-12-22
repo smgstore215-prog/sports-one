@@ -26,7 +26,6 @@ For Victorian club discovery, cross-check state bodies and council directories, 
 The app taxonomy should support all of the following categories and variants. Categories can be grouped for navigation, but the underlying sport identity should remain distinct so filters, club records, competitions, athletes and results are not incorrectly merged.
 
 ### Team and field sports
-- Archery (target and field disciplines)
 - Australian rules football (AFL)
 - Baseball
 - Basketball
@@ -49,6 +48,8 @@ The app taxonomy should support all of the following categories and variants. Ca
 - Floorball
 
 ### Racquet, cue and precision sports
+- Archery (target and field disciplines)
+- Golf
 - Badminton
 - Tennis
 - Padel
@@ -152,6 +153,9 @@ The app taxonomy should support all of the following categories and variants. Ca
 
 ### Inclusive, adaptive and community participation
 - Para-sport and disability sport
+- Para-athletics, para-swimming and para-cycling pathways
+- Wheelchair tennis
+- Wheelchair rugby
 - Wheelchair basketball
 - Wheelchair rugby
 - Wheelchair tennis
