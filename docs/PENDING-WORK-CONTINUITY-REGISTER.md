@@ -240,3 +240,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] Review and merge the refreshed NSW local-club source-register PR after required checks pass.
 - [ ] Continue identity-level evidence verification and regional NSW club candidate extraction only after source-by-source deduplication.
 - Discover Sports remains Australia-only. No production deployment, remote D1 migration, real payments or live-feed activation occurred.
+
+
+## UI rendering correction — 22 December 2026
+
+- [x] PR #27 merged: NSW local-club source register expansion; merge commit 073a312eba6df17b683952c0d214a23ff6efe57b. Required CodeQL, JavaScript analysis, Site Quality and Secret Scanning checks passed.
+- [x] Identified the visible literal \\n artifacts in sports.html between the Victoria club-directory card, Australia-first build-plan note and platform-services section. The source contained escaped newline text in HTML markup rather than actual line breaks.
+- [ ] Corrected sports.html on branch fix/sports-page-literal-newlines; awaiting CI review before merge.
+- No club records imported, no public directory count changed, and Australia-only discovery preserved. No production deployment performed.
