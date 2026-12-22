@@ -132,8 +132,8 @@ The Worker now includes an initial authenticated account slice backed by the sec
 | GET | `/api/v1/me/role-requests` | Read the signed-in user's role request history |
 | POST | `/api/v1/me/role-requests` | Submit a self-service role request (no access is granted) |
 | POST | `/api/v1/me/role-requests/{requestId}/cancel` | Cancel the signed-in user's own pending request |
-| GET | `/api/admin/role-requests?status=pending` | Group-gated reviewer queue |
-| POST | `/api/admin/role-requests/{requestId}/review` | Group-gated approval/rejection; approval requires separate grant group |
+| GET | `/api/admin/role-requests?status=pending` | Platform reviewer group or exact-organization delegation |
+| POST | `/api/admin/role-requests/{requestId}/review` | Platform reviewer/grant groups or exact-organization review/grant delegation |
 | POST | `/api/admin/role-assignments/revoke` | Revoke one exact role scope; platform revoke group or exact-organization delegated revoker |
 | POST | `/api/admin/organizations/{organizationId}/role-reviewers` | Active organization owner/admin delegates or revokes scoped reviewer capabilities |
 
@@ -158,8 +158,8 @@ This is an initial account foundation, not a complete production identity platfo
 
 The reviewer endpoints require these Cloudflare Worker environment variables, set to Cloudflare Access group UUIDs:
 
-- `AUTH_ACCESS_ROLE_REVIEW_GROUP_ID`: group allowed to view the review queue and reject requests.
-- `AUTH_ACCESS_ROLE_GRANT_GROUP_ID`: separate group required in addition to the reviewer group to approve and grant a non-platform-admin role.
+- `AUTH_ACCESS_ROLE_REVIEW_GROUP_ID`: platform group allowed to view the platform review queue and reject platform-scoped requests.
+- `AUTH_ACCESS_ROLE_GRANT_GROUP_ID`: separate group required in addition to the platform reviewer group to approve and grant a non-platform-admin role.
 
 Platform-level reviewer operations require the configured group IDs in the verified Access JWT `groups` claim. Platform approval additionally requires the separate grant group; platform revocation requires the separate revoke group. Never configure these values from client input. Organization-scoped review can instead be delegated by an active organization owner/admin through the scoped delegation endpoint; that capability is checked against the live D1 delegation record and its expiry/revocation state. `platform_admin` and `super_admin` role requests cannot be approved through this endpoint.
 
