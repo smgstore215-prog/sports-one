@@ -97,3 +97,75 @@ The following official local-government directories are approved as **discovery 
 6. Compare against existing records by exact name, aliases, locality, sport and website before import. Similar names, junior/senior teams and district associations may be distinct entities.
 7. Import only after confirming current existence, NSW locality, organisation type and evidence-backed contact details. Leave unknown fields empty.
 8. Do not use page result totals as SPORTS ONE coverage counts. This source register update does not import records or change the published club count.
+
+
+## NSW council-directory candidate leads — Inner West and Blacktown (22 December 2026)
+
+The following names were transcribed as **candidate leads only** from the councils' current public directory pages. Inclusion means the council page lists the name; it does not establish current operational status, a club's legal identity, a usable venue address, or permission to republish contact details. These are not SPORTS ONE imports.
+
+### Inner West Council — candidate leads
+
+Official source: [Inner West Council — Sporting Clubs](https://www.innerwest.nsw.gov.au/sport-and-recreation/sporting-clubs). The council states these are independent groups, not affiliated with Council, and the page was last updated 6 November 2026. Names below retain the council's labels; categories are source headings, not canonical SPORTS ONE taxonomy.
+
+| Council category | Candidate names |
+|---|---|
+| AFL | Balmain Tigers AFC; Leichhardt Cygnets Junior AFC; Newtown Breakaways AFC; Newtown Swans Junior AFC; Inner West Magpies Junior AFC |
+| Athletics | Balmain Little Athletics Club; Balance Tri Club |
+| Badminton | Dulwich Hill Badminton Club; PCYC Marrickville; Zealcon Badminton Club |
+| Basketball | Dulwich Hill Newtown Basketball Club; Marrickville Spirit Basketball Club; PCYC Marrickville |
+| Boxing | PCYC Balmain |
+| Canoeing and kayaking | River Canoe Club |
+| Cricket | Canterbury and Western Suburbs Cricket Association; ACC Cricket Club Inc; Balmain South Sydney Cricket Club; Cricketers Club of New South Wales; Iron Cove & Balmain Districts Tigers Cricket Club; Leichhardt Wanderers CC; Marrickville Cricket Club; Randwick Petersham Cricket Club; Summer Hill Cricket Club; Sydney Cricket Club; Western Suburbs District Cricket Club; Universities Women's Cricket Club |
+| Croquet | Cooks River Croquet Club; Marrickville Croquet Club Inc |
+| Fencing | Marrickville Marauders Fencing Club |
+| Football | APIA Leichhardt FC; APIA Leichhardt Tigers Junior FC; Ashfield Pirates FC; Balmain and District FC; Burwood Football Club; Dulwich Hill Football Club; Flying Bats Women's Football Club; Fraser Park Football Club; Inner West Hawks FC; Leichhardt Saints; Marrickville Football Club; Sydney Rangers FC |
+| Golf | Marrickville Golf Sporting and Community Club |
+| Gymnastics | PCYC Glebe-Leichhardt; The Gymnastics Revolution |
+| Hockey | Glebe Hockey Club |
+| Lawn bowls | Ashfield Bowling Club; Balmain Bowling Club; Gladstone Park Bowling Club; Leichhardt Bowling Club; Marrickville Bowling Club; Petersham Bowling Club; Pratten Park Bowling Club; Western Suburbs Bowling Club |
+| Netball | Balmain Wolverines Netball Club; Tigers Netball Club; City of Sydney Netball Association; Haberfield Netball Club Inc; Inner West Netball Association; Leichhardt Wanderers Netball; Summer Hill Lakers Netball Club |
+| Orienteering | Uringa Orienteers |
+| Roller derby / roller hockey | Inner West Roller Derby League; Street Roller Hockey League |
+| Rowing | Balmain Rowing Club; Leichhardt Rowing Club; UTS Rowing Club |
+| Rugby league | Balmain & District Junior Rugby League; Balmain Tigers RLFC; Balmain PCYC Junior Rugby League FC; Leichhardt Juniors Rugby League FC; Leichhardt Wanderers; Marrickville RSL Kings & Queens RLFC; Newtown Jets RLFC; Newtown Junior Jets JRLFC; South Sydney Junior Rugby League; UTS Tigers; Wests Tigers |
+| Rugby union | Balmain Junior Rugby; Balmain Rugby; Petersham Junior Rugby Union; Petersham Rugby Union Football Club |
+| Running | Woodstock Runners |
+| Sailing | Balmain Sailing Club |
+| Swimming | Ashfield Amateur Swim Club; Balmain Amateur Swim Club; Leichhardt Swim Club; Newington Swim Club |
+| Table tennis | Ashfield Table Tennis Club; PCYC Table Tennis |
+| Tennis | Amazon Women's Tennis; Birchgrove Tennis Court; Camperdown Park Tennis Club; Marrickville and District Hard-court Tennis Club; Marrickville Lawn Tennis Club; Wests Lawn Tennis Association |
+| Touch football | Balmain Touch Association |
+| Ultimate frisbee | Inner West Ultimate Frisbee |
+| Underwater rugby | UNSW Underwater Rugby Club; Underwater Sydney Rugby |
+| Volleyball | Inner West Volleyball; PCYC Volleyball; Sydney Social Volleyball; Sydney University Volleyball Club; Tempe Volleyball League |
+| Water polo | Balmain Water Polo Club; UNSW Wests Water Polo Club |
+
+**Entity-type cautions:** PCYC branches, associations, leagues, multi-sport organisations and venue-like entries must not automatically be represented as individual clubs. Examples include City of Sydney Netball Association, Inner West Netball Association, Canterbury and Western Suburbs Cricket Association, and the cricket district bodies. Confirm the exact local unit and whether it is a separate organisation before creating a record.
+
+### Blacktown City Council — initial candidate leads
+
+Official source: [Blacktown City Council — Sport clubs directory](https://www.blacktown.nsw.gov.au/Sport-recreation/Sport-clubs-directory). The directory reports 188 results at the time checked and supports keyword/suburb search. The following are examples visible in the official directory, not a complete extraction:
+
+- Anglo-Indian Cricket Club — Mt Druitt; cricket.
+- Australian Racing Drivers Club — Eastern Creek; motorsport. Treat as a specialist membership/competition organisation, not automatically a grassroots team club.
+- Bidwill Hotel Cricket Club — Bidwill; cricket.
+- Blacktown Bears Junior Rugby League Club — Blacktown; junior rugby league.
+- Blacktown Buffers Soccer Club — Blacktown; football/soccer.
+- Blacktown City Athletics Club — Blacktown; athletics.
+- Blacktown City Basketball Council — Blacktown; basketball governance/development body, not an ordinary club.
+- Blacktown City Bowling Club — Blacktown; bowls.
+- Blacktown City Cricket Club — Marayong; cricket.
+- Blacktown City Football Club — Blacktown; football/soccer. The club's own website and Football NSW directory can provide a separate identity/contact cross-check.
+
+A Blacktown local-directory result or a council customer-service contact is not a club contact. Use the individual organisation's own official page where available; otherwise leave contact fields blank.
+
+### Candidate review status and next actions
+
+- [ ] Match each lead against the existing 473-record starter directory by normalized name, alias, sport, suburb/area, region and official website.
+- [ ] Check for exact/near duplicates already sourced from Parramatta, Waverley or other councils; retain source provenance when one organisation appears in multiple directories.
+- [ ] Resolve organisation type: local club, junior/senior section, association/league, peak body, PCYC branch, facility or service provider.
+- [ ] Confirm the organisation's current official website/contact route and actual locality before importing.
+- [ ] Record source checked date, field-level evidence and source-rights status; do not infer missing fields.
+- [ ] Keep these leads outside the public directory until individual verification and duplicate review are complete.
+
+No candidate names above have been imported by this documentation update, no public count changed, and no canonical entity IDs or affiliation relationships were created.
