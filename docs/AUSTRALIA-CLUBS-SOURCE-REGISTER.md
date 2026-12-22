@@ -169,3 +169,27 @@ A Blacktown local-directory result or a council customer-service contact is not 
 - [ ] Keep these leads outside the public directory until individual verification and duplicate review are complete.
 
 No candidate names above have been imported by this documentation update, no public count changed, and no canonical entity IDs or affiliation relationships were created.
+
+
+## NSW cross-source corroboration shortlist — 22 December 2026
+
+This is a **verification shortlist**, not an import batch. The entries below have a council/local-government listing plus a second official sporting-body source where noted. Cross-source agreement increases confidence in identity and activity but does not replace checking the club's own current details, locality and record-level duplication against the SPORTS ONE dataset.
+
+| Candidate | Local-government evidence | Independent sport-body evidence | Review decision |
+|---|---|---|---|
+| Blacktown City Football Club | [Blacktown City Council local directory](https://www.blacktown.nsw.gov.au/Community/Local-Directory/Sporting-Directory/Blacktown-City-Football-Club) identifies the club, location Seven Hills, phone 9674 5763 and email admin@bcfc.com.au. | No second sport-body source captured in this pass. | Strong council identity/contact lead; hold pending Football NSW/club-site cross-check and existing-record duplicate check. |
+| Blacktown Workers Softball Club | Blacktown local directory is the jurisdictional discovery source; confirm its individual club page/locality before import. | [Softball Australia club directory](https://www.softball.org.au/clubs) identifies Blacktown Workers Softball Club, gives a club email and phone, and describes its Blacktown-area participation. | Cross-source identity lead; verify exact home ground, current competition status and council listing before import. |
+| Eagles Softball Club | Blacktown local directory is the jurisdictional discovery source; exact council record must be matched before import. | [Softball Australia club directory](https://www.softball.org.au/clubs) identifies Eagles Softball Club and describes it as based within the Blacktown City Council area, with club contact details. | Cross-source identity lead; confirm council record, locality and current contact details. |
+| Blacktown City Swimming Club | [Blacktown City Council local directory](https://www.blacktown.nsw.gov.au/Community/Local-Directory/Sporting-Directory/Blacktown-City-Swimming-Club) confirms the named swimming organisation and Blacktown locality. | No second sport-body source captured in this pass. | Council-only identity lead; hold pending Swimming NSW/Australia or club-site cross-check. |
+
+### Source interpretation and exclusions
+
+- Blacktown City Council's 188-result sports directory is a discovery index. Council customer-service details displayed on some profile pages are not club contact details; do not copy them into club contact fields.
+- Inner West Council's [sporting-clubs directory](https://www.innerwest.nsw.gov.au/sport-and-recreation/sporting-clubs) supplies useful named candidates but explicitly says the groups are independent of Council. In this pass no independent sport-body cross-check was captured for the Inner West names, so they remain single-source leads.
+- A national sport-body listing and a council listing can describe the same club with different geographic wording. Match the exact organisation, not merely the sport or suburb.
+- Do not create separate club records for a senior team, junior section, representative side or competition entry unless evidence establishes a separately operating organisation.
+- Do not populate missing address, email, phone or website from a parent association, council switchboard or another club with a similar name.
+
+### Gate before import
+
+For each candidate: (1) resolve the club's own official page or current governing-body profile; (2) verify NSW locality and whether it is a club rather than an association, facility or programme; (3) compare normalized name, aliases, sport, suburb and website against all existing listings; (4) record field-level source evidence and checked date; (5) pass source-rights review; only then propose an import. This shortlist has not been imported and does not alter the published club count.
