@@ -203,3 +203,12 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] Western Australia candidate register prepared on branch research/western-australia-governance-register-v1. It uses the WA Government state association directory and DLGSC association listing, with ASC national references marked as candidate-only.
 - [ ] Verify WA organisation identities, national relationships, regional associations and local-club source coverage after the documentation checks pass.
 - Production Pages, Worker and D1 remain undeployed; no live-feed or payment provider has been activated.
+
+
+## Session continuation update — 22 December 2026
+
+- [x] PR #20 merged: Western Australia sport governance candidate register. Merge commit: 425cbcf3edb9b72edc7a9f693cd7ba8b2089434e; required Site Quality, Secret Scanning and CodeQL checks passed on final head 456911001286bf02aa6c839f09701a80d8006f6a.
+- [ ] PR #22 Queensland national sport affiliation crosswalk remains under review. Secret Scanning and Site Quality passed; Analyze JavaScript (CodeQL) was still in progress at the latest check. Do not merge until all required checks pass.
+- [x] NSW national sport affiliation candidate crosswalk prepared on branch research/nsw-national-affiliation-crosswalk-v1. It uses the NSW recognised SSO/SSOD directory, broader NSW sport-finder leads and ASC national directory; all pairings are explicitly candidate-only pending direct affiliation evidence.
+- [ ] After NSW review, continue identity-level validation for ambiguous NSW entities and local/regional club-source coverage.
+- Production Pages, Worker and D1 remain undeployed; no live-feed or payment provider has been activated.
