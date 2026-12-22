@@ -55,7 +55,7 @@ for forbidden in [r"localStorage", r"sessionStorage", r"fetch\s*\(", r"XMLHttpRe
     if re.search(forbidden, source, re.I):
         sys.exit("ERROR: prototype must remain local-only; found " + forbidden)
 
-if "Do not enter real personal information" not in source:
+if not re.search(r"do not enter real personal information", source, re.I):
     sys.exit("ERROR: prototype safety notice missing")
 if "Roles describe your context; they do not grant permissions." not in source:
     sys.exit("ERROR: role/permission boundary notice missing")
