@@ -23,7 +23,7 @@
 - [ ] Review PR #4 changed files, security boundaries, README accuracy and deployment instructions.
 - [ ] Keep PR #4 draft and unmerged until user explicitly authorises merge.
 - [ ] Reconcile documentation counts and status claims against current source (sports categories, club records, feature modules); do not carry stale numbers forward.
-- [ ] Keep the integrated demo and GitHub Pages deployment workflow intact; verify deployment only from actual workflow evidence.
+- [x] Guard the GitHub Pages workflow: pushes to the feature branch no longer deploy the public site; deployment now requires a manual workflow dispatch with `confirm_production_deploy=true`. This preserves the demo workflow while separating PR merge permission from public deployment approval.
 
 ## B. Australia-first Discover Sports — highest ongoing priority
 
