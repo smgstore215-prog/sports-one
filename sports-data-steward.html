@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Restricted SPORTS ONE sports-data quality and review dashboard.">
+<meta name="sports-one-api" content="">
+<title>Sports Data Steward — SPORTS ONE</title>
+<style>
+:root{color-scheme:light;--ink:#101827;--muted:#5e6878;--line:#dce2eb;--surface:#fff;--soft:#f4f7fb;--red:#e32636;--blue:#1769e0;--yellow:#ffd43b}
+*{box-sizing:border-box}body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue)}button,input,select,textarea{font:inherit}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+header{background:#080b12;color:#fff;border-bottom:4px solid var(--red)}.wrap{width:min(1180px,calc(100% - 32px));margin:auto}.top{padding:20px 0;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-size:20px;font-weight:950;letter-spacing:-.8px}.brand span{color:var(--yellow)}.top small{color:#c5cedb;font-size:11px}
+main{padding:28px 0 60px}h1{font-size:clamp(27px,4vw,40px);letter-spacing:-1.4px;margin:0 0 5px}.intro{color:var(--muted);max-width:760px;margin:0 0 20px}.notice{padding:14px 16px;background:#fff7d9;border:1px solid #ead78c;border-left:4px solid #c18a00;border-radius:8px;font-size:13px;margin:18px 0}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}.toolbar label{font-size:12px;font-weight:800}.toolbar input{min-width:min(320px,100%)}input,select,textarea{border:1px solid var(--line);border-radius:7px;padding:10px 11px;background:#fff;color:var(--ink);max-width:100%}button{border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:7px;padding:10px 14px;font-size:12px;font-weight:850;cursor:pointer}button.secondary{background:#fff;color:var(--blue)}button.danger{background:#fff;color:#a11d2a;border-color:#d89aa0}button:disabled{opacity:.55;cursor:wait}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:18px 0 28px}.metric,.panel,.record{background:var(--surface);border:1px solid var(--line);border-radius:10px}.metric{padding:15px}.metric strong{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}.metric span{font-size:11px;color:var(--muted)}.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{padding:18px;min-width:0}.panel h2{font-size:19px;letter-spacing:-.5px;margin:0 0 4px}.panel .hint{font-size:12px;color:var(--muted);margin:0 0 14px}.records{display:grid;gap:10px}.record{padding:14px}.record h3{font-size:15px;margin:0 0 4px;overflow-wrap:anywhere}.meta{font-size:11px;color:var(--muted);overflow-wrap:anywhere}.record p{font-size:12px;margin:8px 0}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.field{display:grid;gap:4px}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:800}.field input,.field select,.field textarea{width:100%;font-size:12px}.field textarea{min-height:65px;resize:vertical}.record-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.empty,.error{padding:18px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:12px}.error{border-color:#e0a3a8;color:#8c1d28;background:#fff8f8}.status{font-size:12px;font-weight:750;color:var(--muted);min-height:1.5em}.footer{margin-top:24px;padding:14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+@media(max-width:900px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.panels{grid-template-columns:1fr}}@media(max-width:480px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:13px}.wrap{width:calc(100% - 24px)}.formgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div class="brand">SPORTS <span>ONE</span> / DATA STEWARD</div><small>RESTRICTED AUSTRALIA DATA OPERATIONS</small></div></header>
+<main class="wrap">
+<h1>Sports data quality &amp; review</h1>
+<p class="intro">Review source-record evidence and duplicate candidates for Australian sports entities. This page is a restricted interface to the Worker APIs; it does not grant permissions. Cloudflare Access identity and separate steward, verifier, importer and merge-reviewer groups are enforced by the backend.</p>
+<div class="notice" id="setup" role="status">The dashboard requires the deployed SPORTS ONE Worker URL and an authenticated Cloudflare Access session. No source data is shown until the API confirms access.</div>
+<div class="toolbar"><label for="apiBase">Worker API base URL</label><input id="apiBase" type="url" placeholder="https://your-worker.example.workers.dev" autocomplete="url"><button id="saveApi" type="button">Use URL</button><button id="refreshAll" class="secondary" type="button">Refresh dashboard</button></div>
+<div class="status" id="status" role="status" aria-live="polite">Not connected.</div>
+<section class="metrics" id="metrics" aria-label="Sports data quality metrics">
+<div class="metric"><strong>—</strong><span>Registered sources</span></div><div class="metric"><strong>—</strong><span>Canonical entities</span></div><div class="metric"><strong>—</strong><span>Source records</span></div><div class="metric"><strong>—</strong><span>Unverified records</span></div><div class="metric"><strong>—</strong><span>Pending duplicate reviews</span></div><div class="metric"><strong>—</strong><span>Stale source records</span></div>
+</section>
+<div class="panels">
+<section class="panel" aria-labelledby="verificationTitle"><h2 id="verificationTitle">Source verification queue</h2><p class="hint">Verification is blocked unless source reuse rights are approved. A verified decision requires a confidence score and field-level evidence.</p>
+<div class="toolbar"><label for="verifyState">Queue state</label><select id="verifyState"><option value="source_recorded_unverified">Unverified</option><option value="stale">Stale</option><option value="conflicted">Conflicted</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select><button id="loadVerification" class="secondary" type="button">Load queue</button></div>
+<div class="records" id="verificationList"><div class="empty">Connect to the Worker to load the verification queue.</div></div>
+</section>
+<section class="panel" aria-labelledby="mergeTitle"><h2 id="mergeTitle">Duplicate review queue</h2><p class="hint">Decisions are recorded for audit only. Approving a candidate does not merge, delete, retire or rewrite canonical entities.</p>
+<div class="toolbar"><button id="loadMerges" class="secondary" type="button">Load pending reviews</button></div>
+<div class="records" id="mergeList"><div class="empty">Connect to the Worker to load duplicate reviews.</div></div>
+</section>
+</div>
+<div class="footer">Australia-only data scope. All queue requests are bounded by the API. Do not enter personal information in review notes. Use source URLs and field evidence that you are authorised to review. A successful response means the API recorded the action; it does not certify that the wider dataset is complete.</div>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const apiInput=$("apiBase"),status=$("status"),setup=$("setup");
+let api=(document.querySelector('meta[name="sports-one-api"]')?.content||"").trim().replace(/\/$/,"");
+apiInput.value=api;
+function setStatus(message,isError){status.textContent=message;status.style.color=isError?"#a11d2a":"#526071"}
+function node(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el}
+function safeId(value){return encodeURIComponent(String(value||""))}
+async function request(path,options){
+ if(!api)throw new Error("Set the Worker API URL first.");
+ const response=await fetch(api+path,{...options,credentials:"include",headers:{"Content-Type":"application/json",...(options&&options.headers||{})}});
+ let data={};try{data=await response.json()}catch{}
+ if(!response.ok)throw new Error(data.error||("Request failed ("+response.status+")"));
+ return data;
+}
+function showError(target,error){target.replaceChildren(node("div","error",error.message));setStatus(error.message,true)}
+async function loadQuality(){
+ const data=await request("/api/admin/sports-data/quality");
+ const q=data.quality||{};
+ const values=[q.sources,q.entities,q.sourceRecords,q.unverifiedSourceRecords,q.pendingDuplicateReviews,q.staleSourceRecords];
+ $("metrics").replaceChildren(...values.map((value,index)=>{const card=node("div","metric");card.append(node("strong","",Number.isFinite(Number(value))?value:0),node("span","",["Registered sources","Canonical entities","Source records","Unverified records","Pending duplicate reviews","Stale source records"][index]));return card}));
+ setup.textContent="Authenticated API response received. Discovery country: "+(q.discoveryCountry||"not supplied")+". Import policy: "+(q.importPolicy||"not supplied")+". Access to each review action is checked separately by the Worker.";
+}
+async function loadVerification(){
+ const target=$("verificationList");target.replaceChildren(node("div","empty","Loading queue…"));
+ try{
+  const state=$("verifyState").value,data=await request("/api/admin/sports-data/verification-queue?state="+encodeURIComponent(state));
+  const rows=data.records||[];target.replaceChildren();
+  if(!rows.length){target.append(node("div","empty","No records in this queue."));return}
+  rows.forEach(record=>{
+   const card=node("article","record");card.append(node("h3","",record.canonical_name||"Unlinked source record"));
+   card.append(node("div","meta","Entity type: "+(record.entity_type||"unlinked")+" · Country: "+(record.country_code||data.countryCode||"AU")));
+   card.append(node("div","meta","Source: "+(record.source_name||record.source_id)+" · Rights: "+(record.rights_status||"unknown")));
+   card.append(node("div","meta","State: "+record.verification_state+" · Observed: "+(record.observed_at||"not recorded")+" · Checked: "+(record.checked_at||"not checked")));
+   card.append(node("div","meta","Record ID: "+record.source_record_id+" · Entity ID: "+(record.entity_id||"not linked")));
+   if(record.source_url){const link=node("a","","Open source evidence");link.href=record.source_url;link.target="_blank";link.rel="noopener noreferrer";card.append(link)}
+   const form=node("form","formgrid");
+   const decision=field(form,"Decision","select",[["verified","Verified"],["stale","Stale"],["conflicted","Conflicted"],["rejected","Rejected"]]);
+   const confidence=field(form,"Confidence (0–1)","input");confidence.type="number";confidence.min="0";confidence.max="1";confidence.step="0.01";confidence.placeholder="Required for verified";
+   const note=field(form,"Review note","textarea");note.placeholder="Explain the evidence and decision";note.required=true;
+   const key=field(form,"Evidence field key","input");key.placeholder="e.g. canonical_name";
+   const evidence=field(form,"Field evidence note","textarea");evidence.placeholder="Evidence supporting this field";
+   const submit=node("button","","Record decision");submit.type="submit";form.append(submit);
+   form.addEventListener("submit",async event=>{
+    event.preventDefault();submit.disabled=true;
+    const body={decision:decision.value,note:note.value.trim()};
+    if(confidence.value!=="")body.confidenceScore=Number(confidence.value);
+    if(key.value.trim()||evidence.value.trim())body.fieldEvidence=[{fieldKey:key.value.trim(),evidenceNote:evidence.value.trim()}];
+    try{await request("/api/admin/sports-data/source-records/"+safeId(record.source_record_id)+"/verification",{method:"POST",body:JSON.stringify(body)});setStatus("Verification decision recorded.");await loadVerification();await loadQuality()}
+    catch(error){setStatus(error.message,true);submit.disabled=false}
+   });
+   card.append(form);target.append(card);
+  });
+  setStatus("Loaded "+rows.length+" verification record(s).");
+ }catch(error){showError(target,error)}
+}
+function field(form,label,type,options){
+ const wrap=node("div","field");wrap.append(node("label","",label));let control;
+ if(type==="select"){control=node("select");options.forEach(([value,text])=>{const option=node("option","",text);option.value=value;control.append(option)})}
+ else{control=node(type==="textarea"?"textarea":"input");if(type==="input")control.type="text"}
+ wrap.append(control);form.append(wrap);return control;
+}
+async function loadMerges(){
+ const target=$("mergeList");target.replaceChildren(node("div","empty","Loading queue…"));
+ try{
+  const data=await request("/api/admin/sports-data/merge-reviews?status=pending"),rows=data.reviews||[];target.replaceChildren();
+  if(!rows.length){target.append(node("div","empty","No pending duplicate reviews."));return}
+  rows.forEach(review=>{
+   const card=node("article","record");card.append(node("h3","",review.candidate_name+" → "+review.survivor_name));
+   card.append(node("div","meta","Type: "+review.entity_type+" · Country: "+review.country_code+" · Created: "+(review.created_at||"not recorded")));
+   card.append(node("p","",review.reason||"No reason supplied."));
+   card.append(node("div","meta","Review ID: "+review.merge_review_id+" · Candidate: "+review.candidate_entity_id+" · Survivor: "+review.survivor_entity_id));
+   const form=node("form","formgrid");const decision=field(form,"Decision","select",[["approved","Approve candidate"],["rejected","Reject candidate"]]);
+   const reason=field(form,"Decision reason","textarea");reason.placeholder="Record why this decision is appropriate";reason.required=true;
+   const submit=node("button","","Record review decision");submit.type="submit";form.append(submit);
+   form.addEventListener("submit",async event=>{event.preventDefault();submit.disabled=true;try{await request("/api/admin/sports-data/merge-reviews/"+safeId(review.merge_review_id)+"/decision",{method:"POST",body:JSON.stringify({decision:decision.value,reason:reason.value.trim()})});setStatus("Duplicate review decision recorded. No entity merge was performed.");await loadMerges();await loadQuality()}catch(error){setStatus(error.message,true);submit.disabled=false}});
+   card.append(form);target.append(card);
+  });
+  setStatus("Loaded "+rows.length+" pending duplicate review(s).");
+ }catch(error){showError(target,error)}
+}
+async function refreshAll(){setStatus("Checking API access…");try{await loadQuality();setStatus("Quality metrics loaded. Queue permissions are checked separately.");}catch(error){setup.textContent="API access is unavailable. Confirm the Worker URL, Cloudflare Access login, D1 binding and steward group configuration.";setStatus(error.message,true)}}
+$("saveApi").addEventListener("click",()=>{api=apiInput.value.trim().replace(/\/$/,"");if(!/^https:\/\//i.test(api)){setStatus("Enter a valid HTTPS Worker URL.",true);return}refreshAll()});
+$("refreshAll").addEventListener("click",refreshAll);$("loadVerification").addEventListener("click",loadVerification);$("loadMerges").addEventListener("click",loadMerges);
+if(api)refreshAll();
+})();
+</script>
+</body>
+</html>
