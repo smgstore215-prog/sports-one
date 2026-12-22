@@ -28,11 +28,15 @@
 - [x] Add the initial canonical sports data model design and source-provenance contract (`docs/UNIFIED-SPORTS-DATA-MODEL.md`).
 - [x] Add D1 migration `0005_unified_sports_data.sql` for canonical entities, namespaced external IDs, source records/rights state, aliases, field evidence, relationships and non-destructive merge-review records. No production data imported; deployment remains pending.
 - [x] Add SQLite migration contract test `scripts/test_unified_sports_data.py` and include it in Site Quality CI. Real D1 staging verification remains pending.
-- [ ] Build authenticated source/entity import and human-review APIs; canonical IDs must not be generated for existing club rows until identity and duplicate review is approved.
+- [x] Add a guarded Worker API slice for aggregate quality metrics, source registration and AU-only provisional entity provisioning (`GET /api/admin/sports-data/quality`, `POST /api/admin/sports-data/sources`, `POST /api/admin/sports-data/entities`). Source rights are forced to review-pending; entity creation requires a separately configured import group and an approved source. No existing club rows are imported.
+- [ ] Add a separate source-rights approval workflow with dual-control/reviewer audit; source registration alone cannot approve reuse rights.
+- [ ] Build authenticated entity/source record review, merge-decision and rollback APIs; do not auto-merge canonical records.
+- [ ] Deploy to isolated Cloudflare staging D1 and validate real migrations, transactions, Access group membership and audit records before production use.
 - [x] Add machine-readable JSON output to the read-only clubs quality audit and a contract test; CI execution is pending confirmation.
 - [ ] Extend the quality report with explicit field-level source evidence, freshness dates and reviewed verification states as source data is enriched.
 - [x] Design and implement canonical alias/source-ID mapping schema without assigning IDs before identity review.
-- [ ] Implement controlled ID issuance, alias lookup and source record ingestion behind authenticated review workflows.
+- [x] Implement initial controlled provisional ID issuance and source-record creation behind authenticated, AU-only import gates; production/staging configuration remains pending.
+- [ ] Implement alias lookup, field-evidence review and source record ingestion/update workflows behind authenticated review APIs.
 
 - [ ] Complete canonical taxonomy and alias/variant review across team, individual, Olympic, Paralympic, indoor, outdoor, aquatic, combat, motor, winter, traditional and adaptive/inclusive sports.
 - [ ] For every sport, record national body, state/territory body, recognition/relationship type and official source.
