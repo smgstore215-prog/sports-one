@@ -95,3 +95,27 @@ A feature is complete only when its UX, API, data source, permissions, tests, mo
 - Australian consumer, privacy, GST, payment-provider and Apple/Google policy review before real payments.
 
 See [MEMBERSHIP-SUBSCRIPTION-PAYMENT-SPEC.md](MEMBERSHIP-SUBSCRIPTION-PAYMENT-SPEC.md) and track every unfinished task in [PENDING-WORK-CONTINUITY-REGISTER.md](PENDING-WORK-CONTINUITY-REGISTER.md). Payment provider selection, real billing and paid entitlements remain blocked until the stated launch gates pass.
+
+
+## Workstream 10 — Platform foundations and Australia-first data reliability (newly prioritised)
+
+Deliver these foundations before scaling professional, community and commerce modules:
+1. Unified Sports Data System: canonical identifiers, aliases, source mapping, deduplication and audited merge/split.
+2. Sports Data Quality & Coverage Dashboard: provenance, verification dates, confidence, freshness, missing-data queues and per-sport/state coverage.
+3. Unified Search Foundation: Australia-only search across sports, clubs, teams, venues, organisations, events and people.
+4. Australian Location & Map Discovery: verified geography, filters, accessible list alternative and privacy-safe location handling.
+5. Customer Support & Complaints Centre: case intake, status, escalation, appeals and audit.
+6. Trust, Safety & Moderation Centre: report/block, moderation, safeguarding, verified adults/organisations and appeals.
+7. Data Privacy & Consent Centre: granular consent, guardian controls, export/deletion and retention workflows.
+8. Finance Reconciliation & Ledger: transaction/refund/fee/tax/payout/entitlement reconciliation before live billing.
+9. Service Health & Operations Monitoring: provider/API freshness, alerts, backups, incident runbooks and service status.
+10. Accessibility & Localization System: WCAG 2.2 AA practices and reviewed translation/localization from the first release.
+
+See [FEATURE-COVERAGE-REGISTER.md](FEATURE-COVERAGE-REGISTER.md) for FOUND-01 through FOUND-10 acceptance criteria and [PENDING-WORK-CONTINUITY-REGISTER.md](PENDING-WORK-CONTINUITY-REGISTER.md) for the ongoing task checklist.
+
+## Phased module delivery — no scope removal
+
+- **Phase 1 / foundation:** Australia-first discovery, canonical sports data, provenance/quality, identity and authorization, privacy, safeguarding, support, accessibility, monitoring and core directory/search.
+- **Phase 2:** Athlete Passport/scouting/analytics, team and competition operations, facility/ticketing workflows, scholarships/volunteering and membership enhancements once dependencies are met.
+- **Phase 3:** Wearables, AI video analysis, health/wellbeing specialist modules, sponsorship and expanded marketplace, only after provider, professional, legal, safety and operational gates pass.
+- International discovery remains disabled until Australian discovery is complete and explicitly accepted. Phase labels do not cancel any of the 20 approved modules or three restored live-sports services.
