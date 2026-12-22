@@ -194,3 +194,93 @@ Each organisation record should support:
 ## Product coverage status
 
 This register establishes an initial source-backed Victoria governance map. It does **not** mean that all listed organisations have been contacted, that their clubs have been imported, that all clubs are affiliated, or that competitions/live feeds are available. Club discovery, competition calendars, results, people profiles and live data each require their own source, rights and verification work.
+
+
+## Preliminary national sport crosswalk — candidate references only
+
+**Cross-check date:** 22 December 2026  
+**National reference:** [ASC Australian Sports Directory](https://www.ausport.gov.au/australian_sports_directory)
+
+The table connects sport names in the SRV SSA directory to potential national organisations listed by the ASC. These are **sport-alignment candidates**, not verified affiliation records. The ASC directory establishes the listed national organisation's recognition and sport scope; it does not establish that a particular Victorian organisation is its member, branch, state affiliate or legal subsidiary. Confirm each relationship from current evidence published by both organisations (or written confirmation) before assigning an affiliation edge in SPORTS ONE.
+
+| SRV-listed Victorian organisation | Sport alignment | Potential ASC national reference | Relationship status |
+|---|---|---|---|
+| Athletics Victoria | Athletics | Australian Athletics | Candidate only |
+| Little Athletics Victoria | Little Athletics | Australian Athletics (sport-level reference; distinct pathway) | Candidate only; pathway needs separate confirmation |
+| Archery Victoria | Archery | Archery Australia Inc | Candidate only |
+| Artistic Swimming Victoria | Artistic swimming | Artistic Swimming Australia | Candidate only |
+| AFL Victoria | Australian football | Australian Football League | Candidate only |
+| Badminton Victoria | Badminton | Badminton Australia | Candidate only |
+| Baseball Victoria | Baseball | Baseball Australia | Candidate only |
+| Basketball Victoria | Basketball | Basketball Australia | Candidate only |
+| Biathlon Australia | Biathlon | Biathlon Australia | Same national organisation appears in SRV link; Victorian operating/branch status not established here |
+| Victorian Billiards and Snooker Association | Billiards and snooker | Australian Billiards & Snooker Council | Candidate only |
+| Bocce Federation of Victoria | Bocce | Bocce Australia | Candidate only |
+| Bowls Victoria | Bowls | Bowls Australia | Candidate only |
+| Boxing Victoria | Boxing | Boxing Australia | Candidate only |
+| Calisthenics Victoria | Calisthenics | Australian Calisthenic Federation | Candidate only |
+| Sport Climbing Victoria | Sport climbing | Sport Climbing Australia | Candidate only |
+| Cricket Victoria | Cricket | Cricket Australia | Candidate only |
+| Croquet Victoria | Croquet | Croquet Australia | Candidate only |
+| AusCycling | Cycling, BMX and mountain bike | AusCycling | National body listed by SRV; do not create a separate Victorian legal entity without evidence |
+| DanceSport Victoria | DanceSport | DanceSport Australia | Candidate only |
+| Darts Victoria | Darts | Darts Australia | Candidate only |
+| Diving Victoria | Diving | Diving Australia Ltd | Candidate only |
+| Dragon Boat Victoria | Dragon boat | Australian Dragon Boat Federation | Candidate only |
+| Pool Victoria | Eight ball / pool | Australian Eight Ball Federation | Candidate only |
+| Equestrian Victoria | Equestrian | Equestrian Australia | Candidate only |
+| Fencing Victoria | Fencing | Australian Fencing Federation | Candidate only |
+| Ultimate Victoria | Flying disc / ultimate | Australian Flying Disc Association | Candidate only |
+| Football Victoria | Football (soccer) and futsal | Football Australia | Candidate only |
+| Golf Victoria | Golf | Golf Australia | Candidate only |
+| Gridiron Victoria | American football / gridiron | American Football Australia | Candidate only |
+| Gymnastics Victoria | Gymnastics | Gymnastics Australia Ltd | Candidate only |
+| Handball Victoria | Handball | Handball Australia | Candidate only |
+| Hockey Victoria | Hockey | Hockey Australia | Candidate only |
+| Judo Victoria | Judo | Judo Australia | Candidate only |
+| Karate Victoria | Karate | Australian Karate Federation | Candidate only |
+| Victorian Kendo Renmei | Kendo | Australian Kendo Renmei | Candidate only |
+| Kiteboarding Australia | Kiteboarding | Kiteboarding Australia | National body listed by SRV; Victorian operating/branch status not established here |
+| Kung Fu Wushu | Kung fu / wushu | Kung Fu Wushu Australia Ltd | Candidate only; verify exact state entity identity |
+| Lacrosse Victoria | Lacrosse | Lacrosse Australia | Candidate only |
+| Modern Pentathlon Victoria | Modern pentathlon | Modern Pentathlon Australia | Candidate only |
+| Motorsport Australia | Motor sport | Motorsport Australia | National body listed by SRV; do not create a separate Victorian legal entity without evidence |
+| Motorcycling Victoria | Motorcycling | Motorcycling Australia Ltd | Candidate only |
+| Netball Victoria | Netball | Netball Australia | Candidate only |
+| Orienteering Victoria | Orienteering | Orienteering Australia | Candidate only |
+| Australian Parachute Federation | Parachuting | No direct sport match in the ASC directory snapshot | National/state role and recognition require separate source review |
+| PaddleVic | Canoe / kayak / paddle sports | Paddle Australia | Candidate only |
+| Victorian Polo Association | Polo | Australian Polo Federation | Candidate only |
+| Polocrosse Victoria | Polocrosse | Polocrosse Association of Australia | Candidate only |
+| Pony Club Victoria | Pony club | Pony Club Australia Ltd | Candidate only |
+| Skate Victoria | Roller sports / skate | Skate Australia Inc | Candidate only; skateboarding relationship needs separate confirmation |
+| Rowing Victoria | Rowing | Rowing Australia Ltd | Candidate only |
+| NRL Victoria | Rugby league | Australian Rugby League Commission | Candidate only |
+| Rugby Victoria | Rugby union | Rugby Australia | Candidate only |
+| Australian Sailing — Victoria | Sailing | Australian Sailing | SRV identifies Victorian pathway; verify current branch/constitution evidence |
+| Snow Australia | Snowsports | Snow Australia | National body listed by SRV; Victorian operating/branch status not established here |
+| Softball Victoria | Softball | Softball Australia | Candidate only |
+| Squash and Racquetball Victoria | Squash | Squash Australia Ltd | Candidate only; racquetball scope needs separate confirmation |
+| Surfing Victoria | Surfing | Surfing Australia | Candidate only |
+| Swimming Victoria | Swimming | Swimming Australia Ltd | Candidate only |
+| Table Tennis Victoria | Table tennis | Table Tennis Australia | Candidate only |
+| Australian Taekwondo Victoria | Taekwondo | Australian Taekwondo | Candidate only; branch status requires direct evidence |
+| Tennis Victoria | Tennis | Tennis Australia | Candidate only; padel/beach tennis scope needs separate confirmation |
+| Tenpin Bowling Association of Victoria | Tenpin bowling | Tenpin Bowling Australia Ltd | Candidate only |
+| Touch Football Victoria | Touch | Touch Football Australia | Candidate only |
+| Triathlon Victoria | Triathlon | AusTriathlon | Candidate only |
+| Volleyball Victoria | Volleyball | Volleyball Australia | Candidate only |
+| Water Polo Victoria | Water polo | Water Polo Australia Limited | Candidate only |
+| Victorian Water Ski Association | Waterski and wakeboard | Waterski & Wakeboard Australia | Candidate only |
+| Victorian Weightlifting Association | Weightlifting | Australian Weightlifting Federation Limited | Candidate only |
+| Wheelchair Rugby Australia | Wheelchair rugby | Wheelchair Rugby Australia (ASC NSOD listing) | National body listed by SRV; Victorian local delivery/branch status not established here |
+| Victorian Wrestling Association | Wrestling | Wrestling Australia Inc | Candidate only |
+
+### Inclusion and relationship safeguards
+
+- A candidate row is not an affiliation edge. Store it as a research suggestion with relationship_status=unverified.
+- Do not infer membership, branch status, delegated authority, legal identity or exclusivity from a shared sport label.
+- Some SRV entries link directly to national organisations. Preserve the national organisation as the entity unless a distinct Victorian legal body or branch is evidenced.
+- Where one Victorian body covers several disciplines, create separate sport links only after confirming its actual remit.
+- NSOD and inclusive pathways must remain separate where their governance, membership or competition structures differ. A mainstream NSO sport match is not a substitute for an NSOD relationship check.
+- Before production use, capture the exact source page, destination URL, date checked, evidence excerpt, reviewer and verification state for each relationship.
