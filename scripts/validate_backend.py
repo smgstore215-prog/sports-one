@@ -611,3 +611,31 @@ if onboarding_result.returncode:
     print(onboarding_result.stderr or onboarding_result.stdout)
     sys.exit(1)
 print(onboarding_result.stdout.strip())
+
+reviewer_console = ROOT / "prototypes/role-review-console/index.html"
+if not reviewer_console.is_file():
+    print("ERROR: missing reviewer console prototype")
+    sys.exit(1)
+reviewer_html = reviewer_console.read_text(encoding="utf-8")
+for marker in (
+    "/api/admin/role-requests?status=",
+    "/api/admin/role-assignments/revoke",
+    "credentials:'include'",
+    "AUTH_ACCESS_ROLE_REVIEW_GROUP_ID",
+    "role request",
+    "roleKey",
+    "scopeType",
+    "scopeId",
+    "aria-live",
+    "textContent",
+):
+    if marker not in reviewer_html:
+        print("ERROR: reviewer console is missing required control:", marker)
+        sys.exit(1)
+if "localStorage" in reviewer_html or "sessionStorage" in reviewer_html or "password" in reviewer_html or "access_token" in reviewer_html:
+    print("ERROR: reviewer console must not store or collect access credentials")
+    sys.exit(1)
+if "innerHTML" in reviewer_html:
+    print("ERROR: reviewer console must render API data with safe DOM text APIs")
+    sys.exit(1)
+print("Validated restricted reviewer console routes, session handling and safe rendering.")
