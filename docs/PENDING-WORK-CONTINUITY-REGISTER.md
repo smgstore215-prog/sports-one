@@ -391,3 +391,12 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] Follow-up branch `research/sa-port-adelaide-enfield-club-finder-audit-dec-2026`: documents City of Port Adelaide Enfield Find a sports club and structured Activities Register as one local council discovery source. Directory headline is 150+ clubs across 30+ activities; retrieved register view shows 146 sports-club entries, 20 per page. Do not add the two presentations together or generalise the council count statewide.
 - Keep activity labels, club identity, association/provider/facility types, venue and official website distinct. Repeated names across activity categories require candidate-level verification, not automatic deduplication. PAE Sport Network membership is not formal sporting-body recognition or proof of funding.
 - No club/sport/provider records imported or modified. Discover Sports remains Australia-only; no production deployment, D1 migration, live feeds or payment activation.
+
+
+
+## Victoria council club-discovery source review — 23 December 2026
+
+- [x] PR #72 merged: documented City of Port Adelaide Enfield's local Find a sports club page and structured Activities Register as two presentations of one council-area source. Squash merge commit: `002c6554166910070219148aecb1aa4e17e9675d`. Site quality checks, Secret scanning and CodeQL all passed on exact head `3d501e1bb5c132f82add79324a905b265c052d5c`.
+- [ ] Follow-up branch `research/vic-council-club-discovery-audit-dec-2026`: records Nillumbik, Glen Eira and Stonnington council directories as local discovery sources, while keeping Sport and Recreation Victoria's recognised SSA list and recognition policy as separate governance evidence.
+- Council headline counts are source-published context, not unique club totals, SPORTS ONE counts or statewide coverage. Verify identity, LGA locality, entity type, current official destination, duplicate candidates and source rights before any import.
+- No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
