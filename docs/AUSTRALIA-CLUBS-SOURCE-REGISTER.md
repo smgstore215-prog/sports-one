@@ -590,3 +590,25 @@ The following official council pages extend the Victorian local-discovery source
 7. Do not convert council headline figures, map markers or category rows into SPORTS ONE totals.
 
 **Outcome:** additional Victorian source discovery and classification guidance only. No candidate clubs, sport records, provider records or governing-body records are imported, edited, deleted or re-keyed.
+
+
+## Further Victorian council club-discovery pathways — 23 December 2026
+
+The following official council sources add three different discovery models. They should be catalogued by source type and data provenance rather than treated as equivalent club registers.
+
+| Council source | Published structure and useful evidence | Limits and classification cautions |
+|---|---|---|
+| [Moonee Valley City Council — Local sports clubs](https://mvcc.vic.gov.au/live/my-neighbourhood/local-sports-clubs/) | Council-maintained, sport-grouped directory with organisation names, linked destinations and venue/location context. The page invites clubs to request listing changes through Council's recreation team. | Entries span clubs, associations/leagues, aquatic operators, specialist activity groups, walking groups and other leisure groups. Some addresses are postal or venue locations. The page displays direct email and phone contacts; do not bulk-copy personal contact fields. Classify entity type and verify each organisation's own destination and locality. |
+| [City of Melton — Find a local sports club](https://www.melton.vic.gov.au/Out-n-About/Leisure-Sport-Recreation/Sport-and-Recreation/Find-a-local-sports-club) and its linked [Local Sports Directory](https://www.melton.vic.gov.au/Out-n-About/Local-Directory-Listing?short-search=76967291-3189-4b13-9542-802a775aae18) | Sport/activity-category landing page links to category-specific local-directory views, including AFL, aircraft, athletics, baseball, basketball, bowling, boxing, calisthenics, cricket, cycling, dog clubs, fishing, golf, gridiron, gyms, hockey, horse riding, martial arts, netball, personal training, pigeon racing, Pilates, rugby, running, soccer, tennis, walking and yoga. | The category taxonomy deliberately includes clubs, groups, gyms, personal trainers and activity providers. A category link is not a club record; classify the destination and provider type before considering any entity. Directory view availability and contents may change. |
+| [City of Monash — Community Directory](https://www.monash.vic.gov.au/Community/Community-Directory), linked from its [Sports and Recreation page](https://www.monash.vic.gov.au/Things-to-Do/Sports-and-Recreation) | Broad community-managed listings searchable by phrase/keyword, suburb and category, including a distinct “Sport clubs and groups” category. Council states that listings are based on information supplied by community groups and disclaims responsibility for inaccuracies. | The displayed directory total includes all categories, not just sport. Listings may be self-managed and can be duplicated or stale; the directory is not a verified council club register. Preserve the submitter/source and last-verified state; do not infer that Council independently validates current operation. Monash's tenant-club information is a separate tenancy/support pathway, not the same as the public community directory. |
+
+### Additional handling rules
+
+1. Keep the landing page, category result, individual listing and organisation-owned website as distinct evidence objects. Record the actual retrieval date and the page's own update/maintenance cues where available.
+2. Do not treat a council directory's total result count as a sports-club count when it includes non-sport community categories. Likewise, don't convert Melton's category labels into club totals.
+3. Separate club, league/association, facility, aquatic operator, commercial provider, community group, walking/recreation group and program types. A club's use of a council venue does not by itself establish its legal identity or LGA headquarters.
+4. Treat council-published contact fields as discovery signals only. Review terms, privacy and republishing rights before storing or displaying personal email addresses, phone numbers or named contacts; prefer organisation-controlled public contact destinations.
+5. Cross-check organisation identity, current operation, sport/activity, age/participation scope, venue and locality against the organisation's own current public source. Keep uncertain matches in a review queue; do not auto-merge by name or shared venue.
+6. Do not infer state/national recognition, funding, insurance, accreditation or accessibility guarantees from a local council listing or tenancy relationship.
+
+**Outcome:** additional source mapping and data-governance guidance only. No candidate clubs, sport records, providers or governing-body records are imported, edited, deleted or re-keyed.
