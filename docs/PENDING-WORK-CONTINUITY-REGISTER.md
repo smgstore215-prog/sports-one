@@ -480,3 +480,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - Merri-bek's directory spans many sports but includes associations and multi-sport organisations; its grounds pages distinguish tenant clubs, facilities, school sites and casual users. Greater Dandenong reports 100+ seasonal sporting organisations across 30 reserves; this is council-reported seasonal-use context, not a verified unique-club or SPORTS ONE count.
 - Preserve locality, entity type, tenant/facility relationship, source date and official club destination. No bulk-copying personal contacts; no import based solely on a map marker or venue listing.
 - No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
+
+
+## Victorian council discovery follow-up — Brimbank — 23 December 2026
+
+- [ ] Follow-up branch `research/vic-brimbank-sport-sources-dec-2026`: records Brimbank's community-maintained Recreation Groups and Sports Clubs directory, Council sports/leisure facility pathways, In2Sport registered-club program and dated Sports Facility Development Plan.
+- Directory listings are community-submitted and span mixed entity types; classify and independently verify locality, current status and official destination. In2Sport's registered clubs form a program-specific eligibility cohort, not a complete local-club register or universal recognition list.
+- Brimbank's 2023 plan reports more than 70 clubs and associations as dated planning context only; do not interpret it as a current unique-club total or SPORTS ONE count. Keep Council-owned facilities, resident associations/clubs, operators and casual users separate.
+- No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
