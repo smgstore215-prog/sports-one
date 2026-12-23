@@ -329,3 +329,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [x] Verified both PRs are closed and merged; latest verified main checkpoint: `466b6fe917196aeea59834ead964c762a1b1b058`.
 - [ ] Continue Australian governance identity verification and local/regional club source coverage. Funding cohorts, sector aggregates, participation directories and formal recognition registers remain separate evidence classes.
 - Discover Sports remains Australia-only. This work was documentation-only: no sport/club data import, canonical ID or affiliation changes, remote D1 migration, production deployment, live-feed activation or real payment activation.
+
+
+## Session continuation update — 23 December 2026 (PRs #62–#63)
+
+- [x] PR #62 merged: continuity register records verified merges #60 and #61. Squash merge commit: `d6769712f27d900f21cfdc99bcf27a71ae4d2cb0`. Site quality checks (run `51253460848`), Secret scanning (run `51253460844`) and CodeQL (run `51253460947`) all completed successfully on exact head `b5e22cb3831febf563bbe91d4c212f3cf068d3fe`.
+- [x] PR #63 merged: added the ASC Sporting Schools Find a club page as a supplementary national club-discovery source. Squash merge commit: `e79087d1004a05f51f54a06b3320e924d8f7ee8d`. Secret scanning (run `51253585823`), Site quality checks (run `51253585918`) and CodeQL (run `51253585821`) all completed successfully on exact head `bd0c035800f0f389b661a042034b4a9acf77cb4d`. The ASC page states partnership with more than 40 NSOs/NSODs and links sport-specific club resources; it is a discovery aid, not a complete club directory, recognition/funding proof or assurance of uniform geographic coverage.
+- [ ] Continue candidate-level Australian club discovery using the linked national organisation finders and state/territory sources. Verify each organisation's current status, club-finder coverage, geographic scope, entity identity and usage terms before any candidate is considered for import.
+- No club or sport records imported, edited, deleted or re-keyed by PRs #62–#63. No canonical affiliations, production feeds, payments, remote D1 migrations or production deployments activated. Discover Sports remains Australia-only.
