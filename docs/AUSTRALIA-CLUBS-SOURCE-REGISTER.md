@@ -307,3 +307,75 @@ The council's 2026 directory also names Concord Bowlo, The Home Grounds / Five D
 - [ ] Check source rights and capture provenance before import; leave unsupported contact fields empty.
 
 No club records imported or modified, no public directory count changed, and no canonical IDs or affiliation edges created.
+
+
+## ASC Sporting Schools — national club-finder link inventory (23 December 2026)
+
+**Primary source:** [Australian Sports Commission — Find a club](https://www.ausport.gov.au/schools/find-a-club). The page states that the ASC has partnered with more than 40 national sporting organisations and national sporting organisations for people with a disability (NSODs). It presents the following 45 sport/activity links as club-finder pathways:
+
+| ASC page label | Linked organisation / club-finder destination |
+|---|---|
+| American football | https://www.americanfootball.org.au/ |
+| Athletics | https://www.athletics.com.au/ |
+| Australian football | https://play.afl/ |
+| Badminton | https://www.badminton.org.au/ |
+| Baseball | https://baseball.com.au/ |
+| Basketball | https://www.play.aus.basketball/ |
+| Bike riding | https://www.auscycling.org.au/ |
+| Bowls | https://www.bowls.com.au/ |
+| Cricket | https://play.cricket.com.au/ |
+| Deaf sports | https://deafsports.org.au/ |
+| Diving | https://www.diving.org.au/ |
+| Dragon boating | https://www.ausdbf.com.au/ |
+| Equestrian | https://www.equestrian.org.au/ |
+| Football | https://www.playfootball.com.au/ |
+| Golf | https://www.golf.org.au/ |
+| Gymnastics | https://www.gymnastics.org.au/ |
+| Handball | https://play-handball.com.au/ |
+| Hockey | https://www.hockey.org.au/ |
+| Ice hockey | https://www.iha.org.au/ |
+| Judo | https://www.ausjudo.com.au/ |
+| Karate | https://www.karateaustralia.org.au/ |
+| Lacrosse | https://www.lacrosse.com.au/ |
+| Netball | https://netball.com.au/ |
+| Orienteering | https://orienteering.asn.au/ |
+| Paddle | https://paddle.org.au/ |
+| Rowing | https://rowingaustralia.com.au/ |
+| Rugby league | https://www.playrugbyleague.com/ |
+| Rugby union | https://australia.rugby/ |
+| Sailing | https://sailing.org.au/ |
+| Snow sports | https://www.snow.org.au/ |
+| Softball | https://www.softball.org.au/ |
+| Special Olympics | https://www.specialolympics.com.au/ |
+| Squash | https://www.squashaus.com.au/ |
+| Surfing | https://surfingaustralia.com/ |
+| Surf life saving | https://sls.com.au/ |
+| Swimming | https://www.swimming.org.au/ |
+| Table tennis | https://www.tabletennis.org.au/ |
+| Taekwondo | https://austkd.com.au/ |
+| Tennis | https://play.tennis.com.au/ |
+| Tenpin bowling | https://tenpin.org.au/ |
+| Touch football | https://touchfootball.com.au/ |
+| Triathlon | https://www.triathlon.org.au/ |
+| Ultimate Frisbee | https://afda.com/ |
+| Volleyball | https://volleyball.org.au/ |
+| Water polo | https://www.waterpoloaustralia.com.au/ |
+
+**Interpretation and limitations**
+
+- The 45 rows are link labels on the ASC page, not a count of distinct organisations, affiliated clubs, geographic service areas or verified club records. Some organisations may cover multiple sports or disciplines; the same sport can also have separate mainstream and disability pathways.
+- The ASC page says "find a club in your state", but the destination links vary: some are national organisation homepages, some are participation platforms, and some are sport-specific club finders. Do not assume every destination has a searchable club database, a complete Australian roster, or consistent state/territory coverage.
+- The page separately links state/territory voucher schemes for NSW, NT, Queensland, SA, Tasmania, Victoria and WA and states that ACT has no voucher program on that page. Voucher availability is not club coverage and must not be used to infer that a jurisdiction lacks clubs or sport participation.
+- The page's Sporting Schools partnership context and school-facing toolkit do not establish that every listed club is eligible for every age group, program, location or membership pathway.
+- Record each destination as a **discovery source** with its own checked date, scope, terms and coverage. Verify candidate clubs against the club's own official source and local council/association evidence before import. Do not copy or bulk-republish directory content without rights review.
+- Cross-check organisation identity and ASC recognition separately against the [Australian Sports Directory](https://www.ausport.gov.au/australian_sports_directory). ASC recognition is for a defined period and does not itself prove local club coverage; recognition and ASC funding are also separate statuses.
+
+**Next verification tasks**
+
+- [ ] Open each destination and classify it as a dedicated club finder, participation portal, general organisation homepage or other resource.
+- [ ] Record whether it supports state/territory, LGA/suburb, postcode, sport variant, age, disability/adaptive participation and contact filters.
+- [ ] Capture the actual destination page's stated update date, coverage limitations and terms of use; do not assume the ASC page's date applies to linked sites.
+- [ ] Add state/territory and local-council sources where a national finder is absent, incomplete or not geographically searchable.
+- [ ] Keep source inventory separate from candidate club extraction, identity verification, rights approval and production import.
+
+This inventory is documentation-only. No club/sport records, canonical IDs, affiliations or public directory counts were changed.
