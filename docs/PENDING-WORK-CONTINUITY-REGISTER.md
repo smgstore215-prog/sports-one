@@ -464,3 +464,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - Port Phillip's 120+ sporting-club statement and Hobsons Bay's 420 community-directory results are source context, not SPORTS ONE counts. Yarra's interactive map is broader than incorporated clubs. Maribyrnong guide rows with missing club names are venue/activity leads only.
 - Preserve entity type, locality, source date, seasonal status, directory maintenance model and evidence provenance. Reverify current club identity and official destination before considering any record import.
 - No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
+
+
+## City of Melbourne and Albert Park sports discovery pathways — 23 December 2026
+
+- [ ] Follow-up branch `research/vic-city-of-melbourne-sport-sources-dec-2026`: record City of Melbourne's 2024–2027 Fair Access allocation policy, Royal Park planning/participation context, 2025 supporting report, Parks Victoria's Albert Park community sport page/contact-list pathway, and YMCA Victoria's Active Melbourne venue-management role.
+- City of Melbourne facility-allocation policy is not a club register. Royal Park's reported 4,500 club members is park-specific planning context. Parks Victoria's Albert Park report of around 42 clubs is venue-specific and must remain separate from City of Melbourne municipal coverage.
+- Preserve ownership/management jurisdiction, venue, seasonal allocation, tenant/user, club and association as distinct entities. Recheck policy after 2027 and contact-list currency/rights before reuse.
+- No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
