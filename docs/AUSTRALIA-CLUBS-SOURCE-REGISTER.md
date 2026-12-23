@@ -818,3 +818,24 @@ The following official council sources extend Melbourne metropolitan discovery c
 - Dated Sports Facility Development Plan counts are planning context only; do not add them to directory result counts or treat them as current SPORTS ONE coverage.
 - Review rights and privacy before reusing contact fields; do not bulk-copy personal contacts or infer missing details.
 - No club, sport, provider, venue or affiliation records are imported or modified by this source review.
+
+
+## Yarra Ranges Council sports and recreation discovery sources — December 2026
+
+**Community directory pathway:** [Yarra Ranges Council — Community groups and service providers](https://www.yarraranges.vic.gov.au/Our-services/Grants-and-support-for-community-groups/Support-for-community-groups/Community-groups-and-service-providers) identifies sports and recreation clubs among a broad range of volunteer-run community groups and directs users to Council's online Community Directory. Treat directory results as community-submitted discovery candidates across mixed group types, not a complete or independently verified sports-club register. Verify the organisation's identity, Yarra Ranges locality, current activity and official destination independently.
+
+**Parks, reserves and sports-ground pathway:** [Council — Parks & Recreation](https://www.yarraranges.vic.gov.au/Explore-Yarra-Ranges/Parks-Recreation) allows searches for reserves, swimming pools, playgrounds and sports grounds and points users to the Community Directory for sports/recreation groups. Its displayed result total (124 when checked in December 2026) covers mixed parks, facilities and recreation assets, not clubs. Individual reserve pages can provide useful tenant/club leads: for example, [Belgrave South Recreation Reserve](https://www.yarraranges.vic.gov.au/Explore-Yarra-Ranges/Parks-Recreation/Belgrave-South-Recreation-Reserve) identifies football, netball and cricket club use; [Kiloran Park](https://www.yarraranges.vic.gov.au/Explore-Yarra-Ranges/Parks-Recreation/Kiloran-Park) identifies football, cricket, miniature railway and a tennis club; and [Montrose Recreation Reserve](https://www.yarraranges.vic.gov.au/Explore-Yarra-Ranges/Parks-Recreation/Montrose-Recreation-Reserve) describes sports grounds and an all-abilities playground. A venue listing or reserve use does not by itself establish exclusive tenancy, current club status or a formal affiliation.
+
+**Council aquatic/leisure facilities and operator:** [Active Yarra Ranges](https://activeyarraranges.com.au/) is the brand for six Council-owned aquatic/leisure facilities managed by Aligned Leisure from 1 July 2026: Yarra Centre, Monbulk Aquatic Centre, Jack Hort Memorial Pool, Belgrave Outdoor Pool, Lilydale Outdoor Pool and Healesville Outdoor Pool. [Aligned Leisure's partner information](https://alignedleisure.com.au/our-partners/yarra-ranges-council/) confirms the management partnership. [Yarra Centre](https://activeyarraranges.com.au/venues/yarra-centre/) lists sports and activities including basketball, netball, pickleball and table tennis. Keep Council asset owner, Aligned Leisure operator, facility, program/activity, resident club/association and casual user as separate entity and relationship types; a program listing is not automatically a club record.
+
+**Inclusive recreation and accessibility:** Council reserve pages may identify specific accessibility features (for example, Montrose's all-abilities playground and accessible facilities). Record only the exact feature and source context; do not infer that a club, whole venue or program is fully accessible or disability-inclusive from a single facility attribute. Verify club-level inclusive participation pathways directly with the organisation.
+
+### Candidate research and import controls
+
+- Community Directory categories and results are mixed, community-submitted discovery leads; they are not a complete or independently verified club population.
+- Parks & Recreation search results combine reserves, pools, playgrounds, sports grounds and other assets. The displayed 124 results are not a club count and must not be added to directory totals.
+- Reserve pages can identify possible clubs, tenants and users, but do not prove current operation, exclusive tenancy, affiliation or a club's registered/legal identity.
+- Active Yarra Ranges is a facility/service operator brand, not a club directory. Keep Council ownership, Aligned Leisure management, venues, programs, clubs and casual users distinct.
+- Accessibility claims must remain feature-specific and source-attributed; an all-abilities playground or accessible reserve does not certify every club or activity at that site.
+- Review privacy and reuse rights before reproducing contact fields. Do not bulk-copy personal contacts or infer missing details.
+- No club, sport, provider, venue or affiliation records are imported or modified by this source review.
