@@ -472,3 +472,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - City of Melbourne facility-allocation policy is not a club register. Royal Park's reported 4,500 club members is park-specific planning context. Parks Victoria's Albert Park report of around 42 clubs is venue-specific and must remain separate from City of Melbourne municipal coverage.
 - Preserve ownership/management jurisdiction, venue, seasonal allocation, tenant/user, club and association as distinct entities. Recheck policy after 2027 and contact-list currency/rights before reuse.
 - No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
+
+
+## Victorian council discovery follow-up — Merri-bek and Greater Dandenong — 23 December 2026
+
+- [ ] Follow-up branch `research/vic-merri-bek-greater-dandenong-dec-2026`: documents Merri-bek's sport-grouped Find a Sport directory and sportsground/tenant pages, plus Greater Dandenong's sport/suburb club map and seasonal sporting-clubs/grounds page.
+- Merri-bek's directory spans many sports but includes associations and multi-sport organisations; its grounds pages distinguish tenant clubs, facilities, school sites and casual users. Greater Dandenong reports 100+ seasonal sporting organisations across 30 reserves; this is council-reported seasonal-use context, not a verified unique-club or SPORTS ONE count.
+- Preserve locality, entity type, tenant/facility relationship, source date and official club destination. No bulk-copying personal contacts; no import based solely on a map marker or venue listing.
+- No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.

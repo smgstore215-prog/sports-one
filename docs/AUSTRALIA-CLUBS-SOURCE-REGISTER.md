@@ -755,3 +755,25 @@ The City of Melbourne's official material is strongest as a facility-allocation 
 4. Treat Royal Park membership/participation figures as park-specific planning context, not a unique organisation count or verified club membership dataset.
 5. Do not bulk-copy named personal contacts from downloadable club lists. Verify official organisation websites and lawful reuse before publishing contact details.
 6. No candidate club records are imported by this research note; no existing records, canonical IDs, affiliation edges or public counts are changed.
+
+
+## Merri-bek and Greater Dandenong council discovery sources — 23 December 2026
+
+The following official council sources extend Melbourne metropolitan discovery coverage. They are source pathways for candidate research, not automatic import feeds or verified unique-club rosters.
+
+| Council/source | Useful coverage | Import and interpretation cautions |
+|---|---|---|
+| [Merri-bek — Find a Sport](https://active.merri-bek.vic.gov.au/find-a-sport/) | Sport-grouped club discovery, including AFL, athletics, baseball, basketball, bocce, calisthenics, cricket, croquet, cycling, darts, dog training, ultimate frisbee, golf, hockey, lacrosse, lawn bowls, netball, soccer, softball, table tennis and tennis. | Page entries include associations and multi-sport organisations as well as clubs. Category labels are source labels, not canonical taxonomy. Verify current entity identity and Merri-bek locality. |
+| [Merri-bek — Sportsgrounds and Facilities](https://active.merri-bek.vic.gov.au/sportsgrounds-and-facilities/) | Council-managed grounds, tenant club references, sports facilities, indoor courts, shared school/community facilities and seasonal use context. | Council reports more than 50 sportsgrounds. Facilities, casual users, schools, operators and tenant clubs are different entity/relationship types. Do not treat a venue list as a club register. |
+| [Greater Dandenong — Find a Local Sporting Club](https://www.greaterdandenong.vic.gov.au/find-a-sporting-club) | Interactive map supports sport and suburb filtering; displayed categories include athletics, baseball, basketball, cricket, AFL, lawn bowls, netball, petanque, rugby, soccer, squash and tennis. | Map discovery is linked to parks/reserve pages; capture the club identity separately from reserve/facility records and confirm current official club destination. |
+| [Greater Dandenong — Sporting Clubs and Grounds](https://www.greaterdandenong.vic.gov.au/sport-and-recreation/sporting-clubs-and-grounds) | Council reports over 100 seasonal sporting organisations across 30 sporting reserves and names sports represented; includes reserve-level facility information. | The 100+ figure is council-reported seasonal organisation context, not a verified unique-club total or SPORTS ONE count. A reserve may host multiple tenants and sports. |
+
+### Candidate handling and safeguards
+
+1. Preserve each council page as a discovery source and the club's own official website/contact page as a separate destination.
+2. Classify clubs, associations, leagues, multi-sport organisations, schools, venue operators, facilities and casual-use programmes separately.
+3. For Merri-bek, cross-check the sport directory against facility pages where a tenant relationship is stated; do not infer that every venue user is a club.
+4. For Greater Dandenong, use the map's sport/suburb filters as discovery aids; do not assume the reserve marker itself identifies the legal club entity.
+5. Reverify locality, current operation, name/alias, sport, official URL and source rights before considering any import. Do not bulk-copy personal contact details.
+6. Council-published aggregate figures remain source context only. They must not be added together or reported as SPORTS ONE listing counts.
+7. This source review does not import, edit, delete or re-key club/sport/provider records and creates no canonical affiliation edges.
