@@ -400,3 +400,12 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] Follow-up branch `research/vic-council-club-discovery-audit-dec-2026`: records Nillumbik, Glen Eira and Stonnington council directories as local discovery sources, while keeping Sport and Recreation Victoria's recognised SSA list and recognition policy as separate governance evidence.
 - Council headline counts are source-published context, not unique club totals, SPORTS ONE counts or statewide coverage. Verify identity, LGA locality, entity type, current official destination, duplicate candidates and source rights before any import.
 - No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
+
+
+
+## Nillumbik directory cross-check — 23 December 2026
+
+- [x] PR #73 merged: Victorian council directory source review. Squash merge commit: `1679b8a08c9284c2321f6d3189b8017fa780d771`; Site quality checks, Secret scanning and CodeQL passed on exact head `3fd091695b3e21bced055f7a7a078f4b894ac090`.
+- [ ] Follow-up branch `research/nillumbik-community-directory-crosscheck-dec-2026`: compares Nillumbik Shire Council's local sports club directory with its broader Community and Services Directory and the complementary NICE community directory. The three sources have different scope, maintainers and entity types; absence from one is not evidence of inactivity or exclusion from the LGA.
+- Preserve locality, sport subgroup, club/association/facility/program/community-group type and source-maintainer evidence. Do not interpret directory field indicators as permission to republish contact data.
+- No club/sport/provider records imported or modified. Discover Sports remains Australia-only; no production deployment, remote D1 migration, live feeds or payments activated.
