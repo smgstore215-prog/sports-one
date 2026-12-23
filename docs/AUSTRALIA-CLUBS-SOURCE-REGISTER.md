@@ -456,3 +456,25 @@ Disability Sports Australia's [Find sport in your state](https://sports.org.au/s
 - A listed activity or inclusive statement is not an accessibility audit, confirmation of current capacity, or guarantee that every session meets an individual's access requirements. Contact the provider and record the date and scope of confirmation.
 
 This is a source-navigation audit only. No club, sport, organisation or provider records were imported or modified. No public directory counts or production behaviour changed.
+
+
+## South Australia inclusive and general sport discovery pathways — 23 December 2026
+
+The following official and specialist sources complement the DSA jurisdiction-link audit. They are separate discovery routes with different scopes; none is a complete or interchangeable club master register.
+
+| Source | Published purpose / useful discovery fields | Classification and cautions |
+|---|---|---|
+| [SA Office for Recreation, Sport and Racing — Find a Sport/Recreation Organisation](https://www.orsr.sa.gov.au/get-active/find-a-sportrecreation-organisation) | Public directory of sport and recreation organisations, including state sport bodies and specialist organisations. The current page lists examples such as Blind Sports SA, Deaf Community & Sports South Australia, Inclusive Sport SA, Riding for the Disabled Association of SA, Special Olympics SA, Wheelchair Basketball Association SA and Wheelchair Rugby SA. | Broad organisation discovery, not a local-club finder or proof of current formal recognition. Retain the source's organisation labels; verify legal identity, remit, current status and local-club pathways independently. The page's age/crawl metadata is not a reliable last-updated date. |
+| [Estara — Wheelchair Community Sports SA Hub](https://www.estara.com.au/wheelchair-community-sports-hub) | Specialist pathway for wheelchair community sport in SA. Describes a sports directory, event calendar, equipment hire, scholarships and sports advisory support. | A program/service pathway, not a government recognition register. Verify each club/group, event date, equipment availability, eligibility and contact route before presenting an opportunity as current. Do not infer venue accessibility solely from inclusion in the hub. |
+| [Sport4All — Where I Can Play](https://sport4all.com.au/where-i-can-play/) | National inclusive opportunity directory covering clubs, schools, councils and organisations, with participation roles beyond playing. | Organisation-submitted listings reviewed for completeness/clarity; not independent venue audits or proof of current capacity. Keep provider type, role and inclusion evidence distinct. |
+
+The ORSR page also links to a Disability Access and Inclusion Plan for 2025–2029, describing access and participation across sport, recreation and racing. This is policy and organisational commitment evidence, not evidence that an individual club or venue meets a particular accessibility requirement: [ORSR Disability Access and Inclusion Plan](https://www.orsr.sa.gov.au/about-us/disability-access-and-inclusion-plan).
+
+### Research and import controls
+
+1. Use the ORSR directory to discover candidate governing bodies and specialist organisations, not as a bulk club import.
+2. Keep national body, state association, local club, service provider, program, venue and advocacy organisation types separate.
+3. Record the precise source and the specific claim it supports. A directory entry does not establish formal ASC/SA recognition, funding, legal status or operational activity.
+4. Treat the Wheelchair Community Sports SA Hub as a specialist pathway. Verify each opportunity's current date, contact, location, equipment and access details directly before publication.
+5. Do not mark any venue as wheelchair accessible or generally accessible based only on a directory or program listing.
+6. No club, sport, provider or governing-body records are imported or modified by this source-register update.
