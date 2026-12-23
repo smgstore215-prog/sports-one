@@ -375,3 +375,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] Follow-up research branch `research/sa-inclusive-discovery-pathways-dec-2026`: records the SA ORSR Find a Sport/Recreation Organisation directory and Estara's Wheelchair Community Sports SA Hub as distinct discovery pathways, alongside Sport4All Where I Can Play.
 - Preserve directory, policy, program, provider, governing-body and club distinctions. No accessibility guarantee, formal recognition, funding or current availability should be inferred from a listing.
 - No club/sport/provider records imported or modified; Discover Sports remains Australia-only. No production deployment, D1 migration, live-feed activation or payment activation.
+
+
+## South Australia club-network and inclusion-plan source audit — 23 December 2026
+
+- [x] PR #70 merged: South Australia inclusive discovery pathways. Squash merge commit: `859bcf53d37e988063ae38923da279b98e4f0da9`; Site quality checks, Secret scanning and CodeQL passed on exact head `0c136b033d08c38a65d56b7f3091820ed856dcaa`.
+- [ ] Follow-up branch `research/sa-club-network-and-daip-source-audit-dec-2026`: documents Clubs SA's location-based licensed-club finder as a mixed sporting/community club network, not a sports-only directory; records the ORSR DAIP page's conflicting 2026–2029 body statement and 2025–2029 heading/PDF label.
+- Keep Clubs SA membership separate from state association affiliation, formal recognition, funding and competition status. Do not interpret its 460+ member claim as a sports-club or SPORTS ONE record count.
+- No club/sport/provider records imported or modified. Discover Sports remains Australia-only; no production deployment, D1 migration, live feeds or payment activation.
