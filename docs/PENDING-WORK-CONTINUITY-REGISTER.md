@@ -344,3 +344,10 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [x] PR #65 merged: documented the 45 sport/activity link labels on the ASC Sporting Schools Find a club page, with destination and rights/coverage verification cautions. Squash merge commit: `af11fe6864ba8f120ea98bd594b4243e6f3f9a89`. Site quality checks, Secret scanning and CodeQL all passed on exact head `e37155a1086d27181d4b36a5c4002c0f1fe704c1`.
 - [ ] PR #66: cross-checks the ASC Help Centre's 3 August 2026 statement of more than 45 NSO partners against the Find a club page's more than 40 NSO/NSOD wording and 45 displayed activity labels. These are not interchangeable counts; no exact unique partner total is inferred.
 - Continue Australian club-finder destination review and identity-level verification before any candidate import. Discover Sports remains Australia-only. No club/sport records, canonical IDs or affiliations changed; no production deployment, remote D1 migration, live feed or real payment activation.
+
+
+## Session continuation update — 23 December 2026 (PRs #66–#67)
+
+- [x] PR #66 merged: distinguished ASC Find a club page's more-than-40 NSO/NSOD wording from the Help Centre's more-than-45 NSO wording and from the 45 displayed sport/activity link labels. Squash merge commit: `a1e17ab5eb9d5b01038213a9ff799f6fbf08888c`. Site quality checks, Secret scanning and CodeQL all passed on exact head `a507443ee30451c4a1b381971113fc56fb80045b`.
+- [ ] PR #67: records a three-destination capability spot-check (PlayFootball, Play Cricket and Tennis Australia Play Tennis) and explicitly limits what can be inferred about club-finder coverage and source totals.
+- Continue the 45-destination audit one source at a time. Do not treat a link as a searchable club database or its aggregate as a club count without evidence. No club/sport records imported or modified; Australia-only Discover Sports remains in force. No production deployment, remote D1 migration, live feed or real payment activation.
