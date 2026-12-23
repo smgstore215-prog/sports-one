@@ -504,3 +504,16 @@ The page body says ORSR has developed a DAIP for **2026–2029**, while the same
 4. Verify candidates against the club's own current information and preserve the discovery source separately from official contact URLs.
 5. Record the ORSR DAIP's 2026–2029 body statement and conflicting 2025–2029 heading/link label; do not infer an individual venue's accessibility from the plan.
 6. This is source research only. No club, sport, provider or governing-body records are imported or modified.
+
+
+## South Australia local council club discovery — City of Port Adelaide Enfield — 23 December 2026
+
+**Sources:** [Find a sports club](https://www.cityofpae.sa.gov.au/get-involved/find-a-sports-club) and the [Activities Register — Sports Clubs](https://www2.cityofpae.sa.gov.au/registers/activities-register?type=sports_clubs).
+
+The council's Find a sports club page describes more than 150 sport and recreation clubs across more than 30 activities and groups entries by activity, with club and venue/address details. The linked Activities Register exposes structured fields including name, type, sub-type, age groups, venue, suburb and website; the retrieved view reports 146 sports-club entries, 20 per page. These are two presentations of a council-area source and should not be added together as separate records or treated as a statewide count.
+
+**Classification and cautions:** A valuable local discovery source for the City of Port Adelaide Enfield, not a South Australian statewide register or formal recognition list. The directory's activity labels include a mixture of sports, recreation, specialist activities and club-like organisations. Repeated club names across activities (or multiple activities at one venue) require entity-level review before deduplication. Preserve the source's activity label and distinguish club, association, facility, provider and program. Treat venue as a location clue, not proof that the venue is owned by or dedicated to the listed club. Confirm each candidate's current operation, official website and contact details before publication.
+
+The council's separate PAE Sport Network page describes support, training, resources and funding information for local clubs. Network membership is a support relationship, not evidence of state or national sporting-body recognition or grant receipt. No individual club details should be copied into SPORTS ONE without source-rights review and direct verification.
+
+**Import controls:** retain council jurisdiction, source URL, retrieval date, activity/sub-type, source name, venue/suburb and source website as separate evidence fields; record duplicates as candidate matches, not automatic merges. No club, sport, provider or governing-body records are imported or modified by this source audit.
