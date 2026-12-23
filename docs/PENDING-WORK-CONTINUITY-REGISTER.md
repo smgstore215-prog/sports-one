@@ -480,3 +480,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - Merri-bek's directory spans many sports but includes associations and multi-sport organisations; its grounds pages distinguish tenant clubs, facilities, school sites and casual users. Greater Dandenong reports 100+ seasonal sporting organisations across 30 reserves; this is council-reported seasonal-use context, not a verified unique-club or SPORTS ONE count.
 - Preserve locality, entity type, tenant/facility relationship, source date and official club destination. No bulk-copying personal contacts; no import based solely on a map marker or venue listing.
 - No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
+
+
+## Victorian council discovery follow-up — Manningham — 23 December 2026
+
+- [ ] Follow-up branch `research/vic-manningham-sport-sources-dec-2026`: records Manningham Council's A–Z/searchable local sports-club discovery page, Active Manningham facility inventory and sport/all-abilities program pages as complementary sources with different entity scopes.
+- Council's 100+ recreation/sporting-club headline is source context, not a verified unique-club or SPORTS ONE count. The council directory includes clubs, associations, state bodies, activity groups, walking groups, Scouts/Guides, venues and programs; classify candidate type and verify locality/current status before import.
+- Active Manningham facilities are council-owned and managed in partnership with Aligned Leisure. Keep owner, operator, facility, resident club/association, competition user and casual program distinct. All-abilities programs are discovery leads, not accessibility certifications.
+- No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
