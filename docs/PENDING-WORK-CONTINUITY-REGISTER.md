@@ -496,3 +496,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - The Brimbank Community Directory displays a retirement notice and says new submissions for non-Council listings are no longer accepted. Treat its current entries as a legacy discovery snapshot; this is not evidence that listed clubs have closed. Current Council sport/fitness pages and In2Sport are separate discovery pathways and should be rechecked before candidate research.
 - In2Sport's registered clubs form a program-specific eligibility cohort, not a complete local-club register or universal recognition list. Brimbank's 2023 plan reports more than 70 clubs and associations as dated planning context only; do not interpret it as a current unique-club total or SPORTS ONE count.
 - Keep Council-owned facilities, resident associations/clubs, operators and casual users separate. No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
+
+
+## Victorian council discovery follow-up — Yarra Ranges — 24 December 2026
+
+- [ ] Follow-up branch `research/vic-yarra-ranges-sport-sources-dec-2026`: records Yarra Ranges Council's mixed Community Directory pathway, Parks & Recreation asset search, individual reserve/club leads, and the Active Yarra Ranges six-facility operating model.
+- Community Directory is broad and community-submitted; sports/recreation clubs are one category among many community groups. Parks & Recreation results combine reserves, pools, playgrounds and sports grounds; its displayed 124 results are not a club count.
+- Active Yarra Ranges covers six Council-owned aquatic/leisure facilities managed by Aligned Leisure from 1 July 2026. Keep asset owner, facility operator, facility, resident clubs/associations, program/activity and casual users distinct. Accessibility observations must be feature-specific and not generalized into club-level certification.
+- No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
