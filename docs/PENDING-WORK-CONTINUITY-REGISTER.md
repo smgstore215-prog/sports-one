@@ -383,3 +383,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] Follow-up branch `research/sa-club-network-and-daip-source-audit-dec-2026`: documents Clubs SA's location-based licensed-club finder as a mixed sporting/community club network, not a sports-only directory; records the ORSR DAIP page's conflicting 2026–2029 body statement and 2025–2029 heading/PDF label.
 - Keep Clubs SA membership separate from state association affiliation, formal recognition, funding and competition status. Do not interpret its 460+ member claim as a sports-club or SPORTS ONE record count.
 - No club/sport/provider records imported or modified. Discover Sports remains Australia-only; no production deployment, D1 migration, live feeds or payment activation.
+
+
+## South Australia local council club discovery follow-up — 23 December 2026
+
+- [x] PR #71 merged: Clubs SA mixed licensed/community club network and ORSR DAIP date-label discrepancy documented. Squash merge commit: `3d0e271f8513bd3c8c31bfa1b8ce19e2c1306667`; Site quality checks, Secret scanning and CodeQL all passed on exact head `9726ac14ab397bc0dcd37ba00eadc9dd6e41d42b`.
+- [ ] Follow-up branch `research/sa-port-adelaide-enfield-club-finder-audit-dec-2026`: documents City of Port Adelaide Enfield Find a sports club and structured Activities Register as one local council discovery source. Directory headline is 150+ clubs across 30+ activities; retrieved register view shows 146 sports-club entries, 20 per page. Do not add the two presentations together or generalise the council count statewide.
+- Keep activity labels, club identity, association/provider/facility types, venue and official website distinct. Repeated names across activity categories require candidate-level verification, not automatic deduplication. PAE Sport Network membership is not formal sporting-body recognition or proof of funding.
+- No club/sport/provider records imported or modified. Discover Sports remains Australia-only; no production deployment, D1 migration, live feeds or payment activation.
