@@ -799,3 +799,6 @@ The following official council sources extend Melbourne metropolitan discovery c
 - Dated Sports Facility Development Plan counts are planning context only; do not add them to directory result counts or treat them as current SPORTS ONE coverage.
 - Review rights and privacy before reusing contact fields; do not bulk-copy personal contacts or infer missing details.
 - No club, sport, provider, venue or affiliation records are imported or modified by this source review.
+
+
+**Directory status correction — checked 23 December 2026:** Brimbank's Community Directory now displays a notice that the website will soon be retired and that new submissions for non-Council listings are no longer accepted. Treat its current listings as a legacy discovery snapshot, not an actively maintained or accepting directory. The separate Council sport/fitness pages and In2Sport program remain the more appropriate current pathways; recheck their live content before any later candidate import. The source directory notice does not establish that listed clubs have closed or ceased operating.
