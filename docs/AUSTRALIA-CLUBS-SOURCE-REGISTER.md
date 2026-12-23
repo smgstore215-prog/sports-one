@@ -543,3 +543,26 @@ This review records a small sample of official Victorian council directories as 
 7. Review source terms and permissions before reproducing descriptions, images or contact data. This review does not authorise bulk scraping or republication.
 
 **Outcome:** source classification and follow-up leads only. No club, sport, provider or governing-body records are imported, edited, deleted or re-keyed by this review.
+
+
+
+## Nillumbik community-directory cross-check — 23 December 2026
+
+**Sources:** [Nillumbik Shire Council — Local sports club directory](https://www.nillumbik.vic.gov.au/Explore/Sport-and-recreation/Local-sports-club-directory), [Nillumbik Shire Council — Community and Services Directory](https://www.nillumbik.vic.gov.au/Community/Community-development/Community-and-Services-Directory), and [Nillumbik Initiative for Community Engagement (NICE) — Community Directory](https://nice.org.au/directory/).
+
+The council's Local sports club directory states that the shire has more than 100 sports clubs and groups entries by activity, often with venue/location context. It also includes some entries whose type is not necessarily a standalone club (examples on the page include Diamond Creek parkrun, Yarrambat Park Golf Course, Eltham High School Squad, scouts and a U3A walking group). Preserve the council's own labels, but classify the underlying entity before any import.
+
+The council's broader Community and Services Directory says listings are managed directly by each organisation and describes the NICE Community Directory as a complementary broad listing of groups, clubs, organisations and services across Nillumbik and surrounding areas. NICE's directory exposes fields including organisation category, sport subgroup, location, organisation name and indicators for website, Facebook, email, phone and further information. Its sports-club category includes a wider mix of local entries and some organisations/facilities/programs that need type review.
+
+**Cross-check finding:** these are related but non-equivalent discovery sources. A name appearing in one and not the other is not proof that a club is inactive, outside the LGA or missing from the other source's complete dataset. The NICE directory's broader surrounding-area scope also means a Nillumbik category label does not by itself prove the organisation is physically within the shire. The council-managed directory's self-maintained listings and NICE's community-directory fields are useful leads, not independent confirmation of current operation or legal identity.
+
+### Evidence and import controls
+
+1. Store the council sports directory, council Community and Services Directory and NICE Community Directory as separate source records with distinct scope, owner/maintainer and retrieval date.
+2. Keep source category/subgroup, displayed name, locality, venue and contact-field availability separate. A field indicator is not permission to copy the contact value.
+3. Classify club, association, league, school squad, parkrun/event, facility, commercial operator, U3A/community group, scout group and program separately.
+4. Cross-match by exact name, alias, locality, sport and official domain. Treat discrepancies as review leads; do not auto-create, merge or mark a club inactive from absence in one directory.
+5. Verify current identity, physical locality, operational status and official contact route against the organisation's own source before any import. Review source terms and permissions before reproducing descriptions or contact data.
+6. Do not convert the council's 100+ headline or NICE's row count into a SPORTS ONE coverage total.
+
+**Outcome:** source triangulation and classification safeguards only. No candidate records are imported or modified.
