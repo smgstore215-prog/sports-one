@@ -414,6 +414,13 @@ A feature is production-complete only after its UX, API, data source/provider ri
 ## Additional Melbourne council directory audit — 23 December 2026
 
 - [x] PR #74 merged: Nillumbik local sports directory cross-check against the council's broader Community and Services Directory and NICE Community Directory. Squash merge commit: `161f50cbf9df7cda2e4b4aa7a10fc4052cb5555c`; Site quality checks, Secret scanning and CodeQL all passed on exact head `0067d14ce0e116003223eb8bc201633c3c7fed4a`.
-- [ ] Follow-up branch `research/vic-additional-council-directory-audit-dec-2026`: adds Banyule, Boroondara, Darebin and Yarra council club/activity discovery pages, documenting their different formats and limitations.
+- [x] PR #75 merged: Banyule, Boroondara, Darebin and Yarra council club/activity discovery pages, with their different formats and limitations. Squash merge commit: `60b0204fda641c2d2554eb6039d4453a96d14d3e`; Site quality checks, Secret scanning and CodeQL all passed on exact head `e47700c3e64012d2242f0394bff6ef3f7511b1aa`.
 - Preserve council accreditation, inclusive program labels, club identity, facility/tenant relationships and formal state/national recognition as separate evidence. Darebin's around-60 tenant statement and any map/category totals are source context, not SPORTS ONE counts.
 - No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
+
+
+## Further Victorian council source checkpoint — 23 December 2026
+
+- [ ] Follow-up branch `research/vic-council-discovery-pathways-dec-2026-b`: adds Moonee Valley's sport-grouped local sports club directory, Melton's sport/activity category-to-directory pathway and Monash's community-managed directory. The three sources have different maintenance models and entity scopes.
+- Moonee Valley displays direct contact fields; preserve the privacy/rights gate and do not bulk-copy personal contact details. Melton's categories include non-club providers and activities. Monash's directory total is across all community categories and is not a sports-club count; listings are supplied by community groups and Council disclaims responsibility for inaccuracies.
+- No club/sport/provider records imported or modified. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
