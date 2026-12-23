@@ -379,3 +379,16 @@ No club records imported or modified, no public directory count changed, and no 
 - [ ] Keep source inventory separate from candidate club extraction, identity verification, rights approval and production import.
 
 This inventory is documentation-only. No club/sport records, canonical IDs, affiliations or public directory counts were changed.
+
+
+## ASC Sporting Schools partner-count cross-check — 23 December 2026
+
+A separate ASC Sporting Schools Help Centre article, **“Who will deliver Sporting Schools programs?”**, was updated **3 August 2026** and states that the ASC had partnered with **more than 45 national sporting organisations (NSOs)**. This is a different published statement from the Find a club page's **more than 40 NSOs and NSODs** wording and from the **45 sport/activity link labels** inventoried above.
+
+Sources:
+- [ASC Sporting Schools Help Centre — Who will deliver Sporting Schools programs?](https://support.sportingschools.gov.au/hc/en-us/articles/227150407-Who-will-deliver-Sporting-Schools-programs) (updated 3 August 2026).
+- [ASC — Find a club](https://www.ausport.gov.au/schools/find-a-club) (page checked 23 December 2026).
+
+**Interpretation:** Do not reconcile these statements into a single exact partner count. They use different page contexts and potentially different scopes/definitions (NSO-only versus NSO plus NSOD wording), and the pages may have been updated at different times. The 45 linked labels are pathways displayed on the Find a club page, not a count of unique partner organisations. A reliable partner roster would require a dated, explicit ASC partner list with entity-level matching and NSOD classification.
+
+This cross-check is source-context documentation only. It does not change the 45-link inventory, imply 45 distinct partners, establish formal ASC recognition or funding, or authorise any club/sport import.
