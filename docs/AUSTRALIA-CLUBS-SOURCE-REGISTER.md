@@ -777,3 +777,22 @@ The following official council sources extend Melbourne metropolitan discovery c
 5. Reverify locality, current operation, name/alias, sport, official URL and source rights before considering any import. Do not bulk-copy personal contact details.
 6. Council-published aggregate figures remain source context only. They must not be added together or reported as SPORTS ONE listing counts.
 7. This source review does not import, edit, delete or re-key club/sport/provider records and creates no canonical affiliation edges.
+
+
+## Manningham City Council and Active Manningham discovery sources — December 2026
+
+**Primary council source:** [Manningham Council — Find a local sports club](https://www.manningham.vic.gov.au/find-a-sporting-club). Council describes more than 100 recreation and sporting clubs and provides search and A–Z discovery. The published entries span a wide mix of entity types and activities, including local clubs, associations, state-level bodies using local facilities, recreation groups, walking groups, Scouts/Guides, community organisations, facilities and activity sessions. Examples of sport categories represented include aeromodelling, archery, athletics, badminton, baseball, basketball, BMX, calisthenics, canoeing, cricket, cycling, disc golf, Australian rules football, gymnastics, hockey, equestrian, martial arts, bowls, netball, pickleball, radio-control cars, soccer, table tennis, taekwondo, tai chi, tennis, volleyball and walking.
+
+**Facility and operator cross-check:** [Active Manningham — Facilities](https://activemanningham.com.au/facilities/) identifies ten council-owned facilities delivered through a management partnership with Aligned Leisure. Facility pages describe resident clubs, associations, programs and casual users. Examples include Doncaster Badminton Centre, Manningham DISC, Park Orchards Community Centre, Sheahans Reserve Basketball Stadium, Manningham Templestowe Leisure Centre and Warrandyte Sports Centre. The facility operator/manager, council asset owner, resident club, competition association and casual program user must remain separate entity/relationship types.
+
+**Sport and inclusion context:** [Active Manningham — Sports](https://activemanningham.com.au/sports/) identifies all-abilities sport, badminton, basketball, netball and table tennis offerings. These are program/activity pathways and should not automatically be treated as independently verified club records or venue-level accessibility certifications. [Manningham DISC](https://activemanningham.com.au/manningham-disc/) separately describes social badminton, junior soccer, senior sport and table tennis activities.
+
+### Candidate research and import controls
+
+- Council's 100+ headline is source context, not a SPORTS ONE count or a verified unique-club total.
+- Search/A–Z content contains mixed organisation types and potential duplicate or overlapping representations (for example, a league, association, club, program, course, venue and facility user). Classify each candidate before considering import.
+- Some listings identify only a venue or activity and do not supply a direct club website. Do not infer a club URL, legal name, contact detail, affiliation or operating status.
+- Council-published age/gender participation descriptions are source-reported attributes, not independently verified eligibility guarantees; recheck with the organisation before displaying as current.
+- Keep council asset ownership, Aligned Leisure management, venue hire, resident tenants and sport providers distinct. Facility presence does not prove exclusive tenancy or formal affiliation.
+- Review privacy, reuse terms and currentness before reproducing any personal contact fields. No bulk copying of named personal contacts.
+- This source review is a discovery pathway only; no club, sport, provider, venue or affiliation records are imported or modified.
