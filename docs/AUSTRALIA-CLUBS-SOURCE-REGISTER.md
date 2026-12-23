@@ -478,3 +478,29 @@ The ORSR page also links to a Disability Access and Inclusion Plan for 2025–20
 4. Treat the Wheelchair Community Sports SA Hub as a specialist pathway. Verify each opportunity's current date, contact, location, equipment and access details directly before publication.
 5. Do not mark any venue as wheelchair accessible or generally accessible based only on a directory or program listing.
 6. No club, sport, provider or governing-body records are imported or modified by this source-register update.
+
+
+## South Australia licensed-club discovery and ORSR inclusion-plan source check — 23 December 2026
+
+### Clubs SA — Find a Club
+
+**Source:** [Clubs SA — Find A Club](https://clubssa.com.au/find-a-club/).
+
+The Clubs SA directory provides location-based discovery using a location, search radius and result controls. Clubs SA describes its membership network as licensed clubs across South Australia; its public search result currently describes more than 460 member clubs, including sporting clubs, country RSLs and other community clubs.
+
+**Classification:** useful local club-network discovery source, but not a sports-only register. Membership is to Clubs SA, not proof of affiliation to a sport's state association, formal government/ASC recognition, current competition participation or community-sport eligibility. The headline member count is a source-published aggregate and must not be used as a count of sporting clubs or SPORTS ONE records. Confirm each candidate's organisation type, locality, current status and official details before any import. Check the club's own website and source terms before republishing contacts or descriptions.
+
+### ORSR Disability Access and Inclusion Plan — displayed date discrepancy
+
+**Source:** [ORSR Disability Access and Inclusion Plan](https://orsr.sa.gov.au/about-us/disability-access-and-inclusion-plan).
+
+The page body says ORSR has developed a DAIP for **2026–2029**, while the same page's section heading and linked PDF label say **2025–2029**. The linked PDF filename also identifies it as ORSR-Disability-Access-and-Inclusion-Plan-2026-2029-FINAL-WEB.pdf. Record this as a source-page labelling inconsistency rather than silently choosing one date. The plan describes agency and sector-level inclusion priorities; it is not a certification of an individual club, program or venue.
+
+### Import and evidence safeguards
+
+1. Keep Clubs SA membership, state sporting association affiliation, formal recognition and funding as separate evidence fields.
+2. Classify RSL, licensed hospitality/community club, sporting club, association, venue and provider separately.
+3. Treat the 460+ figure as a Clubs SA member-network claim, not a sports-club total or a SPORTS ONE coverage measure.
+4. Verify candidates against the club's own current information and preserve the discovery source separately from official contact URLs.
+5. Record the ORSR DAIP's 2026–2029 body statement and conflicting 2025–2029 heading/link label; do not infer an individual venue's accessibility from the plan.
+6. This is source research only. No club, sport, provider or governing-body records are imported or modified.
