@@ -13,6 +13,7 @@ For every organisation imported later, retain its source, source publication/upd
 The Australian Sports Commission (ASC) explains that recognised NSOs and NSODs are listed in the Australian Sports Directory; the directory distinguishes recognition status and funding status. Use it to cross-check national affiliation, not to replace state-level evidence:
 - https://www.ausport.gov.au/australian_sports_directory
 - https://www.ausport.gov.au/clearinghouse/evidence/structure-of-australian-sport
+- ASC Sporting Schools — Find a club: https://www.ausport.gov.au/schools/find-a-club (checked 23 December 2026). The page says ASC has partnered with more than 40 NSOs/NSODs and provides sport-by-sport links to organisation websites and participation finders. Use as a supplementary discovery index for local-club research, not as a complete club directory, exhaustive NSO/NSOD register, recognition/funding proof, or evidence that every linked organisation offers the same geographic coverage. Follow each organisation's own current club finder and retain its source, date, geographic scope and usage terms.
 
 ## State and territory source register
 
