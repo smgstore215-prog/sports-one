@@ -456,3 +456,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - Kingston's 121-result community directory total spans multiple categories; Bayside's 2023 guide and 2012 strategy are not current complete club registers. Bayside's 140+ figure is dated consultation context, not a verified current unique-club total or SPORTS ONE count.
 - Preserve entity type, source date, locality and maintenance model. Verify candidate identity and current official club destination before import; do not bulk-copy personal contacts or infer accessibility certification from source-reported features.
 - No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
+
+
+## Victorian council discovery follow-up — Port Phillip, Yarra, Hobsons Bay and Maribyrnong — 23 December 2026
+
+- [ ] Follow-up branch `research/vic-portphillip-yarra-hobsonsbay-maribyrnong-dec-2026`: document Port Phillip's sports directory/community directory/reserve pathways; Yarra's physical-activity map and seasonal allocation criteria; Hobsons Bay's multi-category directory and club/facility guidance; Maribyrnong's reserve pages, sports-ground status and Active Maribyrnong Guide.
+- Port Phillip's 120+ sporting-club statement and Hobsons Bay's 420 community-directory results are source context, not SPORTS ONE counts. Yarra's interactive map is broader than incorporated clubs. Maribyrnong guide rows with missing club names are venue/activity leads only.
+- Preserve entity type, locality, source date, seasonal status, directory maintenance model and evidence provenance. Reverify current club identity and official destination before considering any record import.
+- No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
