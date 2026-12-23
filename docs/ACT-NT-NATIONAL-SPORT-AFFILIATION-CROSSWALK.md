@@ -17,7 +17,7 @@ For ACT, the government page is a participation/referral directory. It includes 
 
 | ACT source label / candidate | Possible ASC national reference | Candidate interpretation and verification requirement |
 |---|---|---|
-| AFL Canberra | No exact ASC directory reference established in this pass | Local/state pathway candidate; verify relationship and governing remit independently. |
+| AFL Canberra | Australian Football League | Sport-level national reference; verify ACT organisation identity, governing remit and direct relationship independently. |
 | Archery ACT | Archery Australia Inc | Sport-level reference only; direct state affiliation unverified. |
 | Capital Athletics | Australian Athletics | Candidate state relationship; confirm current legal/display name and direct affiliation. |
 | Badminton ACT | Badminton Australia | Candidate state relationship; direct evidence required. |
@@ -36,9 +36,9 @@ For ACT, the government page is a participation/referral directory. It includes 
 | DanceSport Australia | DanceSport Australia | National organisation appears in ACT directory; do not infer a separate ACT branch. |
 | Darts Australia | Darts Australia | National organisation appears in ACT directory; ACT delivery/branch structure unverified. |
 | Diving Australia | Diving Australia Ltd | National organisation appears in ACT directory; confirm current display name against ASC directory. |
-| Dragon Boat ACT | No exact ASC directory reference established in this pass | Identify the relevant national body and direct affiliation before mapping. |
+| Dragon Boat ACT | Australian Dragon Boat Federation | Sport-level national reference; verify ACT organisation identity, governing remit and direct relationship independently. |
 | ACT Equestrian | Equestrian Australia | Candidate state relationship; distinguish Pony Club and adaptive equestrian pathways. |
-| ACT Fencing | No exact ASC directory reference established in this pass | Confirm current national governing-body structure before assigning a reference. |
+| ACT Fencing | Australian Fencing Federation | Sport-level national reference; verify ACT organisation identity, governing remit and direct relationship independently. |
 | Capital Football | Football Australia | Candidate state relationship; confirm ACT legal identity and scope. |
 | ACT Golf | Golf Australia | Candidate state relationship; direct evidence required. |
 | ACT Gridiron | American Football Australia | Candidate sport-level reference; verify ACT body and direct affiliation. |
@@ -48,8 +48,8 @@ For ACT, the government page is a participation/referral directory. It includes 
 | ACT Ice Hockey | Ice Hockey Australia | Candidate state relationship; direct evidence required. |
 | ACT Ice Skating | Ice Skating Australia | Candidate state relationship; direct evidence required. |
 | Judo Australia | Judo Australia | National organisation appears in ACT directory; no separate ACT entity inferred. |
-| Jujitsu Australia | No exact ASC directory reference established in this pass | Do not force a match to another combat-sport body; verify discipline and national structure. |
-| Karate Australia | No exact ASC directory reference established in this pass | Verify current national recognition and organisation identity separately. |
+| Jujitsu Australia | Australian Jujitsu Federation | The ACT directory label and ASC directory name differ; verify whether they refer to the same national entity and whether an ACT branch/pathway exists. |
+| Karate Australia | Australian Karate Federation | The ACT directory label and ASC directory name differ; verify whether they refer to the same national entity and whether an ACT branch/pathway exists. |
 | Kang Fu Wushu ACT | Kung Fu Wushu Australia Ltd | Possible discipline-level reference; preserve source spelling and verify direct relationship. |
 | Lacrosse Australia | Lacrosse Australia | National organisation appears in ACT directory; ACT pathway not independently verified. |
 | Motorsport Australia | Motorsport Australia | National organisation appears in ACT directory; do not create a duplicate ACT national entity. |
@@ -91,8 +91,8 @@ The NT names below originate in the 2024–25 plan's “Funded Northern Territor
 
 | NT source name | Possible ASC national reference | Candidate interpretation and verification requirement |
 |---|---|---|
-| AFL NT | No exact ASC directory reference established in this pass | Verify relationship to the Australian Football League and current NT remit. |
-| Australian Rugby League NT | No exact ASC directory reference established in this pass | Verify relationship to the Australian Rugby League Commission and current legal identity. |
+| AFL NT | Australian Football League | Sport-level national reference; verify NT organisation identity, governing remit and direct relationship independently. |
+| Australian Rugby League NT | Australian Rugby League Commission | Sport-level national reference; verify NT organisation identity, governing remit and direct relationship independently. |
 | Athletics NT | Australian Athletics | Candidate state/territory relationship; direct evidence required. |
 | AusCycling (NT) | AusCycling | National body / NT pathway candidate; do not infer a separate NT legal entity. |
 | Australian Bowhunters Association Inc NT | No exact ASC directory reference established in this pass | Verify discipline, legal identity and national governance. |
@@ -128,6 +128,12 @@ The NT names below originate in the 2024–25 plan's “Funded Northern Territor
 | Triathlon NT Inc | AusTriathlon | Candidate territory relationship; direct evidence required. |
 | Volleyball NT Inc | Volleyball Australia | Candidate territory relationship; direct evidence required. |
 | Yachting NT Inc | Australian Sailing | Candidate territory relationship; verify current organisation naming and direct affiliation. |
+
+## ASC directory source-name corrections (23 December 2026)
+
+A second check against the current ASC directory identified exact sport-level national reference entries for several rows previously left unmatched: Australian Football League (Australian Football), Australian Dragon Boat Federation (Dragon Boat), Australian Fencing Federation (Fencing), Australian Jujitsu Federation (Jujitsu), Australian Karate Federation (Karate), and Australian Rugby League Commission (Rugby League). These name/sport correspondences improve the reference mapping but do **not** prove that AFL Canberra, Dragon Boat ACT, ACT Fencing, the ACT directory's “Jujitsu Australia” or “Karate Australia” labels, AFL NT, or the NT Rugby League body are affiliated with those national entities. Direct entity-level evidence remains required. In particular, the Jujitsu and Karate ACT labels differ from the ASC national directory names and should be identity-resolved rather than silently treated as aliases.
+
+The ASC directory also distinguishes recognition status, funding status and NSO/NSOD category. A mapped national reference is not a statement that the local candidate is recognised by a state/territory government, funded, or formally affiliated.
 
 ## Cross-cutting identity and inclusion cautions
 
