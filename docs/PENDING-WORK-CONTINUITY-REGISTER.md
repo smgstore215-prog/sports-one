@@ -359,3 +359,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - Preserve provider/entity type, participation role, disability/inclusion evidence, ASC recognition and funding as separate fields. A welcome statement or directory listing is not a venue-level accessibility audit or proof of current availability.
 - PR #67 remains the separate three-destination ASC finder capability sample; its exact-head CodeQL check was still in progress at this checkpoint.
 - No records imported or changed; Australia-only Discover Sports restriction remains.
+
+
+## DSA jurisdiction pathway audit — 23 December 2026
+
+- [x] PR #68 merged: inclusive discovery source review. Squash merge commit: d6a40d8b99314849f747a302a820dc8c50f7cdfe; all three required checks passed on exact rebased head 1c1ee22bc9588ddaf83c89b11957565454be60a5.
+- [ ] Follow-up branch research/dsa-jurisdiction-pathway-audit-dec-2026: audits all eight state/territory links on Disability Sports Australia's Find sport in your state page. Distinguishes aaaplay and WADSA's searchable activity directories from general government portals and the NT delivery organisation; SA destination retrieval remains unverified.
+- Preserve jurisdiction-specific source type and entity distinctions. Do not treat these routes as equivalent club databases, complete rosters, or venue accessibility guarantees.
+- No records imported or modified; Discover Sports remains Australia-only; no production deploy, D1 migration, live feeds or payments activated.
