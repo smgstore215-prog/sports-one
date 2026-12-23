@@ -169,3 +169,8 @@ The repository already contains selected NSW club records from local council sou
 ## Coverage status
 
 This is an initial source-backed NSW recognition register. It does **not** establish that all named organisations have been contacted, that all NSW clubs are listed, that the listed bodies have live competition feeds, or that the directory is complete for every sport and adaptive pathway.
+
+
+## Recognition-program source refresh — 23 December 2026
+
+See [NSW 2026 State Sporting Organisation recognition source refresh](NSW-2026-SSO-RECOGNITION-SOURCE-REFRESH.md) for the current eight-point framework, three-year Recognition Agreement, distinction between the recognised-organisations list and disability participation pathways, and safeguards for unresolved SSO/SSOD category labels. The live government list remains the source of current recognition status; historical 2022 category/tier fields are not treated as current.
