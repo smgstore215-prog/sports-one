@@ -136,3 +136,8 @@ The repository's current Queensland club listings remain selected regional start
 ## Coverage status
 
 This is an initial source-backed Queensland governance register. It captures the Queensland Government's funded state-level organisation page and adds separate context for the Play On! combined SSO/NSO list and QSport. It does **not** establish that every sport in Queensland has a current state governing body, that every named organisation has been contacted, that all clubs or competitions are listed, or that any organisation has an available live-data feed.
+
+
+## 2026 governance source refresh
+
+See [Queensland 2026 state sport governance source refresh](QUEENSLAND-2026-GOVERNANCE-SOURCE-REFRESH.md) for current Queensland Spirit sector indicators, the newer Sporting Partnerships Fund context, and currency/interpretation cautions for the AIBF and Play On! lists. The named source lists remain distinct funding, voucher-eligibility and sector-network datasets; none is a complete governance census.
