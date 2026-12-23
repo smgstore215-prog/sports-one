@@ -320,3 +320,12 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] Refresh remaining state recognition sources only where a current official source or effective-date change can be evidenced; do not create repetitive source-refresh PRs without substantive new information.
 - [ ] Resume the Australia-wide coverage review: taxonomy aliases, national/state relationships, regional associations, local clubs, competition sources and data rights. No canonical affiliations or club imports are authorised by documentation-only research.
 - Main checkpoint after the three merges: `39a2179419d44abf8ade4fbcac37f81c65895300`. Discover Sports remains Australia-only. No production Pages/Worker deployment, remote D1 migration, club/sport data import, real payment activation or live-feed activation occurred.
+
+
+## Session continuation update — 23 December 2026 (PR #60–#61)
+
+- [x] PR #60 merged: continuity checkpoint covering PRs #54, #58 and #59. Merge commit: `8ef1278da790054f357954b0b2518233c8706525`. Site quality, Secret scanning and CodeQL passed on exact head `66a4547755a50d67e22be67f675cec95a0040325`.
+- [x] PR #61 merged: linked the 2024–25 NT Estimates Committee transcript and historical funding evidence from the national jurisdiction source register, while distinguishing the 2024–25 named recipient cohort, 2025–26 expenditure records and November 2026 unnamed aggregate. Merge commit: `466b6fe917196aeea59834ead964c762a1b1b058`. Site quality, Secret scanning and CodeQL passed on exact head `471143b85a78d6f8a22e39c79fd76910128e3963`.
+- [x] Verified both PRs are closed and merged; latest verified main checkpoint: `466b6fe917196aeea59834ead964c762a1b1b058`.
+- [ ] Continue Australian governance identity verification and local/regional club source coverage. Funding cohorts, sector aggregates, participation directories and formal recognition registers remain separate evidence classes.
+- Discover Sports remains Australia-only. This work was documentation-only: no sport/club data import, canonical ID or affiliation changes, remote D1 migration, production deployment, live-feed activation or real payment activation.
