@@ -409,3 +409,25 @@ A limited spot-check of three destinations linked from the ASC Find a club page 
 **Next audit slice:** For each of the 45 destinations, record the actual landing page type, whether a searchable club/program locator exists, search geography, sport/discipline and age filters, disability/adaptive participation evidence, visible update date, contact fields, terms/rights and known coverage gaps. Use a sample only as a sample; do not infer national completeness from three destinations.
 
 This is a documentation-only spot-check. No clubs were transcribed or imported, no public directory counts changed, and no endpoint or automated feed was added.
+
+
+## Inclusive and disability-sport discovery pathways — source review, 23 December 2026
+
+This review records complementary national pathways relevant to inclusive sport discovery. These sources have different entity scopes and should not be merged into a single club or governing-body roster.
+
+| Source | Published scope / capability | Appropriate use | Limits and verification requirements |
+|---|---|---|---|
+| [Sport4All — Where I Can Play](https://sport4all.com.au/where-i-can-play/) | Describes a national directory of clubs, schools, councils and organisations offering opportunities welcoming people with disability, including participation as a player, volunteer, coach, official or supporter. It says listings are supplied by organisations and reviewed by Sport4All for completeness and clarity before publication. | Inclusive opportunity discovery across multiple provider types and participation roles; a candidate source for accessible local pathways. | Not a pure club register or formal recognition list. Provider-submitted and editorially reviewed does not establish independent verification, current capacity, accessibility at every session, or exhaustive geographic coverage. Capture provider type and the source's review process separately. |
+| [Disability Sports Australia — Get Started in Sport](https://sports.org.au/resources/start-in-sport/) | Routes people to national sports, disability sport organisations, state/territory options, wheelchair-sport organisations and member organisations. | Navigation and cross-checking for disability-specific and local participation pathways. | A pathway/curated directory, not a complete census of clubs or all disability-inclusive opportunities. Follow links to the underlying state, member or sport provider and verify current details. |
+| [ASC — Australian Sports Directory](https://www.ausport.gov.au/australian_sports_directory) | Lists recognised NSOs and NSODs and displays recognition status and funding status as separate fields. | National governing-body identity and recognition/funding cross-checks; retain NSO versus NSOD classification. | National recognition does not establish local club availability or inclusive delivery at a specific venue. Funding status is not equivalent to recognition, and neither is a club-level accessibility assessment. |
+| [ASC — recognition of NSOs](https://www.ausport.gov.au/recognition_of_national_sporting_organisations) | Describes ASC recognition criteria and defined recognition periods for NSOs/NSODs. | Interpret national recognition as a time-bounded governance status, not a permanent attribute. | Does not establish local delivery, membership, program availability or club-level accessibility. Recheck recognition period and current source before asserting status. |
+
+**Data-model implications for future discovery work**
+- Keep entity type distinct (club, school, council, provider, state/territory organisation, national NSO, national NSOD, member organisation, program).
+- Keep participation roles distinct from sport/discipline and provider identity.
+- Record disability/inclusion pathway evidence as source-backed claims with scope, date checked, access/contact details and verification state; do not infer universal accessibility from a directory badge or general welcome statement.
+- Preserve NSO/NSOD recognition and funding as separate national attributes. Do not infer either from a local opportunity listing.
+- Link local opportunities to their underlying provider and source page; do not collapse multiple organisations or programs into one club record.
+- Treat organisation-submitted listings as leads until current details and suitability are confirmed with the provider.
+
+This is a source and modelling review only. No club, sport, provider or governing-body records were imported or changed; no claims of complete national coverage are made.
