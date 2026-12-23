@@ -440,3 +440,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - Casey Fields' 11 grassroots clubs across nine sports is a precinct-specific council statement, not a Casey-wide or SPORTS ONE count. Separate community tenants from elite partners, events, schools, associations and facility users.
 - Whittlesea's community directory is broad and organisation-maintained; its displayed result total is not a sports-only count. Sport/facility pages may expose seasonal home-club relationships, personal contact fields or multiple entity levels; verify identity, current status, locality, privacy/rights and entity type before any import.
 - No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
+
+
+## Victorian council discovery follow-up — Whitehorse, Maroondah and Knox — 23 December 2026
+
+- [ ] Follow-up branch `research/vic-whitehorse-maroondah-knox-sources-dec-2026`: records Whitehorse's restricted community directory and sporting-reserve/club pathway, Maroondah's broad organisation-maintained Community Directory, and Knox's sports-specific directory plus wider community and women/girls/non-binary participation pathways.
+- Whitehorse's 250+ sport/recreation-club statement and Maroondah's 605 all-category directory results are source context, not SPORTS ONE totals or verified unique club counts. Knox's program and facility listings must be distinguished from club entities.
+- Preserve entity type, locality, directory eligibility, maintenance model and source date. Do not bulk-copy personal contact details or infer accessibility certification/current availability from inclusion-program listings.
+- No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.

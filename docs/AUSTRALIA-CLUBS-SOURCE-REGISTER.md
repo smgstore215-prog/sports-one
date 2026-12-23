@@ -658,3 +658,26 @@ These official City of Casey and City of Whittlesea pages provide complementary 
 4. Do not copy personal contact details in bulk. Republish only fields with a clear rights/privacy basis and a current authoritative source.
 5. Treat council headline totals and precinct totals as dated source context only. They do not establish SPORTS ONE coverage, unique organisation totals or completeness.
 6. No candidates from these sources are imported by this research note; no existing club records or public counts are changed.
+
+
+## Victorian council discovery follow-up — Whitehorse, Maroondah and Knox — 23 December 2026
+
+The following official council sources add eastern Melbourne discovery pathways. They are complementary rather than interchangeable: Whitehorse has a restricted community-group directory and separate sports-club/facility pages; Maroondah's community directory spans broad community services and self-maintained organisation profiles; Knox publishes sports-specific club information alongside broader community and facility/program pages.
+
+| Source | Useful discovery scope | Classification and evidence cautions |
+|---|---|---|
+| [Whitehorse City Council — Sporting Reserves and Clubs](https://whitehorse.vic.gov.au/things-do/sports-facilities/sporting-reserves-and-clubs) | Council sports-field/pavilion information and local club discovery; Council says more than 250 sport and recreation clubs operate in Whitehorse and directs users to its Community Directory. | The 250+ figure is council-published context, not a verified unique club count or SPORTS ONE total. Sporting reserves and pavilions are facilities; users include schools, providers and clubs. |
+| [Whitehorse City Council — Community Directory](https://whitehorse.vic.gov.au/community-directory?cat_id=158) | Searchable community groups, clubs and charities, with category/subcategory and suburb filters; entries can be submitted for inclusion. | Directory is restricted to Whitehorse community-based not-for-profit groups and government organisations and is subject to approval. Sports categories can include multi-sport groups or branches; directory scope is not every sport provider or commercial operator. |
+| [Maroondah City Council — Community Directory](https://www.maroondah.vic.gov.au/Community-support-business/Community-Directory) | Broad community and not-for-profit directory with sports/recreation categories including archery, athletics, badminton, baseball, basketball, bowls, boxing, canoeing/kayaking, cricket, cycling, diving, football, golf, gymnastics, hockey, martial arts, netball, orienteering, rugby, soccer, swimming, tennis, volleyball, water polo and more. | Profiles are maintained by each organisation/group. The page's 605 total results spans all categories and is not a sports-club count. Sport entries may be clubs, associations, activity groups, service providers or mixed-purpose organisations. |
+| [Knox — Sports Directory](https://knox.city/Sports) | Sports-specific listings with organisation descriptions and contact/location details; examples include basketball, athletics, football and netball. | Verify whether each listing is a club, association or provider and confirm the current official destination. Contact details are source-published, not blanket permission for bulk republication. |
+| [Knox — Community Directory](https://knox.city/Community) | Wider community listings, including sport-related organisations. | Mixed community categories and organisation-maintained details; not a sports-only directory or completeness guarantee. |
+| [Knox — Supporting women's active living](https://www.knox.vic.gov.au/our-services/sports-parks-playgrounds-and-reserves/information-sports-clubs/supporting-womens-active-living) | Gender-inclusive participation pathway with clubs, programs and leisure-centre opportunities across multiple sports. | Treat club, program, leisure centre and participation opportunity as distinct record types. Inclusion in a program pathway is not an accessibility certification or proof of current session availability. |
+
+### Candidate review safeguards
+
+1. Use the council directory as a discovery lead, then verify the candidate's identity, locality, sport and current status from its own official website or relevant state sporting association.
+2. Keep club, association, league, community group, program, provider, leisure centre, reserve and pavilion as distinct entity types. A facility's listed users are not automatically separate clubs, and a club's use of a venue does not imply ownership.
+3. Do not interpret Whitehorse's 250+ council statement or Maroondah's 605 all-category results as unique sports-club totals or SPORTS ONE coverage.
+4. Preserve directory eligibility and maintenance model: Whitehorse approval/restricted eligibility; Maroondah organisation-maintained profiles; Knox's separate sport-specific and general community pathways.
+5. Do not bulk-copy personal contact details. Republish only fields with a clear rights/privacy basis and a current authoritative source.
+6. No candidates from these sources are imported by this research note; no existing club records or public counts are changed.
