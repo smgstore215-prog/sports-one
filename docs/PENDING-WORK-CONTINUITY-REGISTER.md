@@ -367,3 +367,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] Follow-up branch research/dsa-jurisdiction-pathway-audit-dec-2026: audits all eight state/territory links on Disability Sports Australia's Find sport in your state page. Distinguishes aaaplay and WADSA's searchable activity directories from general government portals and the NT delivery organisation; SA destination retrieval remains unverified.
 - Preserve jurisdiction-specific source type and entity distinctions. Do not treat these routes as equivalent club databases, complete rosters, or venue accessibility guarantees.
 - No records imported or modified; Discover Sports remains Australia-only; no production deploy, D1 migration, live feeds or payments activated.
+
+
+## South Australia inclusive discovery follow-up — 23 December 2026
+
+- [x] PR #69 merged: DSA eight-jurisdiction pathway audit. Squash merge commit: `500daa1db251da48d3174ee3500bb5a945ca4d7c`; Site quality checks, Secret scanning and CodeQL all completed successfully on exact head `16c89ae06ce6e8727640dc94eb05de4c07bde292`.
+- [ ] Follow-up research branch `research/sa-inclusive-discovery-pathways-dec-2026`: records the SA ORSR Find a Sport/Recreation Organisation directory and Estara's Wheelchair Community Sports SA Hub as distinct discovery pathways, alongside Sport4All Where I Can Play.
+- Preserve directory, policy, program, provider, governing-body and club distinctions. No accessibility guarantee, formal recognition, funding or current availability should be inferred from a listing.
+- No club/sport/provider records imported or modified; Discover Sports remains Australia-only. No production deployment, D1 migration, live-feed activation or payment activation.
