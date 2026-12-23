@@ -392,3 +392,20 @@ Sources:
 **Interpretation:** Do not reconcile these statements into a single exact partner count. They use different page contexts and potentially different scopes/definitions (NSO-only versus NSO plus NSOD wording), and the pages may have been updated at different times. The 45 linked labels are pathways displayed on the Find a club page, not a count of unique partner organisations. A reliable partner roster would require a dated, explicit ASC partner list with entity-level matching and NSOD classification.
 
 This cross-check is source-context documentation only. It does not change the 45-link inventory, imply 45 distinct partners, establish formal ASC recognition or funding, or authorise any club/sport import.
+
+
+## ASC destination capability spot-check — 23 December 2026
+
+A limited spot-check of three destinations linked from the ASC Find a club page confirms that the link inventory must not be treated as 45 equivalent club-finder databases.
+
+| ASC sport link | Destination evidence checked | What can safely be concluded | Limits to preserve |
+|---|---|---|---|
+| Football | [PlayFootball Club Finder](https://clubfinder.playfootball.com.au/) and [PlayFootball participant search guidance](https://support.playfootball.com.au/support/solutions/articles/22000286197-participant-how-to-search-for-a-club) | The official support guide describes suburb/postcode search and filters for football type, age and gender, with club detail and registration steps. | The finder is a football registration/discovery pathway. The support guide does not establish completeness for every football format, region, age or inclusive pathway; the finder itself was not independently audited for result coverage in this spot-check. |
+| Cricket | [Play Cricket — Senior Club Cricket](https://play.cricket.com.au/play/senior-club-cricket) | The page offers an address search and says Program Finder can search by postcode. It describes a nationwide search for **over 4,500 clubs or associations**. | The published figure combines clubs **or associations** and must not be restated as 4,500 clubs. The page is specifically about senior club cricket; junior and other cricket pathways require separate checks. |
+| Tennis | [Tennis Australia Play Tennis platform](https://play.tennis.com.au/) and an example [Rosanna Tennis Club profile](https://play.tennis.com.au/rosannatennisclub/) | The ASC link resolves to the Play Tennis platform; an individual Clubspark-hosted club profile can expose membership, contact, coaching, court and competition information. | A single club profile is an example of destination content, not evidence that the ASC link itself is a complete national searchable club finder or that every club profile has the same fields. |
+
+**Source observations:** The ASC page itself labels these destinations as ways to find a club in one's state, but links directly to different kinds of sites. The Cricket page's combined club/association count illustrates why source totals need their exact noun and scope retained. The PlayFootball support guide provides a concrete description of available search filters. The Tennis example illustrates the depth possible at an individual club page without establishing platform-wide coverage.
+
+**Next audit slice:** For each of the 45 destinations, record the actual landing page type, whether a searchable club/program locator exists, search geography, sport/discipline and age filters, disability/adaptive participation evidence, visible update date, contact fields, terms/rights and known coverage gaps. Use a sample only as a sample; do not infer national completeness from three destinations.
+
+This is a documentation-only spot-check. No clubs were transcribed or imported, no public directory counts changed, and no endpoint or automated feed was added.
