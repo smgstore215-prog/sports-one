@@ -432,3 +432,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] Follow-up branch `research/vic-frankston-hume-wyndham-sources-dec-2026`: records Frankston's sport-grouped and All Abilities pathways, Hume's sport-grouped mixed-entity directory, and Wyndham's provider/activity map with periodic updates.
 - Keep club, association, league, program, provider, facility, academy and activity-class records distinct. An inclusive program listing is not an accessibility certification; a provider map is not a clubs-only register or proof of current availability.
 - No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
+
+
+## Victorian council discovery follow-up — Casey and Whittlesea — 23 December 2026
+
+- [ ] Follow-up branch `research/vic-casey-whittlesea-discovery-dec-2026`: documents City of Casey's club/facility discovery routes and City of Whittlesea's broad community directory plus sport-specific tennis, soccer, football/cricket and athletics pathways.
+- Casey Fields' 11 grassroots clubs across nine sports is a precinct-specific council statement, not a Casey-wide or SPORTS ONE count. Separate community tenants from elite partners, events, schools, associations and facility users.
+- Whittlesea's community directory is broad and organisation-maintained; its displayed result total is not a sports-only count. Sport/facility pages may expose seasonal home-club relationships, personal contact fields or multiple entity levels; verify identity, current status, locality, privacy/rights and entity type before any import.
+- No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
