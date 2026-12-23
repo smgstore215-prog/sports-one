@@ -409,3 +409,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] Follow-up branch `research/nillumbik-community-directory-crosscheck-dec-2026`: compares Nillumbik Shire Council's local sports club directory with its broader Community and Services Directory and the complementary NICE community directory. The three sources have different scope, maintainers and entity types; absence from one is not evidence of inactivity or exclusion from the LGA.
 - Preserve locality, sport subgroup, club/association/facility/program/community-group type and source-maintainer evidence. Do not interpret directory field indicators as permission to republish contact data.
 - No club/sport/provider records imported or modified. Discover Sports remains Australia-only; no production deployment, remote D1 migration, live feeds or payments activated.
+
+
+## Additional Melbourne council directory audit — 23 December 2026
+
+- [x] PR #74 merged: Nillumbik local sports directory cross-check against the council's broader Community and Services Directory and NICE Community Directory. Squash merge commit: `161f50cbf9df7cda2e4b4aa7a10fc4052cb5555c`; Site quality checks, Secret scanning and CodeQL all passed on exact head `0067d14ce0e116003223eb8bc201633c3c7fed4a`.
+- [ ] Follow-up branch `research/vic-additional-council-directory-audit-dec-2026`: adds Banyule, Boroondara, Darebin and Yarra council club/activity discovery pages, documenting their different formats and limitations.
+- Preserve council accreditation, inclusive program labels, club identity, facility/tenant relationships and formal state/national recognition as separate evidence. Darebin's around-60 tenant statement and any map/category totals are source context, not SPORTS ONE counts.
+- No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.

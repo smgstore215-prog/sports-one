@@ -566,3 +566,27 @@ The council's broader Community and Services Directory says listings are managed
 6. Do not convert the council's 100+ headline or NICE's row count into a SPORTS ONE coverage total.
 
 **Outcome:** source triangulation and classification safeguards only. No candidate records are imported or modified.
+
+
+## Additional Melbourne council club-discovery pathways — 23 December 2026
+
+The following official council pages extend the Victorian local-discovery source map. They are not equivalent directory formats and should not be treated as interchangeable club registers.
+
+| Council source | Published structure and useful evidence | Limits and classification cautions |
+|---|---|---|
+| [Banyule City Council — Sporting clubs and groups](https://www.banyule.vic.gov.au/Events-activities/Active-Banyule/Sporting-clubs-and-grounds) | Sport-grouped local club names and venue/location fields; page also exposes program filters such as all-abilities, LGBTIQA+ rainbow-ready and older-adult participation. | Some entries are program variants of a club, facilities, dance providers or broad participation pathways. Preserve program/accessibility claims as council-published attributes, not a guarantee about every session or venue. Confirm entity and locality before import. |
+| [City of Boroondara — Sport and recreation clubs](https://www.boroondara.vic.gov.au/explore-boroondara/sports-and-recreation/sport-and-recreation-clubs) | Sport-grouped club names and venue/location context; some entries carry council sports-club accreditation labels. | Council accreditation is a local program attribute, not Sport and Recreation Victoria SSA recognition, ASC NSO/NSOD recognition, funding or independent accessibility certification. Some pages list associations, community groups, facilities or providers alongside clubs. |
+| [City of Darebin — Find and book a sport venue](https://www.darebin.vic.gov.au/Events-and-facilities/Sport-in-Darebin/Find-and-book-a-sport-venue) | Council says it has around 60 sports-club tenants and describes seasonal and year-round sports. It directs people to Google Maps as a starting point to find clubs. | This is mainly a venue/tenant discovery pathway, not a council-maintained named club roster in the page content. The around-60 statement is council context, not a unique verified count or import list. Do not treat map search results as council-verified club records without checking each organisation. |
+| [Yarra City Council — Find a sports group or way to get active](https://www.yarracity.vic.gov.au/things-to-do/sports-grounds-exercise-and-fitness-equipment/find-sports-group-or-way-to-get-active) | Physical activity directory/map intended to connect users with local sporting clubs, community groups and activities. | The interactive map may mix clubs, activities, community groups and other ways to be active. Capture the destination and entity type separately; do not assume every map marker is a club or that map presence establishes current operation. |
+
+### Cross-source controls
+
+1. Record each council, page title, URL, retrieval date, geographic scope, source-maintainer and discovery mechanism separately. An interactive map, venue-tenant page and sport-grouped list are different source types.
+2. Preserve council wording for sport, program and accreditation labels. Do not convert a council accreditation or inclusive-program marker into state/national governing-body recognition, a universal accessibility guarantee or current session availability.
+3. Classify clubs, associations, leagues, programs, facilities, commercial operators and community groups before considering any record. Distinguish a club from its program or venue and avoid creating duplicate club entities for multiple participation labels.
+4. Confirm the organisation's own identity, current official destination and physical LGA footprint. A venue in a council area does not necessarily establish the club's headquarters or exclusive locality.
+5. Check names and aliases against existing directory records and other council sources. Similar names and shared venues are review leads, not automatic merge instructions.
+6. Review source terms and contact-data permissions before copying descriptions, map data or personal contact fields. Leave unpublished details blank.
+7. Do not convert council headline figures, map markers or category rows into SPORTS ONE totals.
+
+**Outcome:** additional Victorian source discovery and classification guidance only. No candidate clubs, sport records, provider records or governing-body records are imported, edited, deleted or re-keyed.
