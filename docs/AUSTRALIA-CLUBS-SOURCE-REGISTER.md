@@ -634,3 +634,27 @@ The following council pages add Frankston, Hume and Wyndham discovery pathways. 
 6. Do not infer accessibility certification or guaranteed accommodation from an All Abilities/program listing. Capture specific self-reported features and their source/date only after verification.
 
 This source-register addition is research documentation only. No club, sport, provider or governing-body records were imported or modified; no public count changed.
+
+
+## Victorian council discovery pathways — Casey and Whittlesea — 23 December 2026
+
+These official City of Casey and City of Whittlesea pages provide complementary local discovery routes. They are **source pathways only**, not import feeds or verified club rosters.
+
+| Council source | Useful discovery coverage | Scope and import cautions |
+|---|---|---|
+| [City of Casey — Find a sports club](https://www.casey.vic.gov.au/find-a-sports-club) and [Sports clubs in Casey](https://www.casey.vic.gov.au/sports-clubs-casey) | Council directs users to Explore Casey to locate clubs, grounds and active recreation opportunities; seasonal ground allocation and club-starting information provide additional context. | A grounds/facility search is not necessarily a club-only directory. Verify the named organisation and its current local presence from its own official source. |
+| [City of Casey — Casey Fields](https://www.casey.vic.gov.au/casey-fields) | Identifies community clubs at the precinct across tennis, cricket, rugby league, athletics, BMX, cycling, darts and other activities, alongside elite partners and event users. The page describes 11 grassroots clubs across nine sports. | The precinct's professional partners, community tenants, event organisers, schools, governing bodies and facility users are different entity types. The 11-club statement is a precinct-specific council snapshot, not a Casey-wide or SPORTS ONE count. |
+| [City of Casey — service list](https://www.casey.vic.gov.au/casey-service-list) | Reserve/facility-to-home-club relationships across multiple Casey locations. | A facility listing may name several seasonal tenants, associations or users. Do not treat every name as a separate club or infer a current tenancy from a historical/seasonal allocation. |
+| [City of Whittlesea — Community directory](https://www.whittlesea.vic.gov.au/Services/Community-directory) | Broad council-maintained directory of community groups, sporting clubs, facilities and welfare organisations; page snapshot showed 130 results. Organisations create and maintain their own details, which are submitted for council review. | Mixed categories and self-maintained details mean it is not a sports-only or independently verified roster. The displayed result count is a source snapshot, not a SPORTS ONE count. |
+| [City of Whittlesea — Find your local tennis club](https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Sports-and-leisure/Sports-facilities/Find-your-local-tennis-club) | Locality-grouped tennis club discovery with venues, age/participation information and, for some entries, club websites and contact fields. | Do not bulk-copy personal contact names, phone numbers or email addresses. Confirm current club identity and details from the club's own official page before any import. |
+| [City of Whittlesea — public soccer pitches](https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Sports-and-leisure/Sports-facilities/Soccer-pitches-for-public-use) and [football and cricket ovals](https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Sports-and-leisure/Sports-facilities/Football-and-cricket-ovals-for-public-use) | Facility pages sometimes identify home clubs and seasonal users, providing additional discovery leads. | Facilities are not clubs. Seasonal home-club relationships and public-use availability need separate verification. |
+| [City of Whittlesea — Meadowglen International Athletics Stadium](https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Sports-and-leisure/Sports-facilities/Meadowglen-International-Athletics-Stadium) | Identifies regular users including local athletics and running organisations, and an affiliated network of Little Athletics centres. | Distinguish the stadium, centre/association, affiliated centres and individual clubs. Affiliation or shared venue does not make them one entity. |
+
+### Candidate review safeguards
+
+1. Use council pages to discover candidate names and local relationships, then verify each candidate's identity, locality and current status through its own official website or a relevant state sporting association.
+2. Keep clubs, associations, leagues, elite partners, schools, commercial operators, facilities, events and seasonal venue users in distinct entity classes.
+3. Preserve the difference between a council's general community directory and its sport-specific facility or activity pages; overlapping entries are not independent candidates.
+4. Do not copy personal contact details in bulk. Republish only fields with a clear rights/privacy basis and a current authoritative source.
+5. Treat council headline totals and precinct totals as dated source context only. They do not establish SPORTS ONE coverage, unique organisation totals or completeness.
+6. No candidates from these sources are imported by this research note; no existing club records or public counts are changed.
