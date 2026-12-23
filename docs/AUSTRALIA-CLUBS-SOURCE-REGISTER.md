@@ -777,3 +777,25 @@ The following official council sources extend Melbourne metropolitan discovery c
 5. Reverify locality, current operation, name/alias, sport, official URL and source rights before considering any import. Do not bulk-copy personal contact details.
 6. Council-published aggregate figures remain source context only. They must not be added together or reported as SPORTS ONE listing counts.
 7. This source review does not import, edit, delete or re-key club/sport/provider records and creates no canonical affiliation edges.
+
+
+## Brimbank City Council sports and recreation discovery sources — December 2026
+
+**Community directory:** [Brimbank Directory — Recreation Groups and Sports Clubs](https://directory.brimbank.vic.gov.au/category/recreation-groups-and-sports-clubs/) provides category-based community listings with organisation names and, where supplied, venue/address details. The broader directory includes many non-sport categories, and its listing form allows organisations/groups to submit or update their own details. Treat it as a council-hosted, community-maintained discovery directory rather than a verified clubs-only register. Entries can include clubs, associations, walking groups, community groups, facilities and other recreation providers; verify each entity and locality independently.
+
+**Council facilities and club pathways:** [Brimbank — Sports and leisure centres](https://www.brimbank.vic.gov.au/connect-us/visit-us/sports-and-leisure-centres) distinguishes facilities managed directly by Council from other local clubs and venues managed by community groups or private organisations. [Brimbank — Sport and fitness](https://www.brimbank.vic.gov.au/explore-brimbank/sport-and-fitness) links sport facilities, disability programs, In2Sport, venue discovery, participation programs and fair facility access. [Develop your sports club](https://www.brimbank.vic.gov.au/explore-brimbank/sport-and-fitness/develop-your-sports-club) explains club development support and the distinct responsibilities of Council, clubs, user groups and associations.
+
+**In2Sport pathway:** [In2Sport Brimbank](https://www.brimbank.vic.gov.au/experience-brimbank/sport-and-fitness/in2sport) provides a registered-club list and subsidy pathway. Its eligibility criteria require a club to be based in Brimbank, not-for-profit and affiliated with its State Sporting Body. This is a program-specific eligible/registered cohort, not a complete local-club directory or universal recognition register; eligibility and funding availability are separate from current club operation.
+
+**Facility example:** [Keilor Basketball and Netball Stadium](https://www.brimbank.vic.gov.au/experience-brimbank/sport-and-fitness/sport-and-fitness-facilities/keilor-basketball-netball-stadium) is Council-owned and managed and identifies resident sporting organisations, including Keilor Basketball Association and St Albans and Caroline Springs Netball Association. It also offers casual court hire and programs. This illustrates why asset owner, facility operator, resident association, club, competition and casual user should be modelled separately.
+
+**Planning evidence:** Brimbank's 2023 Sports Facility Development Plan reports more than 70 clubs and associations in its then-current analysis and includes a sport-by-sport table. The plan is dated planning evidence, not a current live roster; its club/association counts and categories should not be represented as present-day unique clubs or SPORTS ONE totals. Earlier 2018 figures are even older and should not be combined with the 2023 snapshot.
+
+### Candidate research and import controls
+
+- Do not treat Brimbank Directory pagination, categories or community-submitted records as verified current organisations; confirm identity, locality, official website and current activity.
+- Keep clubs, associations, walking/recreation groups, community providers, facilities, venue operators and programs distinct.
+- The In2Sport registered cohort has program-specific eligibility and is not equivalent to all clubs in Brimbank or all recognised state sporting bodies.
+- Dated Sports Facility Development Plan counts are planning context only; do not add them to directory result counts or treat them as current SPORTS ONE coverage.
+- Review rights and privacy before reusing contact fields; do not bulk-copy personal contacts or infer missing details.
+- No club, sport, provider, venue or affiliation records are imported or modified by this source review.
