@@ -448,3 +448,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - Whitehorse's 250+ sport/recreation-club statement and Maroondah's 605 all-category directory results are source context, not SPORTS ONE totals or verified unique club counts. Knox's program and facility listings must be distinguished from club entities.
 - Preserve entity type, locality, directory eligibility, maintenance model and source date. Do not bulk-copy personal contact details or infer accessibility certification/current availability from inclusion-program listings.
 - No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
+
+
+## Victorian council discovery follow-up — Kingston and Bayside — 23 December 2026
+
+- [ ] Follow-up branch `research/vic-kingston-bayside-sources-dec-2026`: documents Kingston's searchable multi-category Community Directory and facility-to-club discovery links, plus Bayside's dated Healthy Ageing Guide and historical open-space planning/consultation sources.
+- Kingston's 121-result community directory total spans multiple categories; Bayside's 2023 guide and 2012 strategy are not current complete club registers. Bayside's 140+ figure is dated consultation context, not a verified current unique-club total or SPORTS ONE count.
+- Preserve entity type, source date, locality and maintenance model. Verify candidate identity and current official club destination before import; do not bulk-copy personal contacts or infer accessibility certification from source-reported features.
+- No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
