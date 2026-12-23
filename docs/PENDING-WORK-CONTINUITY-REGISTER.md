@@ -488,3 +488,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - Council's 100+ recreation/sporting-club headline is source context, not a verified unique-club or SPORTS ONE count. The council directory includes clubs, associations, state bodies, activity groups, walking groups, Scouts/Guides, venues and programs; classify candidate type and verify locality/current status before import.
 - Active Manningham facilities are council-owned and managed in partnership with Aligned Leisure. Keep owner, operator, facility, resident club/association, competition user and casual program distinct. All-abilities programs are discovery leads, not accessibility certifications.
 - No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
+
+
+## Victorian council discovery follow-up — Brimbank — 23 December 2026
+
+- [ ] Follow-up branch `research/vic-brimbank-sport-sources-dec-2026-rebased`: records Brimbank's legacy Recreation Groups and Sports Clubs directory, Council sports/leisure facility pathways, In2Sport registered-club program and dated Sports Facility Development Plan.
+- The Brimbank Community Directory displays a retirement notice and says new submissions for non-Council listings are no longer accepted. Treat its current entries as a legacy discovery snapshot; this is not evidence that listed clubs have closed. Current Council sport/fitness pages and In2Sport are separate discovery pathways and should be rechecked before candidate research.
+- In2Sport's registered clubs form a program-specific eligibility cohort, not a complete local-club register or universal recognition list. Brimbank's 2023 plan reports more than 70 clubs and associations as dated planning context only; do not interpret it as a current unique-club total or SPORTS ONE count.
+- Keep Council-owned facilities, resident associations/clubs, operators and casual users separate. No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
