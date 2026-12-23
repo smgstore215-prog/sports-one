@@ -1,6 +1,6 @@
 # ACT Sport and Recreation Organisation Candidate Register
 
-**Snapshot:** 22 December 2026  
+**Snapshot:** 23 December 2026  
 **Jurisdiction:** Australian Capital Territory (ACT)  
 **Primary source:** [ACT Government — Find a sport or recreation organisation](https://www.sport.act.gov.au/get-active/find-a-sport-or-recreation-organisation)  
 **Status:** Transcription of a government participation/referral directory; **not** a formal ACT recognised-SSA register.
@@ -42,6 +42,7 @@ The entries below are candidate organisation references for identity resolution.
 | Golf | ACT Golf | ACT sport organisation candidate. |
 | Gridiron | ACT Gridiron | ACT sport organisation candidate. |
 | Gymnastics | Gymnastics ACT | ACT sport organisation candidate. |
+| Handball | Canberra Handball | ACT directory listing; candidate organisation only, with governing remit and national relationship to be verified. |
 | Hang gliding / Paragliding | ACT Hang gliding and Paragliding Association | ACT sport organisation candidate; verify official styling and remit. |
 | Hockey | Hockey ACT | ACT sport organisation candidate. |
 | Ice Hockey | ACT Ice Hockey | ACT sport organisation candidate. |
