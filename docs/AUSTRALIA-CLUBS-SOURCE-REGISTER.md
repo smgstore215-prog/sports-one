@@ -517,3 +517,29 @@ The council's Find a sports club page describes more than 150 sport and recreati
 The council's separate PAE Sport Network page describes support, training, resources and funding information for local clubs. Network membership is a support relationship, not evidence of state or national sporting-body recognition or grant receipt. No individual club details should be copied into SPORTS ONE without source-rights review and direct verification.
 
 **Import controls:** retain council jurisdiction, source URL, retrieval date, activity/sub-type, source name, venue/suburb and source website as separate evidence fields; record duplicates as candidate matches, not automatic merges. No club, sport, provider or governing-body records are imported or modified by this source audit.
+
+
+
+## Victoria council club-directory source review — 23 December 2026
+
+This review records a small sample of official Victorian council directories as **local discovery sources**. It does not extract/import their listings or assert statewide completeness. Headline counts are council-published context only and must not be added together or treated as SPORTS ONE records.
+
+| Source | Published scope and useful structure | Classification and cautions |
+|---|---|---|
+| [Nillumbik Shire Council — Local sports club directory](https://www.nillumbik.vic.gov.au/Explore/Sport-and-recreation/Local-sports-club-directory) | Council says there are more than 100 sports clubs for people of all ages and abilities. Entries are grouped by activity and may include club name and venue/location. The page also provides a council contact route for listing updates. | Local LGA discovery source. Its categories include sport, recreation and community activities; not every named entry should automatically become a club record (for example, a parkrun, U3A group or facility-like entry). Confirm entity type and actual locality. |
+| [Glen Eira City Council — Find a sport club](https://www.gleneira.vic.gov.au/our-city/sports-and-leisure/find-a-sport-club) | Council describes more than 60 sporting clubs and groups examples by sport, with links from club names to their websites. | Local LGA discovery source. Preserve the council's sport grouping and follow each destination to verify current identity and official contact details. A link label is not proof of current operation or a distinct legal entity. |
+| [City of Stonnington — Sports clubs](https://www.stonnington.vic.gov.au/active/Sport-and-facilities/Sports-clubs) | Council describes more than 50 sports clubs and groups local club entries by sport, with venue/location context for some entries. | Local LGA discovery source. The council's headline figure is not a SPORTS ONE count. Verify each club's current site, locality, venue and entity type. |
+| [Sport and Recreation Victoria — State Sporting Associations](https://sport.vic.gov.au/our-sector/state-sporting-associations) | Government-published list of recognised state sporting associations, with sport labels and linked organisation websites. The page notes that some links lead to national rather than Victorian websites. | Governance/recognition source, not a local club directory. Keep state recognition separate from local club listings, national recognition, affiliation, funding and competition participation. |
+| [Sport and Recreation Victoria — Recognition process for state sporting associations](https://sport.vic.gov.au/our-sector/recognition-process-for-state-sporting-associations) | Explains that SSA recognition acknowledges the pre-eminent governing body for a sport in Victoria; one organisation per sporting type can hold this recognition. The published criteria include state affiliation to the Sport Australia-recognised national sporting organisation. | Recognition-policy evidence, not a list of clubs or a guarantee that every local club is affiliated. Capture recognition source/date separately from any club relationship. |
+
+### Evidence and import controls
+
+1. Treat each council page as an LGA-scoped discovery source. Do not infer coverage outside the named council area or extrapolate the sample to all Victoria.
+2. Preserve the source category/activity label, exact displayed name, council jurisdiction, venue/location, source URL and retrieval date separately.
+3. Classify club, association, league, program, facility, commercial operator and community activity before considering a record. A name appearing in a council directory is not enough to establish a separate club entity.
+4. Follow club destinations and confirm current official identity, locality and contact details. Leave unpublished fields empty; do not infer an email, phone, address or website.
+5. Cross-check names and aliases against existing records and other council sources, including shared venues and junior/senior or women’s/men’s sections. Similar names are candidate matches, not automatic duplicates.
+6. Keep council directory inclusion distinct from state sporting association recognition, national NSO/NSOD recognition, funding, affiliation, insurance and current competition status.
+7. Review source terms and permissions before reproducing descriptions, images or contact data. This review does not authorise bulk scraping or republication.
+
+**Outcome:** source classification and follow-up leads only. No club, sport, provider or governing-body records are imported, edited, deleted or re-keyed by this review.
