@@ -424,3 +424,11 @@ A feature is production-complete only after its UX, API, data source/provider ri
 - [ ] Follow-up branch `research/vic-council-discovery-pathways-dec-2026-b`: adds Moonee Valley's sport-grouped local sports club directory, Melton's sport/activity category-to-directory pathway and Monash's community-managed directory. The three sources have different maintenance models and entity scopes.
 - Moonee Valley displays direct contact fields; preserve the privacy/rights gate and do not bulk-copy personal contact details. Melton's categories include non-club providers and activities. Monash's directory total is across all community categories and is not a sports-club count; listings are supplied by community groups and Council disclaims responsibility for inaccuracies.
 - No club/sport/provider records imported or modified. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.
+
+
+## Victorian council discovery follow-up — Frankston, Hume and Wyndham — 23 December 2026
+
+- [x] PR #76 merged: Moonee Valley, Melton and Monash council discovery pathways and associated classification/privacy safeguards. Squash merge commit: `f0e8058d1a44b7fb20da470ff1c5d8c982c466e9`. Site quality checks, Secret scanning and CodeQL all passed on exact head `5c93bb80937958a988c5431297e50c1137499d92`; GitHub confirms closed/merged.
+- [ ] Follow-up branch `research/vic-frankston-hume-wyndham-sources-dec-2026`: records Frankston's sport-grouped and All Abilities pathways, Hume's sport-grouped mixed-entity directory, and Wyndham's provider/activity map with periodic updates.
+- Keep club, association, league, program, provider, facility, academy and activity-class records distinct. An inclusive program listing is not an accessibility certification; a provider map is not a clubs-only register or proof of current availability.
+- No club/sport/provider records imported or modified; no canonical IDs or affiliation edges created. Discover Sports remains Australia-only. No production deployment, remote D1 migration, live-feed activation or real payment activation.

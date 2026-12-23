@@ -612,3 +612,25 @@ The following official council sources add three different discovery models. The
 6. Do not infer state/national recognition, funding, insurance, accreditation or accessibility guarantees from a local council listing or tenancy relationship.
 
 **Outcome:** additional source mapping and data-governance guidance only. No candidate clubs, sport records, providers or governing-body records are imported, edited, deleted or re-keyed.
+
+
+## Further Victorian council club and activity discovery sources — 23 December 2026
+
+The following council pages add Frankston, Hume and Wyndham discovery pathways. They are not interchangeable registers: Frankston and Hume publish sport-grouped pages with mixed entity types, while Wyndham publishes an interactive directory of sport and physical-activity providers. Treat all entries as candidate discovery evidence only; no source-page total is a SPORTS ONE count.
+
+| Source | Useful discovery fields and scope | Classification and verification cautions |
+|---|---|---|
+| [Frankston City Council — Sport and recreation clubs](https://www.frankston.vic.gov.au/Things-To-Do/Recreation-and-Leisure/Sport-and-recreation-clubs) | Sport-grouped local opportunities and club/venue examples across Australian rules football, basketball, hockey, rugby, soccer, softball, tennis, triathlon and other activities. The page also has an All Abilities section and links to inclusive programs. | Page content mixes clubs, associations, teams/sections, facilities, programs and providers. All Abilities entries are not automatically clubs or proof of a venue-wide accessibility standard. Some venue and contact details may belong to a program/operator rather than the named club; verify at record level. |
+| [Hume City Council — Find a local sports club](https://www.hume.vic.gov.au/Things-to-do/Leisure-and-Open-Space/Sport-and-Recreation/Find-a-local-sports-club) | Sport headings and named local organisations across aircraft/model aviation, athletics, badminton, basketball, BMX, bowls, calisthenics, cricket, golf, gymnastics, hockey, equestrian, martial arts, netball, rugby league, soccer, softball, squash, swimming, table tennis and tennis. | Entries include associations, leagues, sports associations, academies/colleges, facilities and providers as well as clubs. The page also includes a theatre listing, demonstrating that page inclusion/category structure should not be treated as a strict sports-club taxonomy. Verify LGA footprint and operating entity. |
+| [Wyndham City — Active Wyndham Map](https://www.wyndham.vic.gov.au/services/sports-parks-recreation/active-wyndham/active-wyndham-map) | Interactive directory of sport and physical-activity providers; search dimensions include age, gender, suburb and venue. The council accepts requests to add or change a club/class/activity listing. | This is a provider/activity discovery map, not a clubs-only register. Council says the map is updated two to three times per year and information depends on providers keeping details current; council checks changes when supplied. A map listing is not proof of independent verification, formal affiliation or current session availability. |
+
+### Candidate handling controls
+
+1. Keep council directory source, club's own official site, activity venue and provider/operator as separate evidence fields.
+2. Classify club, association, league, centre, academy, school, facility, commercial provider, program and inclusive participation pathway separately where evidence supports the distinction.
+3. Preserve the source's sport/activity label without assuming it is the canonical SPORTS ONE sport taxonomy.
+4. Verify the organisation's current identity, actual operating locality, official contact route and duplicate/alias relationships before any import.
+5. Do not bulk-copy personal contact details from council pages; confirm privacy, source rights and appropriate publication basis first.
+6. Do not infer accessibility certification or guaranteed accommodation from an All Abilities/program listing. Capture specific self-reported features and their source/date only after verification.
+
+This source-register addition is research documentation only. No club, sport, provider or governing-body records were imported or modified; no public count changed.
