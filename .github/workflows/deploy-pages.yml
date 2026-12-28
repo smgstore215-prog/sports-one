@@ -32,7 +32,7 @@ jobs:
       - name: Checkout feature branch
         uses: actions/checkout@v4
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Prepare public Pages artifact
         run: |
           mkdir -p /tmp/sports-one-pages
