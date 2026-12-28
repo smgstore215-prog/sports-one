@@ -38,7 +38,7 @@ jobs:
           mkdir -p /tmp/sports-one-pages
           rsync -a --exclude='prototypes/role-review-console/' ./ /tmp/sports-one-pages/
       - name: Upload static site
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: /tmp/sports-one-pages
       - name: Deploy to GitHub Pages
